@@ -440,7 +440,7 @@ async function startCamera(opts){
     video.srcObject=camStream;video.classList.add('on');video.classList.toggle('mirror',isMirrored());
     applyVideoVisibility();
     demoBg.style.display='none';var wb=document.getElementById('wbBg');if(wb)wb.hidden=true;camBtn.textContent='⏹ カメラ停止';flipBtn.hidden=false;var sc=document.getElementById('spaceCta');if(sc)sc.hidden=true;
-    hud.textContent='指先追跡を準備中… カメラに人差し指をかざしてください';
+    hud.textContent='✋ 手のひらをカメラに向けて指を伸ばしてね';
     await startHands();
   }catch(e){
     var denied=e&&(e.name==='NotAllowedError'||e.name==='SecurityError');
@@ -483,7 +483,7 @@ async function startHands(){
       hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.45,minTrackingConfidence:.4});
       hands.onResults(onHands);
     }
-    hud.textContent='☝️ 人差し指を伸ばして空間をなぞると描けます。指を曲げると止まります。';
+    hud.textContent='✋ 手のひらをカメラに向けて指を伸ばしてね';
     (function loop(){
       if(!camStream)return;
       var step=async function(){
@@ -537,11 +537,13 @@ function onHands(res){
     if(fingerStroke&&!ftState.lostSince)ftState.lostSince=now;
     if(fingerStroke&&now-ftState.lostSince<280){ring.style.opacity='.35';return;}
     ring.hidden=true;ring.style.opacity='';
+    if(camStream&&hud.textContent.indexOf('手のひらをカメラに向けて')<0)hud.textContent='✋ 手のひらをカメラに向けて指を伸ばしてね';
     ftState.drawing=false;ftState.onCnt=0;ftState.offCnt=0;ftState.lostSince=0;ftState.f=ftMake();
     if(fingerStroke){if(fingerStroke.pts.length>1)finishStroke(fingerStroke);fingerStroke=null;current=null;redraw();}
     return;
   }
   ring.style.opacity='';
+  if(hud.textContent.indexOf('手のひらをカメラに向けて')>=0)hud.textContent='☝️ そのまま空間をなぞると描けます。指を曲げると止まります。';
   var wasLost=ftState.lostSince>0;
   ftState.lostSince=0;
   var tip=lm[8];
