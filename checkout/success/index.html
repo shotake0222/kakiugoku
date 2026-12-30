@@ -10,9 +10,9 @@
 <p id="detail"></p>
 <p><a class="buy-btn" href="/">カキウゴクで描く</a>　<a class="buy-btn" href="/?business=1">法人モードを開く</a></p>
 <p style="font-size:13px">購入はこの端末のブラウザに保存されます。端末を変えた場合は、購入時のメールアドレスから復旧リンクを受け取れます（トップの動画書き出し→プラン画面）。</p>
-<p style="font-size:13px"><a href="/terms/#tokushoho">特定商取引法に基づく表示・返金について</a>／お問い合わせ <a href="mailto:info@straid.jp">info@straid.jp</a></p>
+<p style="font-size:13px"><a href="/terms/#tokushoho">特定商取引法に基づく表示・返金について</a>／お問い合わせ <a href="mailto:s-takebayashi@straid.jp">s-takebayashi@straid.jp</a></p>
 </section></main>
-<footer><p>カキウゴク（KAKIUGOKU）／運営：Straid（屋号）／<a href="mailto:info@straid.jp">info@straid.jp</a></p></footer>
+<footer><p>カキウゴク（KAKIUGOKU）／運営：Straid（屋号）／<a href="mailto:s-takebayashi@straid.jp">s-takebayashi@straid.jp</a></p></footer>
 <script src="/billing.js"></script>
 <script>
 (async function(){
@@ -23,13 +23,13 @@
     var info=data.entitlement||window.KakiBilling.getInfo()||{};
     title.textContent="購入ありがとうございます！";
     msg.textContent=info.audience==="business"
-      ?"法人プランの購入をこの端末で有効化しました。設定・運用のご相談は info@straid.jp へ。"
+      ?"法人プランの購入をこの端末で有効化しました。設定・運用のご相談は s-takebayashi@straid.jp へ。"
       :"透かしなし動画書き出しと高解像度静止画が解放されました。";
     if(info.expiresAt)detail.textContent="有効期限："+new Date(info.expiresAt*1000).toLocaleDateString("ja-JP")+"（継続課金プランは更新で延長されます）";
     history.replaceState(null,"","/checkout/success/");
   }catch(e){
     title.textContent="確認できませんでした";
-    msg.textContent=e.message+"。決済完了メールが届いている場合は、info@straid.jp へご連絡ください。";
+    msg.textContent=e.message+"。決済完了メールが届いている場合は、s-takebayashi@straid.jp へご連絡ください。";
   }
 })();
 </script></body></html>
