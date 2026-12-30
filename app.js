@@ -12,6 +12,9 @@ var COLORS=['#e4572e','#1b998b','#7b4ba8','#f2b705','#e5488c','#173f5f','#2e9e4f
 var color=COLORS[0],strokes=[],current=null,born=null,camStream=null,facing='environment',hands=null,handsBusy=false,fingerStroke=null;
 var stopAnim=null;
 var mode='life',wbStrokes=[],wbTool='pen',wbImgObj=null;
+var fingerCb=null,activityCb=null,mirrorOverride=null,videoVisible=true,currentDeviceId=null;
+function noteActivity(kind){if(activityCb)activityCb(kind);}
+function isMirrored(){return mirrorOverride!==null?mirrorOverride:facing==='user';}
 
 COLORS.forEach(function(c,i){
   var b=document.createElement('button');b.type='button';b.className='swatch'+(i===0?' sel':'');
@@ -43,7 +46,7 @@ function makeStroke(pt){
     :{color:color,width:+widthRange.value,pts:pt?[pt]:[]};
 }
 function posFromEvent(e){var r=stage.getBoundingClientRect();return{x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))};}
-canvas.addEventListener('pointerdown',function(e){if(isViewing&&roomPerm!=='draw')return;if(demoOn)stopDemo(true);canvas.setPointerCapture(e.pointerId);current=makeStroke(posFromEvent(e));});
+canvas.addEventListener('pointerdown',function(e){noteActivity('pointer');if(isViewing&&roomPerm!=='draw')return;if(demoOn)stopDemo(true);canvas.setPointerCapture(e.pointerId);current=makeStroke(posFromEvent(e));});
 canvas.addEventListener('pointermove',function(e){if(!current)return;current.pts.push(posFromEvent(e));redraw();});
 function endPointer(){if(current&&current.pts.length>1){(mode==='board'?wbStrokes:strokes).push(current);queueWatch({t:'stroke',mode:mode,stroke:slimStroke(current)});hud.textContent=mode==='board'?'描けました。PNG保存・共有・コピーができます。':'描けました。「命を吹き込む」を押してみよう。';}current=null;redraw();}
 canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);
@@ -81,12 +84,13 @@ function showLife(seed){
 function verdictHTML(l,again){
   return '<b>'+(again?'生まれ変わりました！':'生まれました！')+'「'+l.title+' '+l.name+'」</b> '+l.species+'が'+l.verb+'。<br>生成理由：'+l.reasons.join('／')+'<br>命の種（シード）#'+l.seed.toString(16)+' ― 同じ線でも「別の命に変える」で無限に生まれ直します。';
 }
-mainBtn.addEventListener('click',function(){
+mainBtn.addEventListener('click',function(){noteActivity('main');
   if(mode==='board'){saveBoard('download');return;}
   var f=analyze();
   if(!f){toast('まず線を描いてみよう');hud.textContent='まだ線がありません。画面をなぞるか、指で描いてください。';return;}
   if(demoOn)stopDemo(false);
-  var life=showLife();
+  var seedParam=parseInt(new URLSearchParams(location.search).get('seed')||'',16);
+  var life=showLife(isNaN(seedParam)?undefined:seedParam);
   queueWatch({t:'born',seed:life.seed,color:color,strokes:strokes.map(slimStroke)});
   verdict.hidden=false;
   verdict.innerHTML=verdictHTML(life,false);
@@ -122,9 +126,9 @@ function makeEvidence(cb){
   }
   if(camStream&&video.videoWidth){
     var vw=video.videoWidth,vh=video.videoHeight,scale=Math.max(W/vw,(H-110)/vh);
-    if(facing==='user'){x.save();x.translate(W,0);x.scale(-1,1);}
+    if(isMirrored()){x.save();x.translate(W,0);x.scale(-1,1);}
     x.drawImage(video,(W-vw*scale)/2,((H-110)-vh*scale)/2,vw*scale,vh*scale);
-    if(facing==='user')x.restore();
+    if(isMirrored())x.restore();
     finish();
   }else{
     var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#f7e8c9');g.addColorStop(.62,'#f7e8c9');g.addColorStop(.63,'#d9a05b');g.addColorStop(1,'#d9a05b');
@@ -148,11 +152,28 @@ shareBtn.addEventListener('click',function(){
 
 /* ---- カメラと指先追跡 ---- */
 function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
-async function startCamera(){
+async function startCamera(opts){
+  opts=opts||{};
+  if(opts.facing)facing=opts.facing;
   try{
     if(camStream)camStream.getTracks().forEach(function(t){t.stop()});
-    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:960}},audio:false});
-    video.srcObject=camStream;video.classList.add('on');video.classList.toggle('mirror',facing==='user');
+    var videoConstraints=opts.deviceId
+      ?{deviceId:{exact:opts.deviceId},width:{ideal:1280},height:{ideal:960}}
+      :{facingMode:facing,width:{ideal:1280},height:{ideal:960}};
+    try{
+      camStream=await navigator.mediaDevices.getUserMedia({video:videoConstraints,audio:false});
+    }catch(e1){
+      if(!opts.deviceId)throw e1;
+      /* 保存済みカメラが外れている場合は前面カメラで再試行 */
+      camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:960}},audio:false});
+    }
+    var track=camStream.getVideoTracks()[0];
+    var settings=track&&track.getSettings?track.getSettings():{};
+    if(settings.facingMode)facing=settings.facingMode;
+    currentDeviceId=settings.deviceId||opts.deviceId||null;
+    if(currentDeviceId){try{localStorage.setItem('kakiCamDeviceId',currentDeviceId);}catch(e){}}
+    video.srcObject=camStream;video.classList.add('on');video.classList.toggle('mirror',isMirrored());
+    applyVideoVisibility();
     demoBg.style.display='none';var wb=document.getElementById('wbBg');if(wb)wb.hidden=true;camBtn.textContent='カメラ停止';flipBtn.hidden=false;
     hud.textContent='指先追跡を準備中…';
     await startHands();
@@ -167,7 +188,18 @@ function stopCamera(){
   hud.textContent='デモ背景です。タッチ／マウスで描けます。';
 }
 camBtn.addEventListener('click',function(){if(demoOn)stopDemo(true);camStream?stopCamera():startCamera();});
-flipBtn.addEventListener('click',function(){facing=facing==='environment'?'user':'environment';startCamera();});
+flipBtn.addEventListener('click',function(){facing=facing==='environment'?'user':'environment';startCamera({facing:facing});});
+function applyVideoVisibility(){
+  video.style.opacity=videoVisible?'':'0';
+  if(!videoVisible&&camStream&&mode==='life')demoBg.style.display='';
+  else if(videoVisible&&camStream)demoBg.style.display='none';
+}
+async function listCameras(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return[];
+  var devices=await navigator.mediaDevices.enumerateDevices();
+  return devices.filter(function(d){return d.kind==='videoinput';})
+    .map(function(d,i){return{deviceId:d.deviceId,label:d.label||('カメラ '+(i+1))};});
+}
 async function startHands(){
   try{
     if(!window.Hands){
@@ -190,9 +222,11 @@ async function startHands(){
 }
 function onHands(res){
   var lm=res.multiHandLandmarks&&res.multiHandLandmarks[0];
+  if(fingerCb)fingerCb(!!lm);
+  if(lm)noteActivity('finger');
   if(!lm){ring.hidden=true;if(fingerStroke){if(fingerStroke.pts.length>1){(mode==='board'?wbStrokes:strokes).push(fingerStroke);queueWatch({t:'stroke',mode:mode,stroke:slimStroke(fingerStroke)});}fingerStroke=null;current=null;redraw();}return;}
   var tip=lm[8],pip=lm[6],midTip=lm[12],midPip=lm[10],thumb=lm[4];
-  var x=facing==='user'?1-tip.x:tip.x,y=tip.y;
+  var x=isMirrored()?1-tip.x:tip.x,y=tip.y;
   var indexUp=tip.y<pip.y-.02,middleDown=midTip.y>midPip.y-.01;
   var pinch=Math.hypot(tip.x-thumb.x,tip.y-thumb.y)<.055;
   var drawing=(indexUp&&middleDown)||pinch;
@@ -267,9 +301,9 @@ function boardBlob(cb){
   }
   if(camStream&&video.videoWidth){
     var vw=video.videoWidth,vh=video.videoHeight,scale=Math.max(W/vw,H/vh);
-    if(facing==='user'){x.save();x.translate(W,0);x.scale(-1,1);}
+    if(isMirrored()){x.save();x.translate(W,0);x.scale(-1,1);}
     x.drawImage(video,(W-vw*scale)/2,(H-vh*scale)/2,vw*scale,vh*scale);
-    if(facing==='user')x.restore();
+    if(isMirrored())x.restore();
     strokesAndDone();
   }else if(wbImgObj){
     var iw=wbImgObj.naturalWidth,ih=wbImgObj.naturalHeight,sc2=Math.min(W/iw,H/ih);
@@ -330,8 +364,9 @@ function demoClear(){
   creatureEl.style.transform='';creatureEl.className='creature';creatureEl.innerHTML='';
   verdict.hidden=true;changeBtn.hidden=true;shareBtn.hidden=true;redraw();
 }
-function startDemo(){
-  if(isViewing||camStream||mode!=='life')return;
+function startDemo(force){
+  if(isViewing||mode!=='life')return;
+  if(camStream&&!force)return;
   demoOn=true;var gen=++demoGen;
   demoBar.classList.add('playing');
   demoText.textContent='カメラなし擬似体験を再生中 ― 画面をタップすると自分で描けます';
@@ -454,14 +489,15 @@ function joinRoom(room){
     return d;
   });
 }
-function createWatch(){
-  if(isViewing)return;
-  if(demoOn)stopDemo(false);
-  if(watchRoom){watchBox.hidden=false;watchBox.scrollIntoView({behavior:'smooth',block:'nearest'});return;}
+function createWatch(opts){
+  var silent=!!(opts&&opts.silent);
+  if(isViewing)return Promise.resolve(null);
+  if(demoOn&&!silent)stopDemo(false);
+  if(watchRoom){if(!silent){watchBox.hidden=false;watchBox.scrollIntoView({behavior:'smooth',block:'nearest'});}return Promise.resolve(watchRoom);}
   watchBtn.disabled=true;watchBtn.textContent='リンクを発行中…';
   var code=makeRoomCode();
   hostToken='h'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
-  fetch('/api/room',{method:'POST',headers:{'content-type':'application/json'},
+  return fetch('/api/room',{method:'POST',headers:{'content-type':'application/json'},
     body:JSON.stringify({room:code,action:'create',perm:roomPerm,hostToken:hostToken})})
   .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
   .then(function(){
@@ -479,12 +515,13 @@ function createWatch(){
       watchBox.hidden=false;watchMsg.hidden=true;
       watchBtn.disabled=false;watchBtn.textContent='✏️ みんなで書く／見る中（ルーム '+code+'）';
       updateRoomBanner();
-      toast('リンクを発行しました。QRを見せてください');
-      watchBox.scrollIntoView({behavior:'smooth',block:'nearest'});
+      if(!silent){toast('リンクを発行しました。QRを見せてください');
+      watchBox.scrollIntoView({behavior:'smooth',block:'nearest'});}
       startRoomSync();
+      return code;
     });
   })
-  .catch(function(){watchBtn.disabled=false;isHost=false;hostToken=null;watchUnavailable();});
+  .catch(function(){watchBtn.disabled=false;isHost=false;hostToken=null;watchUnavailable();return null;});
 }
 [['permDraw','draw'],['permView','view']].forEach(function(pair){
   document.getElementById(pair[0]).addEventListener('click',function(){
@@ -593,6 +630,28 @@ function startViewing(){
   startRoomSync();
 }
 
+window.KakiApp={
+  startCamera:startCamera,stopCamera:stopCamera,listCameras:listCameras,
+  startDemo:startDemo,stopDemo:stopDemo,
+  isDemoOn:function(){return demoOn;},
+  isBorn:function(){return !!born;},
+  hasStrokes:function(){return strokes.length>0||wbStrokes.length>0;},
+  clearAll:function(){clearBtn.click();},
+  blowLife:function(){mainBtn.click();},
+  createWatch:createWatch,
+  getWatchUrl:function(){return watchRoom?watchUrl.value:null;},
+  getRoomCode:function(){return watchRoom;},
+  getDeviceId:function(){return currentDeviceId;},
+  getFacing:function(){return facing;},
+  isCameraOn:function(){return !!camStream;},
+  setVideoVisible:function(v){videoVisible=!!v;applyVideoVisibility();},
+  isVideoVisible:function(){return videoVisible;},
+  setMirror:function(v){mirrorOverride=(v===null||v===undefined)?null:!!v;video.classList.toggle('mirror',isMirrored());},
+  isMirrored:isMirrored,
+  onFinger:function(cb){fingerCb=cb;},
+  onActivity:function(cb){activityCb=cb;},
+  getPrintState:function(){return{mode:mode,born:born,strokes:strokes,wbStrokes:wbStrokes,color:color};}
+};
 resize();
 if(isViewing)startViewing();
 else if(params.get('demo')!=='0'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)startDemo();

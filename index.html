@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://kakiugoku.pages.dev/og.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css?v=20261230d">
+<link rel="stylesheet" href="/style.css?v=20261230e">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"カキウゴク","url":"https://kakiugoku.pages.dev/","applicationCategory":"EntertainmentApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"カメラ映像の上に指で描いた線に命を吹き込み、色付きイラストになって動き出す無料Webサービス。"}
 </script>
@@ -39,6 +39,7 @@
   <div class="mode-tabs" role="tablist" aria-label="モード切替">
     <button id="tabLife" class="mode-tab sel" type="button">命モード</button>
     <button id="tabBoard" class="mode-tab" type="button">ホワイトボード</button>
+    <a id="tabDisplay" class="mode-tab display-tab" href="/?display=1">🖥 ディスプレイ</a>
   </div>
   <div class="view-banner" id="viewBanner" hidden></div>
   <div class="demo-bar" id="demoBar">
@@ -67,6 +68,41 @@
     <div class="finger-ring" id="fingerRing" hidden></div>
     <div class="hud" id="hud">タッチ／マウスで描けます。カメラを起動すると指先で描けます。</div>
     <div class="verdict" id="verdict" hidden></div>
+    <!-- ディスプレイモード（サイネージ）UI：?display=1 のときだけ表示 -->
+    <div class="display-ui" id="displayUI" hidden>
+      <div class="attract" id="attract">
+        <p class="attract-main">👆 指をかざして描いてみよう</p>
+        <p class="attract-sub">描いた線に命が吹き込まれて、動き出します</p>
+      </div>
+      <div class="display-qr" id="displayQrCard">
+        <canvas id="displayQr" width="180" height="180" aria-label="スマホで参加するQRコード"></canvas>
+        <p id="displayQrLabel">スマホで続きを描く／みんなで書く</p>
+      </div>
+      <button id="displaySettingsBtn" class="display-gear" type="button" aria-label="ディスプレイ設定">⚙</button>
+      <div class="display-settings" id="displaySettings" hidden>
+        <h2>ディスプレイ設定</h2>
+        <label>カメラ
+          <select id="camSelect"><option value="">前面カメラ（自動）</option></select>
+        </label>
+        <button id="camRefresh" type="button">カメラ一覧を更新</button>
+        <label class="check"><input type="checkbox" id="videoToggle"> カメラ映像を表示する（初期値：映像なし・線だけ）</label>
+        <label class="check"><input type="checkbox" id="mirrorToggle" checked> 左右反転（鏡像）で描く</label>
+        <label>無操作リセット
+          <select id="idleSelect">
+            <option value="30">30秒</option>
+            <option value="45" selected>45秒</option>
+            <option value="60">60秒</option>
+            <option value="90">90秒</option>
+          </select>
+        </label>
+        <div class="display-settings-row">
+          <button id="fullscreenBtn" type="button">全画面表示</button>
+          <button id="displayCloseSettings" type="button">閉じる</button>
+          <a href="/" id="displayExit">ディスプレイモードを終了</a>
+        </div>
+        <p class="hint">インカメラ・外付けUSBカメラ・別カメラを選べます。選択はこの端末に保存されます。映像は端末内処理で送信されません。</p>
+      </div>
+    </div>
   </div>
 
   <div class="watch-bar">
@@ -99,6 +135,7 @@
       <button id="clearBtn" type="button">消す</button>
       <button id="changeBtn" type="button" hidden>別の命に変える</button>
       <button id="shareBtn" type="button" hidden>証拠写真をXに晒す</button>
+      <button id="printBtn" type="button">🖨 印刷・シート出力</button>
     </div>
     <div class="tool-row">
       <span class="tool-label">色</span>
@@ -123,6 +160,22 @@
         <button id="wbCopy" type="button">コピー</button>
       </div>
       <p class="hint">どこでもホワイトボード：会議では資料の写真に直接書き込み、現場では実物を撮って丸付け。カメラを起動すれば指先でも描けます。保存はPNG書き出し・共有・コピー対応。</p>
+    </div>
+    <div class="print-panel" id="printPanel" hidden>
+      <h2>印刷・シート出力</h2>
+      <p class="hint" id="printState">命を吹き込むか、ホワイトボードに描くと出力できます。</p>
+      <div class="print-grid">
+        <button id="printDesign" type="button">デザインシート<br><small>A4印刷／PDF保存</small></button>
+        <button id="printKitting" type="button">キッティングシート<br><small>パーツ・色・再現手順</small></button>
+        <button id="printPoster" type="button">大判ポスターPNG<br><small>長辺3600px・壁／外壁プリント用</small></button>
+        <div class="print-tile">
+          <label>A4分割タイル印刷
+            <select id="tileSize"><option value="2">2×2（4枚）</option><option value="3">3×3（9枚）</option></select>
+          </label>
+          <button id="printTile" type="button">タイル印刷<br><small>貼り合わせガイド線・番号付き</small></button>
+        </div>
+      </div>
+      <button id="printClose" type="button" class="print-close">閉じる</button>
     </div>
     <p class="hint" id="hint">描き方：画面をなぞるだけ。カメラ起動後は、人差し指を立てて動かすと線が描けます（指を曲げると描画が止まります）。</p>
   </div>
@@ -166,6 +219,8 @@
   <details><summary>生まれる命は決まっていますか？</summary><p>決まっていません。あなたの線そのものが体になり、色・模様・パーツ・名前・動きが毎回生成されます。「別の命に変える」で同じ線から無限に生まれ直せます。</p></details>
   <details><summary>カメラなしでも見られますか？</summary><p>見られます。開いた瞬間にデモ背景の上で線が自動で描かれ、命が生まれて動く擬似体験をループ再生します。画面をタップすればその場で自分で描くモードに切り替わります。</p></details>
   <details><summary>周りの人と一緒に見たり書いたりできますか？</summary><p>「みんなで見る／書くリンクを発行」を押すとQRコードとリンクが作られます。周りの人は読む／開くだけで参加でき、「みんなで書く」なら全員がホワイトボードにも命モードにも描き込めて、全員の線が全員に同期します。共同で描いた線から命も生まれます。「観覧のみ」に切り替えれば見るだけにもできます。参加者ごとに色が自動で割り当てられます。カメラ映像は送らず、線の座標だけを送ります。</p></details>
+  <details><summary>街中や店舗のディスプレイで使えますか？</summary><p>使えます。<a href="/?display=1">ディスプレイモード（?display=1）</a>を開くと全画面表示になり、画面の前に立つ人の指先をインカメラや外付けカメラで追跡して、そのディスプレイ上に線が描けます。人がいない間はデモ再生で誘導し、無操作が続くと自動で次の人向けにリセットします。QRコードも常時表示され、来場者は自分のスマホで続きを描いたり、みんなで書くルームに参加したりできます。カメラ映像は表示しない初期設定で、線だけが画面に出ます。</p></details>
+  <details><summary>描いた命を印刷できますか？</summary><p>できます。「印刷・シート出力」から、名前・種別・色パレット入りのデザインシート（A4）、パーツ一覧と再現用シードのキッティングシート、大判ポスター用の高解像度PNG（長辺3600px）、A4分割タイル印刷（貼り合わせ用ガイド線・番号付き）が出力できます。壁や外壁へのプリント貼付、店舗装飾、イベント配布に使えます。</p></details>
   <details><summary>料金はかかりますか？</summary><p>無料です。登録も不要です。運営は広告でまかないます。</p></details>
 </section>
 
@@ -190,6 +245,8 @@
 <script src="/aff.js?v=20261230a" defer></script>
 <script src="/life.js?v=20261230d" defer></script>
 <script src="/qr.js?v=20261230d" defer></script>
-<script src="/app.js?v=20261230d" defer></script>
+<script src="/app.js?v=20261230e" defer></script>
+<script src="/display.js?v=20261230e" defer></script>
+<script src="/print.js?v=20261230e" defer></script>
 </body>
 </html>
