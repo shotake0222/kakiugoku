@@ -651,44 +651,56 @@ function ftTipFix(st,lm,now){
   return{lm:out,tip:tip,snapped:snapped,outlier:outlier,straight:straight,ratio:r};
 }
 
-/* 描画判定（複数ストローク対応の要）:
-   - 人差し指が曲がったら確実に終了。曲げ途中は指先が親指に近づくため、旧判定
-     (indexExt&&middleFold)||pinch ではピンチ判定で描画が継続し、移動先まで線が
-     誤接続して一筆書き化していた。ピンチは人差し指が伸びている時だけ有効にする。
-   - 伸び判定は距離比だけだと曲げ途中（指先が横に逃げる）でも通るため、
-     PIP関節(6)の角度も見る：まっすぐ≈180°、曲げると小さくなる。140°未満は曲げ扱い。
-   ピンチ距離は手の大きさで正規化(距離に依存しない)。 */
+/* 描画判定（2026-12-30実機指摘「描画判定が難しい」黄↔赤が行き来し赤に入りにくい）:
+   開始と維持で閾値を分けるヒステリシス判定。
+   - 開始（drawing）: 人差し指が少しでも伸びていればOK（PIP角度112°超）。
+     中指の曲げ条件は廃止（自然に手を広げると描けなかった主因）。
+   - 維持（keep）: 多少曲がっても継続（角度92°超）。明確に曲げた時
+     （bent: 角度92°以下 or 指先が付け根近くまで縮む）だけ終了候補。
+   - ピンチは補助開始。しっかり曲げたらピンチでも継続しない
+     （曲げて移動する間の誤接続＝一筆書き化を防ぐ）。 */
 function ftDrawing(lm,pinchOn){
   var v1x=lm[5].x-lm[6].x,v1y=lm[5].y-lm[6].y,v2x=lm[8].x-lm[6].x,v2y=lm[8].y-lm[6].y;
   var cos=(v1x*v2x+v1y*v2y)/Math.max(1e-6,Math.hypot(v1x,v1y)*Math.hypot(v2x,v2y));
-  var indexExt=ftDist(lm[8],lm[5])>ftDist(lm[6],lm[5])*1.04&&cos<-.766; /* 角度>140° */
-  var middleFold=ftDist(lm[12],lm[9])<ftDist(lm[10],lm[9])*1.18;
+  var angle=Math.acos(Math.min(1,Math.max(-1,cos)))*180/Math.PI;
+  var ratio=ftDist(lm[8],lm[5])/Math.max(.001,ftDist(lm[6],lm[5]));
+  var bent=angle<=92||ratio<=.92;
   var hand=Math.max(.01,ftDist(lm[0],lm[9]));
   var spread=ftDist(lm[8],lm[4])/hand;
-  var pinch=indexExt&&(pinchOn?spread<.45:spread<.34);
-  return{drawing:(indexExt&&middleFold)||pinch,pinch:pinch,spread:spread,indexExt:indexExt,bent:!indexExt};
+  var pinch=!bent&&angle>100&&(pinchOn?spread<.52:spread<.38);
+  var start=(angle>112&&ratio>1.02)||pinch;
+  var keep=!bent||pinch;
+  return{drawing:start,keep:keep,pinch:pinch,spread:spread,
+    indexExt:angle>112,bent:bent,folded:bent,angle:angle,ratio:ratio};
 }
 /* ストローク分割の状態機械（DOM非依存・合成入力テスト対象）。
-   開始は3フレーム連続で確定（誤爆防止）、終了は2フレームで確定（素早く止める）。
-   終了確定待ちのフレームでは点を追加しないので、曲げて移動しても線が付いてこない。
-   ジャンプ（1フレーム異常移動）／検出ロス中に大きく移動／線の末端から遠い位置での
-   再開は、接続せずに旧ストロークを確定して新規ストロークを始める（cut）。 */
-var FT_ON_FRAMES=3,FT_OFF_FRAMES=2,FT_JUMP=.16,FT_LOST_CONNECT=.08;
+   開始は1フレームで即確定（赤に入りやすく）。終了は「しっかり曲げた」
+   状態が6フレーム（約200ms）続いた時だけ確定し、その間は点を追加しない
+   ので尾を引かない。カーソル色は状態（drawing）で決まるため、終了猶予中も
+   赤のまま＝黄↔赤の行き来（フリッカー）が起きない。
+   ジャンプ／検出ロス中の大移動／線末端から遠い再開は接続せず新規（cut）。 */
+var FT_ON_FRAMES=1,FT_OFF_FRAMES=6,FT_JUMP=.16,FT_LOST_CONNECT=.08;
 function ftSegMake(){return{drawing:false,onCnt:0,offCnt:0,pinchOn:false,lastRaw:null,needCut:false};}
 function ftSegStep(seg,lm,pt,opts){
   opts=opts||{};
   var judge=ftDrawing(lm,seg.pinchOn);
   seg.pinchOn=judge.pinch;
-  if(judge.drawing){seg.onCnt++;seg.offCnt=0;}else{seg.offCnt++;seg.onCnt=0;}
   var wasDrawing=seg.drawing;
-  if(!seg.drawing&&seg.onCnt>=FT_ON_FRAMES)seg.drawing=true;
-  if(seg.drawing&&seg.offCnt>=FT_OFF_FRAMES)seg.drawing=false;
+  if(!seg.drawing){
+    if(judge.drawing){seg.drawing=true;seg.offCnt=0;}
+  }else if(judge.keep){
+    seg.offCnt=0;
+  }else{
+    seg.offCnt++;
+    if(seg.offCnt>=FT_OFF_FRAMES){seg.drawing=false;seg.offCnt=0;}
+  }
+  seg.onCnt=judge.drawing?seg.onCnt+1:0;
   var hasStroke=!!opts.hasStroke,lastPt=opts.lastStrokePt||null;
   var jump=hasStroke&&seg.lastRaw&&ftDist(pt,seg.lastRaw)>FT_JUMP;
   var lostFar=hasStroke&&opts.wasLost&&lastPt&&ftDist(pt,lastPt)>=FT_LOST_CONNECT;
   if(jump||lostFar)seg.needCut=true;
   var out={drawing:seg.drawing,judge:judge,append:false,finish:false,startNew:false,cut:false,resetFilter:false};
-  if(seg.drawing&&judge.drawing){
+  if(seg.drawing&&judge.keep){
     out.append=true;
     var farFromEnd=hasStroke&&lastPt&&ftDist(pt,lastPt)>FT_JUMP;
     if(hasStroke&&(seg.needCut||farFromEnd)){
@@ -778,7 +790,7 @@ function onHands(res){
     return;
   }
   ring.style.opacity='';
-  if(hud.textContent.indexOf('手のひらをカメラに向けて')>=0)hud.textContent='☝️ 指を伸ばしてなぞると描けます。曲げると止まって、別の場所で伸ばすと新しい線になります。';
+  if(hud.textContent.indexOf('手のひらをカメラに向けて')>=0)hud.textContent='☝️ 指を伸ばしてなぞると描けます。しっかり曲げると止まって、別の場所で伸ばすと新しい線になります。';
   var wasLost=ftState.lostSince>0;
   ftState.lostSince=0;
   /* 骨格平滑化→指先吸着補正。補正済みlm[8]を判定・描画・カーソルで共通使用 */
@@ -796,7 +808,7 @@ function onHands(res){
   var pt=ftFilter(ftState.f,rawX,rawY,now);
   var x=pt.x,y=pt.y;
   ring.hidden=false;ring.style.left=(x*100)+'%';ring.style.top=(y*100)+'%';
-  ring.classList.toggle('drawing',step.append);
+  ring.classList.toggle('drawing',step.drawing); /* 色は状態で決める（猶予中も赤＝フリッカーなし） */
   if(fingerPointCb)fingerPointCb({x:x,y:y,drawing:step.drawing,pinch:step.judge.pinch,spread:step.judge.spread});
   if(step.finish)finishFingerStroke();
   if(step.append){
