@@ -533,7 +533,7 @@ async function startHands(){
     }
     if(!hands){
       hands=new window.Hands({locateFile:function(f){return 'https://cdn.jsdelivr.net/npm/@mediapipe/hands/'+f;}});
-      hands.setOptions({maxNumHands:1,modelComplexity:1,minDetectionConfidence:.5,minTrackingConfidence:.5});
+      hands.setOptions({maxNumHands:1,modelComplexity:1,minDetectionConfidence:.5,minTrackingConfidence:.55});
       hands.onResults(onHands);
     }
     hud.textContent='✋ 手のひらをカメラに向けて指を伸ばしてね';
@@ -578,6 +578,79 @@ function ftMapCover(x,y,va,sa){
   var g=va/sa;return{x:x,y:(y-(1-g)/2)/g};
 }
 function ftDist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+
+/* 指先吸着対策（2026-12-30実機指摘「途中で指の関節にフォーカスがいって描く場所が変わる」）:
+   MediaPipeの指先ランドマーク8は不安定で、伸ばしたままでも関節7（時に6）へ
+   吸着して末節長 L78 が急に縮む。旧実装は生の lm[8] をそのまま描画点にし、
+   伸び判定も lm[8] 依存だったため、吸着＝描画点が関節へ飛ぶ＋曲げ誤判定で
+   線が切れる、の二重故障になっていた。
+   対策: (1)21点全てOne Euro平滑化で骨格のブレを抑える。
+   (2)指の伸びは基節〜中節（5→6→7）の直線性で判定し、伸びているのに
+   L78/L67 が学習済み比率より急縮したら吸着とみなし、指軸（6→7）の延長へ
+   外挿した真の指先位置に置き換える。比率は正常フレームで個人別に学習。
+   (3)手全体が動いていないのに指先だけ跳ぶフレームは外れ値として棄却し
+   速度予測位置を使う。曲げた時は補正しない（止める合図を潰さない）。
+   補正済み lm[8] を描画判定・描画点・カーソルの全てで使う。 */
+function ftLmMake(){var a=[];for(var i=0;i<21;i++)a.push(ftMake());return a;}
+function ftLmSmooth(st,lm,now){
+  var out=[];
+  for(var i=0;i<21;i++){
+    var p=lm[i]||{x:0,y:0},f=st[i];
+    if(f.x===null||now-f.t>400){f.x=p.x;f.y=p.y;f.px=p.x;f.py=p.y;f.dx=0;f.dy=0;f.t=now;out.push({x:p.x,y:p.y});continue;}
+    var dt=Math.min(.1,Math.max(1/240,(now-f.t)/1000));f.t=now;
+    var aD=ftAlpha(1.0,dt);
+    f.dx+=((p.x-f.px)/dt-f.dx)*aD;f.dy+=((p.y-f.py)/dt-f.dy)*aD;
+    f.px=p.x;f.py=p.y;
+    /* 指先(8)は吸着を平滑化で引きずらないよう追従を速く、他は震え抑制寄り */
+    var base=i===8?3.2:2.0,beta=i===8?26:14;
+    f.x+=(p.x-f.x)*ftAlpha(base+beta*Math.abs(f.dx),dt);
+    f.y+=(p.y-f.y)*ftAlpha(base+beta*Math.abs(f.dy),dt);
+    out.push({x:f.x,y:f.y});
+  }
+  return out;
+}
+function ftTipMake(){return{ratio:.8,prev:null,vx:0,vy:0,t:0,outCnt:0,anchor:null};}
+function ftTipReset(st){st.prev=null;st.vx=0;st.vy=0;st.t=0;st.outCnt=0;st.anchor=null;}
+function ftTipFix(st,lm,now){
+  var p5=lm[5],p6=lm[6],p7=lm[7],p8=lm[8];
+  var ax=p6.x-p5.x,ay=p6.y-p5.y,bx=p7.x-p6.x,by=p7.y-p6.y;
+  var la=Math.hypot(ax,ay),lb=Math.hypot(bx,by);
+  var cos=(la>1e-6&&lb>1e-6)?(ax*bx+ay*by)/(la*lb):0;
+  var straight=cos>.86&&lb>.012; /* 5→6→7がほぼ一直線＝指は伸びている */
+  var l78=ftDist(p8,p7),r=lb>1e-6?l78/lb:0;
+  var tip={x:p8.x,y:p8.y},snapped=false;
+  if(straight){
+    var ux=bx/lb,uy=by/lb;
+    var expected={x:p7.x+ux*lb*st.ratio,y:p7.y+uy*lb*st.ratio};
+    if(r>=.45&&r<=1.2){
+      /* 正常フレーム: 末節/中節の比率を個人別に学習し、軸へ軽く寄せて横ブレ除去 */
+      st.ratio=Math.min(1,Math.max(.55,st.ratio+(r-st.ratio)*.08));
+      tip={x:p8.x*.72+expected.x*.28,y:p8.y*.72+expected.y*.28};
+    }else if(r<.62*st.ratio){
+      /* 吸着: 指先が関節へ縮んだ。軸延長へ外挿した位置を真の指先とする */
+      snapped=true;tip=expected;
+    }
+  }
+  /* 時間的一貫性: 手の付け根(9)がほぼ静止なのに指先だけ跳ぶ＝外れ値 */
+  var anchor=lm[9],outlier=false;
+  if(st.prev&&now-st.t<120&&now>st.t){
+    var dt=(now-st.t)/1000;
+    var jump=Math.hypot(tip.x-st.prev.x,tip.y-st.prev.y);
+    var anchorMove=st.anchor?Math.hypot(anchor.x-st.anchor.x,anchor.y-st.anchor.y):0;
+    if(jump>.10&&anchorMove<.03&&st.outCnt<6){
+      outlier=true;st.outCnt++;
+      tip={x:st.prev.x+st.vx*dt,y:st.prev.y+st.vy*dt};
+    }else st.outCnt=0;
+    if(!outlier){
+      st.vx+=((tip.x-st.prev.x)/dt-st.vx)*.35;
+      st.vy+=((tip.y-st.prev.y)/dt-st.vy)*.35;
+    }
+  }else{st.vx=0;st.vy=0;st.outCnt=0;}
+  st.prev={x:tip.x,y:tip.y};st.t=now;st.anchor={x:anchor.x,y:anchor.y};
+  var out=lm.slice();out[8]=tip;
+  return{lm:out,tip:tip,snapped:snapped,outlier:outlier,straight:straight,ratio:r};
+}
+
 /* 描画判定（複数ストローク対応の要）:
    - 人差し指が曲がったら確実に終了。曲げ途中は指先が親指に近づくため、旧判定
      (indexExt&&middleFold)||pinch ではピンチ判定で描画が継続し、移動先まで線が
@@ -675,7 +748,7 @@ function ftStraighten(pts,aspect){
 }
 /*FT-END*/
 
-var ftState={f:ftMake(),seg:ftSegMake(),lostSince:0,lastPt:null};
+var ftState={f:ftMake(),seg:ftSegMake(),lostSince:0,lastPt:null,lmSm:ftLmMake(),tip:ftTipMake()};
 function finishFingerStroke(){
   if(!fingerStroke)return false;
   var done=false;
@@ -699,7 +772,7 @@ function onHands(res){
     if(fingerStroke&&!ftState.lostSince)ftState.lostSince=now;
     if(fingerStroke&&now-ftState.lostSince<280){ring.style.opacity='.35';return;}
     ring.hidden=true;ring.style.opacity='';
-    ftState.lostSince=0;ftState.f=ftMake();ftState.seg=ftSegMake();ftState.lastPt=null;
+    ftState.lostSince=0;ftState.f=ftMake();ftState.seg=ftSegMake();ftState.lastPt=null;ftState.lmSm=ftLmMake();ftTipReset(ftState.tip);
     var finished=finishFingerStroke();
     if(camStream&&!finished)hud.textContent='✋ 手のひらをカメラに向けて指を伸ばしてね';
     return;
@@ -708,6 +781,9 @@ function onHands(res){
   if(hud.textContent.indexOf('手のひらをカメラに向けて')>=0)hud.textContent='☝️ 指を伸ばしてなぞると描けます。曲げると止まって、別の場所で伸ばすと新しい線になります。';
   var wasLost=ftState.lostSince>0;
   ftState.lostSince=0;
+  /* 骨格平滑化→指先吸着補正。補正済みlm[8]を判定・描画・カーソルで共通使用 */
+  lm=ftLmSmooth(ftState.lmSm,lm,now);
+  var fix=ftTipFix(ftState.tip,lm,now);lm=fix.lm;
   var tip=lm[8];
   var rawX=isMirrored()?1-tip.x:tip.x,rawY=tip.y;
   var mapped=ftMapCover(rawX,rawY,video.videoWidth/Math.max(1,video.videoHeight),stage.clientWidth/Math.max(1,stage.clientHeight));
