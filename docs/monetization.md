@@ -250,3 +250,13 @@
 - 埋め込みSDK：scriptタグ1行で他サイトに描画＋命生成を埋め込み、postMessageで命誕生イベント取得。開発者ページ `/developers/`。
 - API：`GET /api/life?seed=&format=json|svg` でシード決定的に命を生成。APIキー発行（無料枠 月1,000回）、キーなし30回/日・IP。
 - 料金案：無料枠 月1,000回／従量 1,000回300円〜／法人組み込み 月額9,800円（すべて案）。キーの失効・プラン変更・課金連携は販売開始時に実装。
+
+## 6. Stripe決済 実装済み（2026-12-30）
+
+- 個人・法人とも Stripe Checkout（ホスト型）。価格はサーバー側カタログ（`functions/_lib/stripe.js` の `PLANS`）が正で、金額はクライアントから受け取らない。Stripe側の商品・価格作成は不要（price_dataで都度作成）。
+- エンドポイント：`POST /api/checkout`（セッション作成）、`GET /api/checkout?session_id=`（完了画面でトークン発行）、`POST /api/stripe-webhook`（署名検証・冪等）、`GET/POST /api/entitlement`（トークン検証・マジックリンク復旧）。
+- 購入トークンは平文をlocalStorage、KV（ROOM_KV流用）にはSHA-256ハッシュのみ保存。個人は透かしなし動画書き出し・高解像度静止画を解放（初回1本無料体験維持）。法人は購入記録として有効化。
+- 必要なsecret（Pagesプロジェクト設定）：`STRIPE_SECRET_KEY`、`STRIPE_WEBHOOK_SECRET`。任意：`TOKEN_SECRET`（メールハッシュ用）、`RESEND_API_KEY`＋`MAIL_FROM`（復旧メール送信）。
+- Webhook登録URL：`https://kakiugoku.pages.dev/api/stripe-webhook`、イベント：checkout.session.completed / checkout.session.async_payment_succeeded / invoice.paid / invoice.payment_failed / customer.subscription.updated / customer.subscription.deleted / charge.refunded。
+- 価格表示は個人・法人とも税込に統一（法人LPの「税別」表記は修正済み）。特商法表示は /terms/#tokushoho。
+- 残件：Stripeキー登録とWebhook登録（ブラウザ作業）、テスト決済での実機確認、Customer Portal（解約セルフサービス）接続。
