@@ -501,22 +501,45 @@ window.KakiApp={makeEvidence:makeEvidence,exportVideo:exportVideo};
 
 /* ---- カメラと指先追跡 ---- */
 function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+/* ピント対策（2026-12-30実機指摘「30〜50cmにするとピントが合わない」）:
+   対応端末では連続オートフォーカスを要求する。advanced内は任意条件なので
+   非対応端末（固定焦点の前面カメラ等）でも起動失敗にはならない。
+   解像度も960×720/60fpsから640×480/30fpsへ下げ、AF・露出処理と
+   手検出の負荷を減らしてピントの迷い・ブレを抑える（検出モデル入力は
+   内部で縮小されるため、指描画の精度はほぼ変わらない）。 */
+function cameraVideoConstraints(base){
+  return Object.assign({},base,{width:{ideal:640},height:{ideal:480},
+    aspectRatio:{ideal:4/3},frameRate:{ideal:30,max:30},
+    advanced:[{focusMode:'continuous'}]});
+}
+async function applyContinuousFocus(track){
+  if(!track||!track.applyConstraints)return;
+  var caps={};
+  try{caps=track.getCapabilities?track.getCapabilities():{};}catch(e){}
+  var modes=caps.focusMode;
+  if(Array.isArray(modes)&&modes.indexOf('continuous')<0)return;
+  try{
+    await track.applyConstraints({advanced:[{focusMode:'continuous',pointsOfInterest:[{x:.5,y:.5}]}]});
+  }catch(e1){
+    try{await track.applyConstraints({advanced:[{focusMode:'continuous'}]});}catch(e2){}
+  }
+}
 async function startCamera(opts){
   opts=opts||{};
   if(opts.facing)facing=opts.facing;
   try{
     if(camStream)camStream.getTracks().forEach(function(t){t.stop()});
-    var videoConstraints=opts.deviceId
-      ?{deviceId:{exact:opts.deviceId},width:{ideal:960},height:{ideal:720},aspectRatio:{ideal:4/3},frameRate:{ideal:60}}
-      :{facingMode:facing,width:{ideal:960},height:{ideal:720},aspectRatio:{ideal:4/3},frameRate:{ideal:60}};
+    var videoConstraints=cameraVideoConstraints(opts.deviceId
+      ?{deviceId:{exact:opts.deviceId}}:{facingMode:facing});
     try{
       camStream=await navigator.mediaDevices.getUserMedia({video:videoConstraints,audio:false});
     }catch(e1){
       if(!opts.deviceId)throw e1;
       /* 保存済みカメラが外れている場合は前面カメラで再試行 */
-      camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:960},height:{ideal:720},frameRate:{ideal:30}},audio:false});
+      camStream=await navigator.mediaDevices.getUserMedia({video:cameraVideoConstraints({facingMode:facing}),audio:false});
     }
     var track=camStream.getVideoTracks()[0];
+    await applyContinuousFocus(track);
     var settings=track&&track.getSettings?track.getSettings():{};
     if(settings.facingMode)facing=settings.facingMode;
     currentDeviceId=settings.deviceId||opts.deviceId||null;
@@ -623,7 +646,7 @@ function ftGainMap(x,y,gain){
 }
 function ftMapStage(x,y,va,sa,gain){var m=ftMapCover(x,y,va,sa);return ftGainMap(m.x,m.y,gain);}
 /* 理想距離（2026-12-30実機指摘「カメラから何センチ離すのが理想？明記して」）:
-   スマホから30〜50cmが目安。近すぎると手が画面からはみ出して検出が切れ、
+   スマホから40〜60cmが目安。近すぎるとピントが合わず手も画面からはみ出して検出が切れ、
    遠すぎると指先ランドマークが小さくなってブレる。手首(0)→中指付け根(9)の
    見かけの大きさ（約9cm）から距離を推定する（手の大きさ・画角で前後する目安）。 */
 function ftHandSpan(lm,va){
@@ -635,7 +658,7 @@ function ftDistanceHint(lm,va){
   var span=ftHandSpan(lm,va);
   if(!span)return null;
   var cm=Math.round(8.65/span);
-  return{state:span>.32?'near':span<.15?'far':'ok',cm:cm,span:span};
+  return{state:span>.24?'near':span<.145?'far':'ok',cm:cm,span:span};
 }
 /* 複数指同時描画（2026-12-30「複数指判定で一気に描けるとかはいれてもいい」）:
    人差し指・中指・薬指・小指の指先がそれぞれ独立した線になる。
@@ -902,15 +925,15 @@ function updateDistHint(lm,va){
   var d=ftDistanceHint(lm,va);if(!d)return;
   distSpanEma=distSpanEma?distSpanEma*.8+d.span*.2:d.span;
   var span=distSpanEma,cm=Math.round(8.65/span);
-  if(distState==='near'&&span<.30)distState='ok';
-  else if(distState==='far'&&span>.16)distState='ok';
-  else if(span>.33)distState='near';
-  else if(span<.145)distState='far';
+  if(distState==='near'&&span<.225)distState='ok';
+  else if(distState==='far'&&span>.155)distState='ok';
+  else if(span>.24)distState='near';
+  else if(span<.14)distState='far';
   if(distState==='ok'){distHintEl.hidden=true;return;}
   distHintEl.hidden=false;
   distHintEl.textContent=distState==='near'
-    ?'📏 近すぎかも（約'+cm+'cm）。スマホから30〜50cmまで離してね'
-    :'📏 遠すぎかも（約'+cm+'cm）。スマホから30〜50cmまで近づけてね';
+    ?'📏 近すぎかも（約'+cm+'cm）。ピントが合う40〜60cmまで離してね'
+    :'📏 遠すぎかも（約'+cm+'cm）。スマホから40〜60cmまで近づけてね';
 }
 function onHands(res){
   var lm=res.multiHandLandmarks&&res.multiHandLandmarks[0];
