@@ -10,33 +10,45 @@ var changeBtn=document.getElementById('changeBtn'),shareBtn=document.getElementB
 var widthRange=document.getElementById('widthRange'),swatchesEl=document.getElementById('swatches');
 var COLORS=['#e4572e','#173f5f','#1b998b','#f2b705','#7b4ba8','#e5488c','#222222'];
 var color=COLORS[0],strokes=[],current=null,born=null,camStream=null,facing='environment',hands=null,handsBusy=false,fingerStroke=null;
-var MOTIFS=['car','plane','fish','bird','house','flower','rocket'];
-var NAMES={car:'車',plane:'飛行機',fish:'魚',bird:'鳥',house:'家',flower:'花',rocket:'ロケット'};
-var VERBS={car:'走り出しました',plane:'飛び立ちました',fish:'泳ぎ出しました',bird:'羽ばたき始めました',house:'明かりが灯りました',flower:'花が開きました',rocket:'発射しました'};
+var stopAnim=null;
+var mode='life',wbStrokes=[],wbTool='pen',wbImgObj=null;
 
 COLORS.forEach(function(c,i){
   var b=document.createElement('button');b.type='button';b.className='swatch'+(i===0?' sel':'');
   b.style.background=c;b.setAttribute('aria-label','色 '+c);
-  b.addEventListener('click',function(){color=c;[].forEach.call(swatchesEl.children,function(x){x.classList.remove('sel')});b.classList.add('sel');toast('色を変えました');if(born)showCreature(born.motif);});
+  b.addEventListener('click',function(){color=c;[].forEach.call(swatchesEl.children,function(x){x.classList.remove('sel')});b.classList.add('sel');toast('色を変えました');if(born)showLife(born.seed);});
   swatchesEl.appendChild(b);
 });
 function toast(msg){var t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove()},2200);}
 function resize(){var r=stage.getBoundingClientRect(),d=window.devicePixelRatio||1;canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);redraw();}
 window.addEventListener('resize',resize);
-function redraw(){
-  ctx.clearRect(0,0,canvas.width,canvas.height);ctx.lineCap='round';ctx.lineJoin='round';
-  strokes.concat(current?[current]:[]).forEach(function(s){
-    if(s.pts.length<2)return;ctx.strokeStyle=s.color;ctx.lineWidth=s.width*(canvas.width/stage.clientWidth);
-    ctx.beginPath();s.pts.forEach(function(p,i){var x=p.x*canvas.width,y=p.y*canvas.height;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
+function drawStrokeList(x,W,H,list){
+  x.lineCap='round';x.lineJoin='round';
+  list.forEach(function(s){
+    if(s.pts.length<2)return;
+    x.globalCompositeOperation=s.tool==='eraser'?'destination-out':'source-over';
+    x.globalAlpha=s.tool==='marker'?.35:1;
+    x.strokeStyle=s.color;x.lineWidth=s.width*(W/stage.clientWidth)*(s.tool==='marker'?2.2:s.tool==='eraser'?2.6:1);
+    x.beginPath();s.pts.forEach(function(p,i){var px=p.x*W,py=p.y*H;i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();
   });
+  x.globalAlpha=1;x.globalCompositeOperation='source-over';
+}
+function redraw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  drawStrokeList(ctx,canvas.width,canvas.height,(mode==='board'?wbStrokes:strokes).concat(current?[current]:[]));
+}
+function makeStroke(pt){
+  return mode==='board'
+    ?{color:color,width:+widthRange.value,tool:wbTool,pts:pt?[pt]:[]}
+    :{color:color,width:+widthRange.value,pts:pt?[pt]:[]};
 }
 function posFromEvent(e){var r=stage.getBoundingClientRect();return{x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))};}
-canvas.addEventListener('pointerdown',function(e){canvas.setPointerCapture(e.pointerId);current={color:color,width:+widthRange.value,pts:[posFromEvent(e)]};});
+canvas.addEventListener('pointerdown',function(e){canvas.setPointerCapture(e.pointerId);current=makeStroke(posFromEvent(e));});
 canvas.addEventListener('pointermove',function(e){if(!current)return;current.pts.push(posFromEvent(e));redraw();});
-function endPointer(){if(current&&current.pts.length>1){strokes.push(current);hud.textContent='描けました。「命を吹き込む」を押してみよう。';}current=null;redraw();}
+function endPointer(){if(current&&current.pts.length>1){(mode==='board'?wbStrokes:strokes).push(current);hud.textContent=mode==='board'?'描けました。PNG保存・共有・コピーができます。':'描けました。「命を吹き込む」を押してみよう。';}current=null;redraw();}
 canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);
-undoBtn.addEventListener('click',function(){strokes.pop();redraw();toast('ひとつ戻しました');});
-clearBtn.addEventListener('click',function(){strokes=[];current=null;born=null;creatureEl.className='creature';creatureEl.innerHTML='';verdict.hidden=true;changeBtn.hidden=true;shareBtn.hidden=true;mainBtn.textContent='命を吹き込む';redraw();hud.textContent='消しました。もう一度描いてみよう。';});
+undoBtn.addEventListener('click',function(){(mode==='board'?wbStrokes:strokes).pop();redraw();toast('ひとつ戻しました');});
+clearBtn.addEventListener('click',function(){if(mode==='board'){wbStrokes=[];current=null;redraw();hud.textContent='全消ししました。';toast('全消ししました');return;}strokes=[];current=null;born=null;if(stopAnim)stopAnim();creatureEl.style.transform='';creatureEl.className='creature';creatureEl.innerHTML='';verdict.hidden=true;changeBtn.hidden=true;shareBtn.hidden=true;mainBtn.textContent='命を吹き込む';redraw();hud.textContent='消しました。もう一度描いてみよう。';});
 
 /* ---- 形状解析と命の判定（マトリクス） ---- */
 function analyze(){
@@ -58,61 +70,31 @@ function analyze(){
   var closedRatio=strokes.length?closedCount/strokes.length:0;
   return{aspect:aspect,w:w,h:h,length:length,nStrokes:strokes.length,closedRatio:closedRatio,topRatio:topRatio,bottomRatio:bottomRatio,roundness:roundness,area:w*h};
 }
-function judge(f){
-  var s={car:0,plane:0,fish:0,bird:0,house:0,flower:0,rocket:0},why={car:[],plane:[],fish:[],bird:[],house:[],flower:[],rocket:[]};
-  function add(m,n,r){s[m]+=n;if(r)why[m].push(r);}
-  if(f.aspect>1.7){add('car',4,'横に長い形');add('plane',3,'横に長い形');add('fish',2,'横長の輪郭');}
-  else if(f.aspect>1.25){add('car',2,'やや横長');add('fish',3,'やや横長');add('bird',1,'');}
-  else if(f.aspect<.62){add('rocket',6,'縦に伸びた形');add('flower',1,'');}
-  else if(f.aspect<.85){add('house',3,'家らしい縦横比');add('flower',2,'縦の茎らしい形');add('rocket',1,'');}
-  else{add('house',3,'ほぼ正方形の収まり');add('flower',2,'丸く収まった形');}
-  if(f.bottomRatio>.22){add('car',3,'下辺が平ら');add('house',2,'土台が平ら');}
-  if(f.topRatio>.42){add('bird',3,'上部に張り出し');add('plane',1,'');}
-  if(f.closedRatio>=.5){add('fish',1,'閉じた輪郭');add('house',1,'閉じた輪郭');}
-  if(f.nStrokes>=4){add('flower',7,'線が多く花びららしい');add('house',1,'線が多い');}
-  if(f.closedRatio>=.5&&f.aspect>1.35&&f.aspect<2.3)add('fish',3,'楕円に近い閉じた輪郭');
-  else if(f.nStrokes===1){add('bird',1,'一筆の軽い線');}
-  if(f.roundness>.55&&f.aspect>=.85&&f.aspect<=1.6){add('fish',1,'丸みが強い');add('flower',1,'丸みが強い');}
-  if(f.length>2.2){add('plane',2,'長く伸びる線');add('bird',1,'');}
-  if(f.aspect>1.25&&f.topRatio>.3)add('plane',2,'翼らしい膨らみ');
-  if(f.aspect<.85&&f.topRatio>.35)add('rocket',2,'先端が尖る気配');
-  var best=MOTIFS.slice().sort(function(a,b){return s[b]-s[a];})[0];
-  return{motif:best,scores:s,why:why[best].filter(Boolean).slice(0,3)};
+function showLife(seed){
+  born=window.KakiLife.generate(strokes,analyze(),color,seed);
+  creatureEl.innerHTML=born.svg;
+  creatureEl.className='creature born';
+  if(stopAnim)stopAnim();
+  stopAnim=window.KakiLife.animate(creatureEl,born);
+  return born;
 }
-
-/* ---- 命イラスト（SVGテンプレート） ---- */
-function creatureSVG(m,c){
-  var dark='#173f5f',sun='#f2b705';
-  var body={
-  car:'<path d="M20 118 L34 84 Q38 74 52 72 L86 44 Q94 36 108 36 L168 36 Q182 36 194 48 L222 72 L262 80 Q278 84 278 100 L278 118 Q278 128 266 128 L246 128 A26 26 0 0 0 194 128 L104 128 A26 26 0 0 0 52 128 L32 128 Q20 128 20 118Z" fill="'+c+'"/><path d="M96 66 L116 46 L150 46 L150 66Z M160 46 L186 46 L206 66 L160 66Z" fill="#bfe3ea"/><circle cx="78" cy="128" r="24" fill="'+dark+'"/><circle class="wheel" cx="78" cy="128" r="10" fill="#fff"/><circle cx="220" cy="128" r="24" fill="'+dark+'"/><circle class="wheel" cx="220" cy="128" r="10" fill="#fff"/><circle cx="266" cy="96" r="7" fill="'+sun+'"/>',
-  plane:'<path d="M14 96 Q90 66 210 58 L272 40 Q292 34 290 52 Q288 72 252 84 L150 104 L196 140 Q206 150 192 152 L140 150 L96 116 L44 122 Q16 124 14 96Z" fill="'+c+'"/><path class="wing" d="M120 84 L84 34 Q78 22 94 26 L150 62Z" fill="'+dark+'"/><path d="M30 92 L8 58 L38 62 L52 86Z" fill="'+dark+'"/><circle cx="238" cy="62" r="7" fill="#fff"/><circle cx="212" cy="68" r="6" fill="#fff"/><circle cx="188" cy="74" r="6" fill="#fff"/>',
-  fish:'<path d="M30 90 Q110 26 196 52 Q252 68 252 90 Q252 112 196 128 Q110 154 30 90Z" fill="'+c+'"/><path d="M238 90 L292 52 Q300 90 292 128Z" fill="'+dark+'"/><path class="wing" d="M128 96 Q104 128 140 132 Q158 112 146 94Z" fill="'+sun+'"/><circle cx="76" cy="80" r="9" fill="#fff"/><circle cx="78" cy="80" r="4.5" fill="'+dark+'"/><path d="M44 100 Q58 108 72 100" stroke="'+dark+'" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="36" cy="52" r="7" fill="#bfe3ea"/><circle cx="20" cy="34" r="5" fill="#bfe3ea"/>',
-  bird:'<path d="M60 118 Q52 66 118 50 Q176 36 214 66 L258 52 L226 88 Q238 132 184 148 Q104 168 60 118Z" fill="'+c+'"/><path class="wing" d="M118 92 Q76 44 34 40 Q66 96 108 116Z" fill="'+dark+'"/><path d="M76 140 L34 168 L88 162Z" fill="'+dark+'"/><circle cx="196" cy="74" r="8" fill="#fff"/><circle cx="198" cy="74" r="4" fill="'+dark+'"/><path d="M120 152 l-4 18 M146 152 l2 18" stroke="'+sun+'" stroke-width="6" stroke-linecap="round"/>',
-  house:'<path d="M40 92 L150 22 L260 92 L238 92 L238 168 L62 168 L62 92Z" fill="'+c+'"/><rect x="128" y="112" width="44" height="56" rx="6" fill="'+dark+'"/><rect x="82" y="104" width="32" height="32" rx="4" fill="'+sun+'"/><rect x="188" y="104" width="32" height="32" rx="4" fill="'+sun+'"/><rect x="196" y="34" width="26" height="44" fill="'+dark+'"/><circle cx="212" cy="24" r="11" fill="#fff" opacity=".9"/><circle cx="228" cy="10" r="8" fill="#fff" opacity=".7"/>',
-  flower:'<path d="M150 178 Q142 128 150 96" stroke="#1b998b" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M148 142 Q104 128 92 96 Q134 96 148 128Z" fill="#1b998b"/><g fill="'+c+'"><ellipse cx="150" cy="34" rx="24" ry="34"/><ellipse cx="104" cy="58" rx="32" ry="22" transform="rotate(-32 104 58)"/><ellipse cx="196" cy="58" rx="32" ry="22" transform="rotate(32 196 58)"/><ellipse cx="116" cy="94" rx="28" ry="20" transform="rotate(28 116 94)"/><ellipse cx="184" cy="94" rx="28" ry="20" transform="rotate(-28 184 94)"/></g><circle cx="150" cy="66" r="24" fill="'+sun+'"/><circle cx="142" cy="62" r="3.5" fill="'+dark+'"/><circle cx="158" cy="62" r="3.5" fill="'+dark+'"/><path d="M140 74 Q150 82 160 74" stroke="'+dark+'" stroke-width="4" fill="none" stroke-linecap="round"/>',
-  rocket:'<path d="M150 6 Q196 52 192 122 L108 122 Q104 52 150 6Z" fill="'+c+'"/><circle cx="150" cy="70" r="22" fill="#bfe3ea" stroke="'+dark+'" stroke-width="6"/><path d="M108 100 Q70 138 76 172 L110 146Z M192 100 Q230 138 224 172 L190 146Z" fill="'+dark+'"/><path d="M128 122 Q150 186 172 122 Q160 140 150 132 Q140 140 128 122Z" fill="'+sun+'"/><path d="M138 140 Q150 178 162 140 Q150 152 138 140Z" fill="#e4572e"/>'
-  }[m];
-  return '<svg viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg">'+body+'</svg>';
-}
-function showCreature(m){
-  creatureEl.innerHTML=creatureSVG(m,color);
-  creatureEl.className='creature born anim-'+m;
+function verdictHTML(l,again){
+  return '<b>'+(again?'生まれ変わりました！':'生まれました！')+'「'+l.title+' '+l.name+'」</b> '+l.species+'が'+l.verb+'。<br>生成理由：'+l.reasons.join('／')+'<br>命の種（シード）#'+l.seed.toString(16)+' ― 同じ線でも「別の命に変える」で無限に生まれ直します。';
 }
 mainBtn.addEventListener('click',function(){
+  if(mode==='board'){saveBoard('download');return;}
   var f=analyze();
   if(!f){toast('まず線を描いてみよう');hud.textContent='まだ線がありません。画面をなぞるか、指で描いてください。';return;}
-  var j=judge(f);born={motif:j.motif,why:j.why,features:f};
-  showCreature(j.motif);
+  var life=showLife();
   verdict.hidden=false;
-  verdict.innerHTML='<b>'+NAMES[j.motif]+'が生まれました！</b> '+VERBS[j.motif]+'。<br>判定理由：'+(j.why.join('、')||'線の雰囲気')+'（線'+f.nStrokes+'本・縦横比'+f.aspect.toFixed(2)+'）';
+  verdict.innerHTML=verdictHTML(life,false);
   changeBtn.hidden=false;shareBtn.hidden=false;mainBtn.textContent='もう一度、命を吹き込む';
   hud.textContent='命が吹き込まれました。別の命にも変えられます。';
 });
 changeBtn.addEventListener('click',function(){
-  if(!born)return;var i=MOTIFS.indexOf(born.motif);born.motif=MOTIFS[(i+1)%MOTIFS.length];
-  showCreature(born.motif);
-  verdict.innerHTML='<b>'+NAMES[born.motif]+'に生まれ変わりました！</b> '+VERBS[born.motif]+'。';
-  toast(NAMES[born.motif]+'に変えました');
+  if(!born)return;var life=showLife();
+  verdict.innerHTML=verdictHTML(life,true);
+  toast('「'+life.name+'」に生まれ変わりました');
 });
 
 /* ---- 証拠写真とX共有 ---- */
@@ -125,11 +107,11 @@ function makeEvidence(cb){
     var img=new Image();
     img.onload=function(){x.drawImage(img,W*.30,H*.34,W*.46,W*.46*190/300);banner();};
     img.onerror=banner;
-    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(creatureSVG(born?born.motif:'car',color));
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(born?born.svg:'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 190"></svg>');
     function banner(){
       x.fillStyle='#173f5f';x.fillRect(0,H-110,W,110);
       x.fillStyle='#fff';x.font='bold 44px sans-serif';
-      x.fillText('描いた線が'+(born?NAMES[born.motif]:'命')+'になって動き出した！',36,H-58);
+      x.fillText('描いた線から「'+(born?born.name:'命')+'」が生まれて動き出した！',36,H-58);
       x.font='30px sans-serif';x.fillStyle='#f2b705';
       x.fillText('カキウゴク kakiugoku.pages.dev',36,H-18);
       c.toBlob(function(b){cb(b);},'image/png');
@@ -150,7 +132,7 @@ shareBtn.addEventListener('click',function(){
   if(!born)return;
   makeEvidence(function(blob){
     var file=new File([blob],'kakiugoku.png',{type:'image/png'});
-    var text='指で描いた線が'+NAMES[born.motif]+'になって動き出した！ #カキウゴク https://kakiugoku.pages.dev/';
+    var text='指で描いた線から「'+born.title+' '+born.name+'」（'+born.species+'）が生まれて動き出した！ #カキウゴク https://kakiugoku.pages.dev/';
     if(navigator.canShare&&navigator.canShare({files:[file]})){
       navigator.share({files:[file],text:text}).catch(function(){});
     }else{
@@ -168,7 +150,7 @@ async function startCamera(){
     if(camStream)camStream.getTracks().forEach(function(t){t.stop()});
     camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:960}},audio:false});
     video.srcObject=camStream;video.classList.add('on');video.classList.toggle('mirror',facing==='user');
-    demoBg.style.display='none';camBtn.textContent='カメラ停止';flipBtn.hidden=false;
+    demoBg.style.display='none';var wb=document.getElementById('wbBg');if(wb)wb.hidden=true;camBtn.textContent='カメラ停止';flipBtn.hidden=false;
     hud.textContent='指先追跡を準備中…';
     await startHands();
   }catch(e){
@@ -178,7 +160,7 @@ async function startCamera(){
 }
 function stopCamera(){
   if(camStream)camStream.getTracks().forEach(function(t){t.stop()});
-  camStream=null;video.classList.remove('on');demoBg.style.display='';camBtn.textContent='カメラ起動';flipBtn.hidden=true;ring.hidden=true;
+  camStream=null;video.classList.remove('on');if(mode==='board'){var wb=document.getElementById('wbBg');if(wb)wb.hidden=false;demoBg.style.display='none';}else demoBg.style.display='';camBtn.textContent='カメラ起動';flipBtn.hidden=true;ring.hidden=true;
   hud.textContent='デモ背景です。タッチ／マウスで描けます。';
 }
 camBtn.addEventListener('click',function(){camStream?stopCamera():startCamera();});
@@ -205,7 +187,7 @@ async function startHands(){
 }
 function onHands(res){
   var lm=res.multiHandLandmarks&&res.multiHandLandmarks[0];
-  if(!lm){ring.hidden=true;if(fingerStroke){strokes.push(fingerStroke);fingerStroke=null;redraw();}return;}
+  if(!lm){ring.hidden=true;if(fingerStroke){(mode==='board'?wbStrokes:strokes).push(fingerStroke);fingerStroke=null;current=null;redraw();}return;}
   var tip=lm[8],pip=lm[6],midTip=lm[12],midPip=lm[10],thumb=lm[4];
   var x=facing==='user'?1-tip.x:tip.x,y=tip.y;
   var indexUp=tip.y<pip.y-.02,middleDown=midTip.y>midPip.y-.01;
@@ -214,12 +196,103 @@ function onHands(res){
   ring.hidden=false;ring.style.left=(x*100)+'%';ring.style.top=(y*100)+'%';
   ring.classList.toggle('drawing',drawing);
   if(drawing){
-    if(!fingerStroke)fingerStroke={color:color,width:+widthRange.value,pts:[]};
+    if(!fingerStroke)fingerStroke=makeStroke(null);
     fingerStroke.pts.push({x:x,y:y});current=fingerStroke;redraw();
   }else if(fingerStroke){
-    if(fingerStroke.pts.length>1){strokes.push(fingerStroke);hud.textContent='描けました。「命を吹き込む」を押してみよう。';}
+    if(fingerStroke.pts.length>1){(mode==='board'?wbStrokes:strokes).push(fingerStroke);hud.textContent=mode==='board'?'描けました。PNG保存できます。':'描けました。「命を吹き込む」を押してみよう。';}
     fingerStroke=null;current=null;redraw();
   }
 }
+/* ---- ホワイトボードモード ---- */
+var tabLife=document.getElementById('tabLife'),tabBoard=document.getElementById('tabBoard');
+var wbBg=document.getElementById('wbBg'),wbImg=document.getElementById('wbImg'),wbTools=document.getElementById('wbTools');
+function setMode(m){
+  mode=m;current=null;
+  tabLife.classList.toggle('sel',m==='life');tabBoard.classList.toggle('sel',m==='board');
+  wbTools.hidden=m!=='board';
+  if(m==='board'){
+    if(stopAnim)stopAnim();creatureEl.className='creature';creatureEl.innerHTML='';creatureEl.style.transform='';
+    verdict.hidden=true;changeBtn.hidden=true;shareBtn.hidden=true;
+    if(!camStream){wbBg.hidden=false;demoBg.style.display='none';}
+    mainBtn.textContent='PNGで保存';
+    hud.textContent='ホワイトボード：白キャンバスに描けます。写真・資料を背景にもできます。';
+  }else{
+    wbBg.hidden=true;if(!camStream)demoBg.style.display='';
+    mainBtn.textContent=born?'もう一度、命を吹き込む':'命を吹き込む';
+    if(born){creatureEl.innerHTML=born.svg;creatureEl.className='creature born';if(stopAnim)stopAnim();stopAnim=window.KakiLife.animate(creatureEl,born);verdict.hidden=false;changeBtn.hidden=false;shareBtn.hidden=false;}
+    hud.textContent='命モード：描いて「命を吹き込む」を押そう。';
+  }
+  redraw();toast(m==='board'?'ホワイトボードモード':'命モード');
+}
+tabLife.addEventListener('click',function(){setMode('life');});
+tabBoard.addEventListener('click',function(){setMode('board');});
+[['wbPen','pen'],['wbMarker','marker'],['wbEraser','eraser']].forEach(function(pair){
+  document.getElementById(pair[0]).addEventListener('click',function(){
+    wbTool=pair[1];
+    ['wbPen','wbMarker','wbEraser'].forEach(function(id){document.getElementById(id).classList.toggle('sel',id===pair[0]);});
+    toast(pair[1]==='pen'?'ペン':pair[1]==='marker'?'マーカー（半透明）':'消しゴム');
+  });
+});
+document.getElementById('wbGrid').addEventListener('click',function(){
+  wbBg.classList.toggle('grid');this.classList.toggle('sel',wbBg.classList.contains('grid'));
+  toast(wbBg.classList.contains('grid')?'方眼オン':'方眼オフ');
+});
+document.getElementById('wbFile').addEventListener('change',function(e){
+  var file=e.target.files&&e.target.files[0];if(!file)return;
+  var url=URL.createObjectURL(file),img=new Image();
+  img.onload=function(){wbImgObj=img;wbImg.src=url;wbImg.hidden=false;wbBg.hidden=false;demoBg.style.display='none';
+    hud.textContent='背景に読み込みました。資料や実物の写真に直接書き込めます。';toast('背景を設定しました');};
+  img.onerror=function(){toast('画像を読み込めませんでした');};
+  img.src=url;
+});
+function boardBlob(cb){
+  var W=1600,H=1200,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  if(wbBg.classList.contains('grid')){
+    x.strokeStyle='#dbe7ef';x.lineWidth=1;
+    for(var gx=0;gx<=W;gx+=56){x.beginPath();x.moveTo(gx,0);x.lineTo(gx,H);x.stroke();}
+    for(var gy=0;gy<=H;gy+=56){x.beginPath();x.moveTo(0,gy);x.lineTo(W,gy);x.stroke();}
+  }
+  function strokesAndDone(){
+    var off=document.createElement('canvas');off.width=W;off.height=H;
+    drawStrokeList(off.getContext('2d'),W,H,wbStrokes);
+    x.drawImage(off,0,0);
+    c.toBlob(function(b){cb(b);},'image/png');
+  }
+  if(camStream&&video.videoWidth){
+    var vw=video.videoWidth,vh=video.videoHeight,scale=Math.max(W/vw,H/vh);
+    if(facing==='user'){x.save();x.translate(W,0);x.scale(-1,1);}
+    x.drawImage(video,(W-vw*scale)/2,(H-vh*scale)/2,vw*scale,vh*scale);
+    if(facing==='user')x.restore();
+    strokesAndDone();
+  }else if(wbImgObj){
+    var iw=wbImgObj.naturalWidth,ih=wbImgObj.naturalHeight,sc2=Math.min(W/iw,H/ih);
+    x.drawImage(wbImgObj,(W-iw*sc2)/2,(H-ih*sc2)/2,iw*sc2,ih*sc2);
+    strokesAndDone();
+  }else strokesAndDone();
+}
+function saveBoard(how){
+  boardBlob(function(blob){
+    if(!blob){toast('保存に失敗しました');return;}
+    if(how==='share'){
+      var file=new File([blob],'kakiugoku-board.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],text:'カキウゴク ホワイトボード'}).catch(function(){});return;}
+      toast('共有シートが使えないため保存します');
+    }
+    if(how==='copy'&&navigator.clipboard&&window.ClipboardItem){
+      navigator.clipboard.write([new ClipboardItem({'image/png':blob})]).then(function(){toast('クリップボードにコピーしました');}).catch(function(){toast('コピーできませんでした。保存します');downloadBlob(blob);});
+      return;
+    }
+    downloadBlob(blob);
+  });
+  function downloadBlob(blob){
+    var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kakiugoku-board.png';a.click();
+    toast('PNGを保存しました');
+  }
+}
+document.getElementById('wbSave').addEventListener('click',function(){saveBoard('download');});
+document.getElementById('wbShare').addEventListener('click',function(){saveBoard('share');});
+document.getElementById('wbCopy').addEventListener('click',function(){saveBoard('copy');});
+
 resize();
 })();
