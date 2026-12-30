@@ -4,7 +4,9 @@
      トップページでも読み込んでおくこと。
    - UIは window.KakiZukan.mount(el) で任意の要素に生成する（zukan.css が必要）。
    - サムネイル/詳細/バトルの姿は KakiLife.generate(strokes,null,color,seed,{evolution}) で再生成する。
-   - DOM/localStorage が無い環境（Nodeテスト等）でも純関数は動くようガードしている。 */
+   - DOM/localStorage が無い環境（Nodeテスト等）でも純関数は動くようガードしている。
+   - exp稼ぎ防止：「育てる」は1キャラ1日3回まで、同じキャラの再誕生exp+15も1日3回まで。
+     対戦の勝者exp+30／敗者exp+8は行動連動として維持。レベル上限99（expもそこで頭打ち）。 */
 (function(){
 "use strict";
 
@@ -175,6 +177,21 @@ function saveAll(list){
   }
 }
 function syncLevel(entry){entry.level=levelFromExp(entry.exp||0);return entry;}
+/* exp日次上限：連打・再誕生の繰り返しで無限に上がらないようにする（日付は端末ローカル日） */
+var TRAIN_DAILY_LIMIT=3,REBORN_DAILY_LIMIT=3,MAX_EXP=expForLevel(99);
+function dayKey(date){var d=date||new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function dailyCount(entry,kind,date){
+  var d=entry&&entry.daily;
+  return(d&&d.date===dayKey(date))?(d[kind]|0):0;
+}
+function bumpDaily(entry,kind,date){
+  var key=dayKey(date);
+  if(!entry.daily||entry.daily.date!==key)entry.daily={date:key,train:0,reborn:0};
+  entry.daily[kind]=(entry.daily[kind]|0)+1;
+  return entry.daily[kind];
+}
+function trainRemaining(entry,date){return Math.max(0,TRAIN_DAILY_LIMIT-dailyCount(entry,'train',date));}
 function list(){return loadAll().map(syncLevel);}
 function get(id){var l=list();for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];return null;}
 
@@ -189,8 +206,9 @@ function dispatchUpdated(detail){
 }
 
 /* add(input): {life:{seed,name,title,species},strokes,color} でも平坦なentryでも可。
-   同じシード＋同じ線は重複登録せず exp+15。戻り値 {entry,isNew,leveledUp,evolved} */
-function add(input){
+   同じシード＋同じ線は重複登録せず exp+15（1キャラ1日3回まで）。
+   戻り値 {entry,isNew,expGained,capped,remaining,leveledUp,evolved} */
+function add(input,now){
   if(!input)return null;
   var life=input.life||input;
   var strokes=slimStrokes(input.strokes||life.strokes||[]);
@@ -201,8 +219,13 @@ function add(input){
     var simKey=function(x){return x&&x.similar?x.similar.type+':'+x.similar.id:'';};
     if(all[i].seed===life.seed&&simKey(all[i])===simKey(life)&&(all[i].sig===sig||strokeSignature(all[i].strokes||[])===sig)){
       var before=all[i].level||levelFromExp(all[i].exp||0);
-      all[i].exp=(all[i].exp||0)+15;syncLevel(all[i]);saveAll(all);
-      var res={entry:all[i],isNew:false,leveledUp:all[i].level>before,
+      var capped=dailyCount(all[i],'reborn',now)>=REBORN_DAILY_LIMIT;
+      if(!capped){bumpDaily(all[i],'reborn',now);
+        all[i].exp=Math.min(MAX_EXP,(all[i].exp||0)+15);}
+      syncLevel(all[i]);saveAll(all);
+      var res={entry:all[i],isNew:false,expGained:capped?0:15,capped:capped,
+        remaining:Math.max(0,REBORN_DAILY_LIMIT-dailyCount(all[i],'reborn',now)),
+        leveledUp:all[i].level>before,
         evolved:evolutionForLevel(all[i].level)>evolutionForLevel(before)};
       dispatchUpdated(res);return res;
     }
@@ -212,7 +235,7 @@ function add(input){
     name:life.name||'ななし',title:life.title||'',species:life.species||'',
     seed:life.seed,color:input.color||life.color||'#e4572e',
     strokes:strokes,sig:sig,bornAt:new Date().toISOString(),
-    exp:input.exp||0,level:1,wins:0,losses:0,
+    exp:Math.min(MAX_EXP,input.exp||0),level:1,wins:0,losses:0,
     parents:input.parents||null,fused:!!input.fused,similar:life.similar||input.similar||null
   });
   all.push(entry);
@@ -225,6 +248,7 @@ function handleBorn(detail){
   var res=add(detail||{});
   if(res&&ui.el){
     ui.msg=res.isNew?('図鑑に「'+res.entry.name+'」を登録しました！')
+      :res.capped?('「'+res.entry.name+'」は登録済み。今日はここまで。明日また育てよう')
       :('「'+res.entry.name+'」は登録済み。経験値+15'+(res.evolved?' 進化しました！':res.leveledUp?' レベルアップ！':''));
     if(res.isNew)ui.selectedId=res.entry.id;
     renderAll();
@@ -235,7 +259,7 @@ function gainExp(id,amount){
   var all=loadAll();
   for(var i=0;i<all.length;i++)if(all[i].id===id){
     var from=all[i].level||levelFromExp(all[i].exp||0);
-    all[i].exp=Math.max(0,(all[i].exp||0)+(amount|0));syncLevel(all[i]);saveAll(all);
+    all[i].exp=clamp((all[i].exp||0)+(amount|0),0,MAX_EXP);syncLevel(all[i]);saveAll(all);
     return{entry:all[i],fromLevel:from,toLevel:all[i].level,
       leveledUp:all[i].level>from,
       fromEvolution:evolutionForLevel(from),toEvolution:evolutionForLevel(all[i].level),
@@ -243,12 +267,32 @@ function gainExp(id,amount){
   }
   return null;
 }
-/* 勝者 exp+30・勝数+1、敗者（図鑑内なら）exp+8・敗数+1。野生相手は保存されない */
+/* 育てる：1キャラ1日3回まで（イベント期間はexp1.5倍）。上限到達時はexpを増やさず capped:true */
+function train(id,now){
+  var all=loadAll();
+  for(var i=0;i<all.length;i++)if(all[i].id===id){
+    var from=all[i].level||levelFromExp(all[i].exp||0);
+    if(dailyCount(all[i],'train',now)>=TRAIN_DAILY_LIMIT){
+      return{entry:all[i],capped:true,gained:0,remaining:0,fromLevel:from,toLevel:from,
+        leveledUp:false,fromEvolution:evolutionForLevel(from),
+        toEvolution:evolutionForLevel(from),evolved:false};
+    }
+    bumpDaily(all[i],'train',now);
+    var gained=Math.round(10*seasonFor(now).expMultiplier);
+    all[i].exp=Math.min(MAX_EXP,(all[i].exp||0)+gained);syncLevel(all[i]);saveAll(all);
+    return{entry:all[i],capped:false,gained:gained,remaining:trainRemaining(all[i],now),
+      fromLevel:from,toLevel:all[i].level,leveledUp:all[i].level>from,
+      fromEvolution:evolutionForLevel(from),toEvolution:evolutionForLevel(all[i].level),
+      evolved:evolutionForLevel(all[i].level)>evolutionForLevel(from)};
+  }
+  return null;
+}
+/* 勝者 exp+30・勝数+1、敗者（図鑑内なら）exp+8・敗数+1。野生相手は保存されない（行動連動のため日次上限なし） */
 function recordBattle(winnerId,loserId){
   var all=loadAll(),out={winner:null,loser:null};
   all.forEach(function(e){
-    if(e.id===winnerId){e.wins=(e.wins||0)+1;e.exp=(e.exp||0)+30;syncLevel(e);out.winner=e;}
-    if(e.id===loserId){e.losses=(e.losses||0)+1;e.exp=(e.exp||0)+8;syncLevel(e);out.loser=e;}
+    if(e.id===winnerId){e.wins=(e.wins||0)+1;e.exp=Math.min(MAX_EXP,(e.exp||0)+30);syncLevel(e);out.winner=e;}
+    if(e.id===loserId){e.losses=(e.losses||0)+1;e.exp=Math.min(MAX_EXP,(e.exp||0)+8);syncLevel(e);out.loser=e;}
   });
   saveAll(all);return out;
 }
@@ -328,7 +372,8 @@ function detailHTML(e){
   if(!e)return'';
   var p=paramsFor(e),season=seasonFor();
   var cur=expForLevel(e.level),next=expForLevel(e.level+1);
-  var pct=clamp(((e.exp||0)-cur)/Math.max(1,next-cur)*100,0,100);
+  var pct=e.level>=99?100:clamp(((e.exp||0)-cur)/Math.max(1,next-cur)*100,0,100);
+  var trainLeft=trainRemaining(e);
   var nextEvo=nextEvolutionLevel(e.level);
   var born=e.bornAt?new Date(e.bornAt):null;
   return'<section class="kz-detail'+(ui.popId===e.id?' kz-pop':'')+'" aria-label="詳細">'+
@@ -340,12 +385,14 @@ function detailHTML(e){
       ' ・ シード#'+(e.seed>>>0).toString(16)+'</p>'+
     '<div class="kz-level-row"><span class="kz-level">Lv.'+e.level+'</span>'+
       '<span class="kz-bar kz-exp-bar"><span class="kz-bar-fill kz-exp-fill" style="width:'+pct+'%"></span></span>'+
-      '<span class="kz-exp-text">exp '+(e.exp||0)+' / 次Lv '+next+'</span></div>'+
+      '<span class="kz-exp-text">exp '+(e.exp||0)+(e.level>=99?' / MAX':' / 次Lv '+next)+'</span></div>'+
     '<p class="kz-evo-note">'+(nextEvo?('Lv.'+nextEvo+'で「'+EVOLUTION_NAMES[p.evolution+1]+'」に進化（パーツ・目・模様が増えます）'):'最終進化体です。王冠が輝いています')+
       ' ・ 戦績 '+(e.wins||0)+'勝'+(e.losses||0)+'敗</p>'+
     paramBar('速さ',p.speed)+paramBar('力',p.power)+paramBar('防御',p.defense)+paramBar('愛嬌',p.charm)+
     '<div class="kz-detail-actions">'+
-      '<button type="button" class="kz-btn kz-btn-main" data-act="train" data-id="'+esc(e.id)+'">育てる（exp+'+Math.round(10*season.expMultiplier)+(season.event?'・'+season.label+'ボーナス':'')+'）</button>'+
+      (trainLeft>0
+        ?'<button type="button" class="kz-btn kz-btn-main" data-act="train" data-id="'+esc(e.id)+'">育てる（exp+'+Math.round(10*season.expMultiplier)+(season.event?'・'+season.label+'ボーナス':'')+'・今日あと'+trainLeft+'回）</button>'
+        :'<button type="button" class="kz-btn kz-btn-main" data-act="train" data-id="'+esc(e.id)+'" disabled>今日はここまで。明日また育てよう</button>')+
       '<button type="button" class="kz-btn" data-act="wild" data-id="'+esc(e.id)+'">野生と対戦</button>'+
       '<button type="button" class="kz-btn kz-btn-danger" data-act="delete" data-id="'+esc(e.id)+'">'+(ui.deleteArmId===e.id?'ほんとうに消す？':'図鑑から消す')+'</button>'+
     '</div></div></section>';
@@ -384,7 +431,7 @@ function renderAll(){
       '<option value="new"'+(ui.sort==='new'?' selected':'')+'>新しい順</option>'+
       '<option value="level"'+(ui.sort==='level'?' selected':'')+'>レベル順</option>'+
       '<option value="wins"'+(ui.sort==='wins'?' selected':'')+'>勝数順</option></select></label></header>'+
-    '<p class="kz-guide">キャラを誕生させると自動で図鑑に登録されます。カードをタップで詳細、「えらぶ」を2体選ぶと対戦・合体ができます。育ててLv.3・5・8で進化！</p>'+
+    '<p class="kz-guide">キャラを誕生させると自動で図鑑に登録されます。カードをタップで詳細、「えらぶ」を2体選ぶと対戦・合体ができます。育ててLv.3・5・8で進化！「育てる」は1体につき1日3回まで、対戦でもexpが入ります。</p>'+
     (ui.msg?'<p class="kz-msg" role="status">'+esc(ui.msg)+'</p>':'')+
     '<div class="kz-actionbar"><span class="kz-pick-status">'+
       (pickNames.length?('選択中：'+pickNames.map(esc).join(' ＋ ')+(pickNames.length<2?'（あと1体）':'')):'2体えらんで対戦・合体')+'</span>'+
@@ -467,12 +514,13 @@ function onClick(ev){
       ui.msg='';renderAll();return;
     }
     if(act==='train'){
-      var season=seasonFor();
-      var res=gainExp(id,Math.round(10*season.expMultiplier));
+      var res=train(id);
       if(res){ui.popId=id;
-        ui.msg=res.evolved?('進化！「'+res.entry.name+'」は'+EVOLUTION_NAMES[res.toEvolution]+'になりました！')
+        ui.msg=res.capped?'今日はここまで。明日また育てよう'
+          :res.evolved?('進化！「'+res.entry.name+'」は'+EVOLUTION_NAMES[res.toEvolution]+'になりました！')
           :res.leveledUp?('レベルアップ！「'+res.entry.name+'」Lv.'+res.toLevel)
-          :'「'+res.entry.name+'」を育てました（exp '+(res.entry.exp||0)+'）';}
+          :'「'+res.entry.name+'」を育てました（exp '+(res.entry.exp||0)+'・今日あと'+res.remaining+'回）';
+        if(!res.capped&&res.remaining===0)ui.msg+=' 今日はここまで。明日また育てよう';}
       renderAll();return;
     }
     if(act==='wild'){var e=get(id);if(e)startBattle(e,randomWild(Math.max(1,e.level+(Math.random()<.4?1:0))));return;}
@@ -535,7 +583,9 @@ function onBorn(ev){
 if(typeof document!=='undefined')document.addEventListener('kaki:born',onBorn);
 if(typeof window!=='undefined')window.addEventListener('kaki:born',onBorn);
 
-var api={list:list,get:get,add:add,handleBorn:handleBorn,gainExp:gainExp,
+var api={list:list,get:get,add:add,handleBorn:handleBorn,gainExp:gainExp,train:train,
+  TRAIN_DAILY_LIMIT:TRAIN_DAILY_LIMIT,REBORN_DAILY_LIMIT:REBORN_DAILY_LIMIT,MAX_EXP:MAX_EXP,
+  dayKey:dayKey,dailyCount:dailyCount,trainRemaining:trainRemaining,
   recordBattle:recordBattle,fuse:fuse,randomWild:randomWild,remove:remove,clear:clear,
   mount:mount,render:mount,refresh:renderAll,unmount:unmount,svgFor:svgFor,
   paramsFor:paramsFor,seasonFor:seasonFor,
