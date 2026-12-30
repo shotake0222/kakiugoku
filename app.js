@@ -73,8 +73,11 @@ function makeStroke(pt){
     :{color:color,width:+widthRange.value,tool:eraserOn?'eraser':undefined,pts:pt?[pt]:[]};
 }
 function posFromEvent(e){var r=stage.getBoundingClientRect();return{x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))};}
-canvas.addEventListener('pointerdown',function(e){noteActivity('pointer');if(isViewing&&roomPerm!=='draw')return;if(demoOn)stopDemo(true);canvas.setPointerCapture(e.pointerId);current=makeStroke(posFromEvent(e));});
-canvas.addEventListener('pointermove',function(e){if(!current)return;current.pts.push(posFromEvent(e));redraw();});
+/* タッチ/マウスも複数ストローク前提：pointerdownで必ず新規、pointerupで確定。
+   描画中の別ポインタ（2本目の指・掌）は無視し、線が誤接続しないようにする */
+var activePointerId=null;
+canvas.addEventListener('pointerdown',function(e){noteActivity('pointer');if(isViewing&&roomPerm!=='draw')return;if(activePointerId!==null)return;if(demoOn)stopDemo(true);activePointerId=e.pointerId;try{canvas.setPointerCapture(e.pointerId);}catch(err){}current=makeStroke(posFromEvent(e));});
+canvas.addEventListener('pointermove',function(e){if(!current||e.pointerId!==activePointerId)return;current.pts.push(posFromEvent(e));redraw();});
 /* ---- AI補正：描き終わりに整える（補正前→補正後のモーフ付き） ---- */
 function morphStroke(s,from,to,finalPts){
   if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){s.pts=finalPts;redraw();return;}
@@ -113,17 +116,43 @@ function finishStroke(s){
   list.push(s);queueWatch({t:'stroke',mode:mode,stroke:slimStroke(s)});
   return null;
 }
-function endPointer(){if(current&&current.pts.length>1){var label=finishStroke(current);emitKaki('kaki:stroke',{mode:mode});hud.textContent=(label?'AI補正：'+label+'。ひとつ戻すで補正前に戻せます。':(mode==='board'?'描けました。PNG保存・共有・コピーができます。':'描けました。「キャラ誕生！」を押してみよう。'));}current=null;redraw();}
+/* 描き終わりHUD：線が残っていて描き足せること（複数ストローク可）を明示する */
+function strokeCount(){return (mode==='board'?wbStrokes:strokes).filter(function(s){return s.tool!=='eraser';}).length;}
+function strokeDoneHud(label,source,tool){
+  var n=strokeCount();
+  if(tool==='eraser')return '消しゴム1回分を消しました。ひとつ戻すで戻せます。'+(mode==='board'?'描き足せます。':'線'+n+'本が残ってるよ。描き足せる／「キャラ誕生！」');
+  if(mode==='board')return (label?'AI補正：'+label+'。':'')+'線'+n+'本。描き足せる／PNG保存・共有・コピー'+(label?'（戻すで補正前へ）':'');
+  return (label?'AI補正：'+label+'。線'+n+'本、':'線'+n+'本が残ってるよ。')
+    +(source==='finger'?'指を伸ばして描き足せる':'そのまま描き足せる')
+    +'／「キャラ誕生！」'+(label?'（戻すで補正前へ）':'');
+}
+function endPointer(e){
+  if(e&&activePointerId!==null&&e.pointerId!==activePointerId)return;
+  activePointerId=null;
+  if(current&&current.pts.length>1){
+    var tool=current.tool,label=finishStroke(current);
+    emitKaki('kaki:stroke',{mode:mode});
+    hud.textContent=strokeDoneHud(label,'touch',tool);
+  }
+  current=null;redraw();
+}
 canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);
+/* ひとつ戻すはストローク単位：補正済みはまず補正前に戻し、次でそのストロークを削除。
+   消しゴムも1回分が1ストロークとして積まれるので、戻すと消した所がそのまま復活する */
 undoBtn.addEventListener('click',function(){
   var list=mode==='board'?wbStrokes:strokes,last=list[list.length-1];
-  if(last&&last.corrected&&last.rawPts&&!last.reverted){
+  if(!last){toast('戻せる線がありません');return;}
+  if(last.corrected&&last.rawPts&&!last.reverted){
     last.pts=last.rawPts;last.reverted=true;
     queueWatch({t:'replace',mode:mode,stroke:slimStroke(last)});
     redraw();toast('補正前に戻しました');hud.textContent='補正前の線に戻しました。もう一度「ひとつ戻す」で線自体を消せます。';
     return;
   }
-  list.pop();queueWatch({t:'undo',mode:mode});redraw();toast('ひとつ戻しました');
+  var wasEraser=last.tool==='eraser';
+  list.pop();queueWatch({t:'undo',mode:mode});redraw();
+  toast(wasEraser?'消しゴムを戻しました':'ひとつ戻しました');
+  hud.textContent=wasEraser?'消しゴム1回分を戻しました。線'+strokeCount()+'本が残ってるよ。描き足せます。'
+    :'線を1本戻しました。残り'+strokeCount()+'本。描き足せます。';
 });
 /* AI補正UI（操作バー＋ディスプレイ設定） */
 function setCorrectLevel(level,announce){
@@ -152,7 +181,7 @@ if(symBtn)symBtn.addEventListener('click',function(){setSymmetry(!symmetryOn,tru
 var correctSelDisplay=document.getElementById('correctSelectDisplay');
 if(correctSelDisplay)correctSelDisplay.addEventListener('change',function(){setCorrectLevel(this.value,true);});
 setCorrectLevel(correctLevel,false);setSymmetry(symmetryOn,false);
-clearBtn.addEventListener('click',function(){queueWatch({t:'clear',mode:mode});if(mode==='board'){wbStrokes=[];current=null;redraw();hud.textContent='全消ししました。';toast('全消ししました');return;}strokes=[];current=null;born=null;if(stopAnim)stopAnim();creatureEl.style.transform='';creatureEl.className='creature';creatureEl.innerHTML='';verdict.hidden=true;changeBtn.hidden=true;shareBtn.hidden=true;if(videoBtn)videoBtn.hidden=true;if(hiresBtn)hiresBtn.hidden=true;hideSimilar();setBornState(false);redraw();hud.textContent='消しました。もう一度描いてみよう。';});
+clearBtn.addEventListener('click',function(){queueWatch({t:'clear',mode:mode});fingerStroke=null;ftState.seg=ftSegMake();if(mode==='board'){wbStrokes=[];current=null;redraw();hud.textContent='全消ししました。';toast('全消ししました');return;}strokes=[];current=null;born=null;if(stopAnim)stopAnim();creatureEl.style.transform='';creatureEl.className='creature';creatureEl.innerHTML='';verdict.hidden=true;changeBtn.hidden=true;shareBtn.hidden=true;if(videoBtn)videoBtn.hidden=true;if(hiresBtn)hiresBtn.hidden=true;hideSimilar();setBornState(false);redraw();hud.textContent='消しました。もう一度描いてみよう。';});
 
 /* ---- 描く画面UI：誕生ボタンの状態一元化・メニューシート・パレット ---- */
 var mainBtnState='';
@@ -212,7 +241,7 @@ function syncWbToolBtns(){
 function setEraser(on){
   eraserOn=!!on;syncEraserBtn();
   if(mode==='board'){wbTool=eraserOn?'eraser':'pen';syncWbToolBtns();}
-  toast(eraserOn?'消しゴム：なぞった所が消えます':'ペンに戻りました');
+  toast(eraserOn?'消しゴム：なぞった所が消えます（ひとつ戻すで1回分戻せます）':'ペンに戻りました');
 }
 if(eraserBtn)eraserBtn.addEventListener('click',function(){setEraser(!eraserOn);});
 syncEraserBtn();
@@ -549,14 +578,56 @@ function ftMapCover(x,y,va,sa){
   var g=va/sa;return{x:x,y:(y-(1-g)/2)/g};
 }
 function ftDist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
-/* 描画判定: ピンチ距離を手の大きさで正規化(距離に依存しない)、伸び判定を緩和 */
+/* 描画判定（複数ストローク対応の要）:
+   - 人差し指が曲がったら確実に終了。曲げ途中は指先が親指に近づくため、旧判定
+     (indexExt&&middleFold)||pinch ではピンチ判定で描画が継続し、移動先まで線が
+     誤接続して一筆書き化していた。ピンチは人差し指が伸びている時だけ有効にする。
+   - 伸び判定は距離比だけだと曲げ途中（指先が横に逃げる）でも通るため、
+     PIP関節(6)の角度も見る：まっすぐ≈180°、曲げると小さくなる。140°未満は曲げ扱い。
+   ピンチ距離は手の大きさで正規化(距離に依存しない)。 */
 function ftDrawing(lm,pinchOn){
-  var indexExt=ftDist(lm[8],lm[5])>ftDist(lm[6],lm[5])*1.04;
+  var v1x=lm[5].x-lm[6].x,v1y=lm[5].y-lm[6].y,v2x=lm[8].x-lm[6].x,v2y=lm[8].y-lm[6].y;
+  var cos=(v1x*v2x+v1y*v2y)/Math.max(1e-6,Math.hypot(v1x,v1y)*Math.hypot(v2x,v2y));
+  var indexExt=ftDist(lm[8],lm[5])>ftDist(lm[6],lm[5])*1.04&&cos<-.766; /* 角度>140° */
   var middleFold=ftDist(lm[12],lm[9])<ftDist(lm[10],lm[9])*1.18;
   var hand=Math.max(.01,ftDist(lm[0],lm[9]));
   var spread=ftDist(lm[8],lm[4])/hand;
-  var pinch=pinchOn?spread<.45:spread<.34;
-  return{drawing:(indexExt&&middleFold)||pinch,pinch:pinch,spread:spread};
+  var pinch=indexExt&&(pinchOn?spread<.45:spread<.34);
+  return{drawing:(indexExt&&middleFold)||pinch,pinch:pinch,spread:spread,indexExt:indexExt,bent:!indexExt};
+}
+/* ストローク分割の状態機械（DOM非依存・合成入力テスト対象）。
+   開始は3フレーム連続で確定（誤爆防止）、終了は2フレームで確定（素早く止める）。
+   終了確定待ちのフレームでは点を追加しないので、曲げて移動しても線が付いてこない。
+   ジャンプ（1フレーム異常移動）／検出ロス中に大きく移動／線の末端から遠い位置での
+   再開は、接続せずに旧ストロークを確定して新規ストロークを始める（cut）。 */
+var FT_ON_FRAMES=3,FT_OFF_FRAMES=2,FT_JUMP=.16,FT_LOST_CONNECT=.08;
+function ftSegMake(){return{drawing:false,onCnt:0,offCnt:0,pinchOn:false,lastRaw:null,needCut:false};}
+function ftSegStep(seg,lm,pt,opts){
+  opts=opts||{};
+  var judge=ftDrawing(lm,seg.pinchOn);
+  seg.pinchOn=judge.pinch;
+  if(judge.drawing){seg.onCnt++;seg.offCnt=0;}else{seg.offCnt++;seg.onCnt=0;}
+  var wasDrawing=seg.drawing;
+  if(!seg.drawing&&seg.onCnt>=FT_ON_FRAMES)seg.drawing=true;
+  if(seg.drawing&&seg.offCnt>=FT_OFF_FRAMES)seg.drawing=false;
+  var hasStroke=!!opts.hasStroke,lastPt=opts.lastStrokePt||null;
+  var jump=hasStroke&&seg.lastRaw&&ftDist(pt,seg.lastRaw)>FT_JUMP;
+  var lostFar=hasStroke&&opts.wasLost&&lastPt&&ftDist(pt,lastPt)>=FT_LOST_CONNECT;
+  if(jump||lostFar)seg.needCut=true;
+  var out={drawing:seg.drawing,judge:judge,append:false,finish:false,startNew:false,cut:false,resetFilter:false};
+  if(seg.drawing&&judge.drawing){
+    out.append=true;
+    var farFromEnd=hasStroke&&lastPt&&ftDist(pt,lastPt)>FT_JUMP;
+    if(hasStroke&&(seg.needCut||farFromEnd)){
+      out.finish=true;out.startNew=true;out.cut=true;out.resetFilter=true;seg.needCut=false;
+    }else if(!hasStroke){
+      out.startNew=true;out.resetFilter=true;seg.needCut=false;
+    }
+  }else if(!seg.drawing&&wasDrawing&&hasStroke){
+    out.finish=true;seg.needCut=false;
+  }
+  seg.lastRaw={x:pt.x,y:pt.y};
+  return out;
 }
 /* 点列平滑化: 間引き→Chaikin2回。端点保持。曲線のガタつき除去 */
 function ftSmoothPts(pts){
@@ -604,55 +675,64 @@ function ftStraighten(pts,aspect){
 }
 /*FT-END*/
 
-var ftState={f:ftMake(),drawing:false,onCnt:0,offCnt:0,lostSince:0,lastPt:null,pinchOn:false};
+var ftState={f:ftMake(),seg:ftSegMake(),lostSince:0,lastPt:null};
+function finishFingerStroke(){
+  if(!fingerStroke)return false;
+  var done=false;
+  if(fingerStroke.pts.length>1){
+    var tool=fingerStroke.tool,flabel=finishStroke(fingerStroke);
+    emitKaki('kaki:stroke',{mode:mode});
+    hud.textContent=strokeDoneHud(flabel,'finger',tool);
+    done=true;
+  }
+  fingerStroke=null;current=null;redraw();
+  return done;
+}
 function onHands(res){
   var lm=res.multiHandLandmarks&&res.multiHandLandmarks[0];
   var now=performance.now();
   if(fingerCb)fingerCb(!!lm);
   if(lm)noteActivity('finger');
   if(!lm){
-    /* 短時間の検出ロスでは線を切らない（280ms猶予） */
+    /* 短時間の検出ロスでは線を切らない（280ms猶予）。ただし復帰時に大きく
+       移動していたら ftSegStep 側で接続せず新規ストロークに切る */
     if(fingerStroke&&!ftState.lostSince)ftState.lostSince=now;
     if(fingerStroke&&now-ftState.lostSince<280){ring.style.opacity='.35';return;}
     ring.hidden=true;ring.style.opacity='';
-    if(camStream&&hud.textContent.indexOf('手のひらをカメラに向けて')<0)hud.textContent='✋ 手のひらをカメラに向けて指を伸ばしてね';
-    ftState.drawing=false;ftState.onCnt=0;ftState.offCnt=0;ftState.lostSince=0;ftState.f=ftMake();
-    if(fingerStroke){if(fingerStroke.pts.length>1)finishStroke(fingerStroke);fingerStroke=null;current=null;redraw();}
+    ftState.lostSince=0;ftState.f=ftMake();ftState.seg=ftSegMake();ftState.lastPt=null;
+    var finished=finishFingerStroke();
+    if(camStream&&!finished)hud.textContent='✋ 手のひらをカメラに向けて指を伸ばしてね';
     return;
   }
   ring.style.opacity='';
-  if(hud.textContent.indexOf('手のひらをカメラに向けて')>=0)hud.textContent='☝️ そのまま空間をなぞると描けます。指を曲げると止まります。';
+  if(hud.textContent.indexOf('手のひらをカメラに向けて')>=0)hud.textContent='☝️ 指を伸ばしてなぞると描けます。曲げると止まって、別の場所で伸ばすと新しい線になります。';
   var wasLost=ftState.lostSince>0;
   ftState.lostSince=0;
   var tip=lm[8];
   var rawX=isMirrored()?1-tip.x:tip.x,rawY=tip.y;
   var mapped=ftMapCover(rawX,rawY,video.videoWidth/Math.max(1,video.videoHeight),stage.clientWidth/Math.max(1,stage.clientHeight));
   rawX=mapped.x;rawY=mapped.y;
+  var lastStrokePt=fingerStroke&&fingerStroke.pts.length?fingerStroke.pts[fingerStroke.pts.length-1]:null;
+  var step=ftSegStep(ftState.seg,lm,{x:rawX,y:rawY},
+    {hasStroke:!!fingerStroke,lastStrokePt:lastStrokePt,wasLost:wasLost});
+  /* 新規ストローク開始時は平滑化をリセットし、前ストローク終端から線が引かれないようにする */
+  if(step.resetFilter)ftState.f=ftMake();
   var pt=ftFilter(ftState.f,rawX,rawY,now);
   var x=pt.x,y=pt.y;
-  var judge=ftDrawing(lm,ftState.pinchOn);
-  ftState.pinchOn=judge.pinch;
-  /* 描画開始/終了のヒステリシス（開始2フレーム、終了4フレーム連続で確定） */
-  if(judge.drawing){ftState.onCnt++;ftState.offCnt=0;}else{ftState.offCnt++;ftState.onCnt=0;}
-  if(!ftState.drawing&&ftState.onCnt>=2)ftState.drawing=true;
-  if(ftState.drawing&&ftState.offCnt>=5)ftState.drawing=false;
-  var drawing=ftState.drawing;
   ring.hidden=false;ring.style.left=(x*100)+'%';ring.style.top=(y*100)+'%';
-  ring.classList.toggle('drawing',drawing);
-  if(fingerPointCb)fingerPointCb({x:x,y:y,drawing:drawing,pinch:judge.pinch,spread:judge.spread});
-  if(drawing){
+  ring.classList.toggle('drawing',step.append);
+  if(fingerPointCb)fingerPointCb({x:x,y:y,drawing:step.drawing,pinch:step.judge.pinch,spread:step.judge.spread});
+  if(step.finish)finishFingerStroke();
+  if(step.append){
     if(!fingerStroke){fingerStroke=makeStroke(null);fingerStroke.finger=true;}
     var pts=fingerStroke.pts,last=pts[pts.length-1];
-    if(wasLost&&last&&Math.hypot(x-last.x,y-last.y)<.25){
-      /* 検出ロス区間を補間して線をつなぐ */
+    if(wasLost&&!step.cut&&last&&Math.hypot(x-last.x,y-last.y)<FT_LOST_CONNECT){
+      /* 検出ロス区間が小さい時だけ補間して線をつなぐ（大きい移動は上でcut済み） */
       pts.push({x:(last.x+x)/2,y:(last.y+y)/2});
     }
     if(!last||Math.hypot(x-last.x,y-last.y)>.0018){
       pts.push({x:x,y:y});current=fingerStroke;redraw();
     }
-  }else if(fingerStroke){
-    if(fingerStroke.pts.length>1){var flabel=finishStroke(fingerStroke);hud.textContent=flabel?'AI補正：'+flabel+'。':(mode==='board'?'描けました。PNG保存できます。':'描けました。「キャラ誕生！」を押してみよう。');}
-    fingerStroke=null;current=null;redraw();
   }
   ftState.lastPt={x:x,y:y};
 }
@@ -662,6 +742,8 @@ var wbBg=document.getElementById('wbBg'),wbImg=document.getElementById('wbImg'),
 function setMode(m){
   if(BUSINESS)m='board'; /* 法人モードはホワイトボード固定（キャラ生成の遊び要素を出さない） */
   if(demoOn&&m==='board')stopDemo(true);
+  if(fingerStroke)finishFingerStroke(); /* 描画途中の線は旧モード側に確定してから切り替える */
+  ftState.seg=ftSegMake();
   mode=m;current=null;
   queueWatch({t:'mode',mode:m});
   tabLife.classList.toggle('sel',m==='life');tabBoard.classList.toggle('sel',m==='board');
