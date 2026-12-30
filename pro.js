@@ -1,6 +1,6 @@
 /* カキウゴク Proスタジオ ― 空間上のProcreate級プロ描画
    ブラシ/レイヤー/カラー/変形/図形/テキスト/ガイド/履歴/タイムラプス/書き出し。
-   命生成・AI補正・共同描画・印刷とは、合成ストロークを既存アプリへ渡して連携する。 */
+   キャラ生成・AI補正・共同描画・印刷とは、合成ストロークを既存アプリへ渡して連携する。 */
 (function(){
 "use strict";
 /* ---------- 純粋コア（Nodeテスト可能） ---------- */
@@ -459,7 +459,7 @@ function panelLayers(){
     });
     panel.appendChild(d);
   });
-  panel.appendChild(el('p','pro-note','描画は選択中レイヤーに入ります。命生成は表示中レイヤーの合成から行われます。'));
+  panel.appendChild(el('p','pro-note','描画は選択中レイヤーに入ります。キャラ生成は表示中レイヤーの合成から行われます。'));
 }
 function moveLayer(id,dir){
   var i=S.layers.findIndex(function(l){return l.id===id;}),j=i+dir;
@@ -809,7 +809,7 @@ function syncToApp(announce){
   if(announce)toast('全レイヤー合成（'+n+'ストローク）を渡しました');
   return n;
 }
-/* 命を吹き込む／印刷の直前に合成を渡す */
+/* キャラを誕生させる／印刷の直前に合成を渡す */
 ['mainBtn','printBtn','shareBtn'].forEach(function(id){
   var b=document.getElementById(id);
   if(b)b.addEventListener('click',function(){if(S.on)syncToApp(false);},true);

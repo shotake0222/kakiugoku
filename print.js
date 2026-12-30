@@ -1,5 +1,5 @@
 /* カキウゴク 印刷・シート出力
-   - デザインシート：命（線画＋生成体）・名前・称号・種別・シード・色パレット・生成日をA4で印刷/PDF
+   - デザインシート：キャラ（線画＋生成体）・名前・称号・種別・シード・色パレット・生成日をA4で印刷/PDF
    - キッティングシート：パーツ一覧・色見本・再現用シードと手順を1枚に
    - 大判ポスターPNG：長辺3600px（壁・外壁プリント用）
    - A4分割タイル印刷：2x2/3x3、貼り合わせガイド線・番号付き
@@ -56,13 +56,13 @@ function designSheetHTML(st){
     +'<div class="sheet-hero"><div class="sheet-creature">'+l.svg+'</div>'
     +'<div class="sheet-meta"><p class="sheet-name">'+esc(l.title)+'<br><strong>'+esc(l.name)+'</strong></p>'
     +'<dl><dt>種別</dt><dd>'+esc(l.species)+'</dd>'
-    +'<dt>命の種（シード）</dt><dd>#'+l.seed.toString(16)+'</dd>'
+    +'<dt>キャラの種（シード）</dt><dd>#'+l.seed.toString(16)+'</dd>'
     +'<dt>模様／配色</dt><dd>'+esc(PATTERN_JA[l.pattern]||l.pattern)+'／'+esc(l.scheme)+'</dd>'
     +'<dt>生成日</dt><dd>'+today()+'</dd></dl></div></div>'
     +'<h2>元の線画</h2><div class="sheet-line">'+strokesSVG(st.strokes,1200,700,'#fff8ec')+'</div>'
     +'<h2>色パレット</h2>'+paletteHTML(l.colors)
     +'<h2>生成理由</h2><p class="sheet-note">'+esc(l.reasons.join('／'))+'</p>'
-    +'<p class="sheet-note">描いた線そのものが体になり、色・模様・パーツ・名前・動きまで毎回違う命が無限に生まれます。カキウゴク kakiugoku.pages.dev</p></section>';
+    +'<p class="sheet-note">描いた線そのものが体になり、色・模様・パーツ・名前・動きまで毎回違うキャラが無限に生まれます。カキウゴク kakiugoku.pages.dev</p></section>';
 }
 function kittingSheetHTML(st){
   var l=st.born;
@@ -76,7 +76,7 @@ function kittingSheetHTML(st){
     +'<div class="sheet-hero"><div class="sheet-creature">'+l.svg+'</div>'
     +'<div class="sheet-meta"><p class="sheet-name">'+esc(l.title)+'<br><strong>'+esc(l.name)+'</strong></p>'
     +'<dl><dt>種別</dt><dd>'+esc(l.species)+'</dd>'
-    +'<dt>命の種（シード）</dt><dd>#'+l.seed.toString(16)+'</dd>'
+    +'<dt>キャラの種（シード）</dt><dd>#'+l.seed.toString(16)+'</dd>'
     +'<dt>目</dt><dd>'+l.eyes+'個</dd>'
     +'<dt>模様／配色</dt><dd>'+esc(PATTERN_JA[l.pattern]||l.pattern)+'／'+esc(l.scheme)+'</dd></dl></div></div>'
     +'<h2>パーツ一覧</h2><table class="sheet-table"><thead><tr><th>パーツ</th><th>数</th><th>備考</th></tr></thead><tbody>'
@@ -85,8 +85,8 @@ function kittingSheetHTML(st){
     +'<h2>色見本</h2>'+paletteHTML(l.colors)
     +'<h2>再現手順</h2><ol class="sheet-steps">'
     +'<li>カキウゴクを開く：<b>'+esc(url)+'</b>（シード付きURL）</li>'
-    +'<li>元の線画（下図）に近い形で線を描く。線の形が近いほど、同じ命に近づきます。</li>'
-    +'<li>「命を吹き込む」を押す。シード #'+l.seed.toString(16)+' で色・パーツ・名前が再現されます。</li>'
+    +'<li>元の線画（下図）に近い形で線を描く。線の形が近いほど、同じキャラに近づきます。</li>'
+    +'<li>「誕生！」を押す。シード #'+l.seed.toString(16)+' で色・パーツ・名前が再現されます。</li>'
     +'<li>印刷・制作時はこのシートの色見本とパーツ一覧を参照してください。</li></ol>'
     +'<h2>元の線画</h2><div class="sheet-line">'+strokesSVG(st.strokes,1200,700,'#fff8ec')+'</div>'
     +'</section>';
@@ -184,7 +184,7 @@ function refreshState(){
   stateEl.textContent=hasContent(st)
     ?(st.mode==='board'?'ホワイトボードの書き込みを出力できます。'
       :'「'+st.born.title+' '+st.born.name+'」を出力できます。')
-    :'命を吹き込むか、ホワイトボードに描くと出力できます。';
+    :'キャラを誕生させるか、ホワイトボードに描くと出力できます。';
   return st;
 }
 document.getElementById('printBtn').addEventListener('click',function(){
@@ -195,13 +195,13 @@ document.getElementById('printClose').addEventListener('click',function(){panel.
 function guard(fn){
   return function(){
     var st=refreshState();
-    if(!hasContent(st)){toast('まず命を吹き込むか、ホワイトボードに描いてください');return;}
+    if(!hasContent(st)){toast('まずキャラを誕生させるか、ホワイトボードに描いてください');return;}
     fn(st);
   };
 }
 document.getElementById('printDesign').addEventListener('click',guard(function(st){doPrint(designSheetHTML(st));}));
 document.getElementById('printKitting').addEventListener('click',guard(function(st){
-  if(st.mode==='board'){toast('キッティングシートは命モードで使えます。デザインシートで出力します');doPrint(designSheetHTML(st));return;}
+  if(st.mode==='board'){toast('キッティングシートはキャラモードで使えます。デザインシートで出力します');doPrint(designSheetHTML(st));return;}
   doPrint(kittingSheetHTML(st));
 }));
 document.getElementById('printPoster').addEventListener('click',guard(downloadPoster));

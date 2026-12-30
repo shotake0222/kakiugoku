@@ -1,4 +1,4 @@
-/* カキウゴク 命が育つ図鑑・対戦・進化・合体
+/* カキウゴク キャラが育つ図鑑・対戦・進化・合体
    - app.js の CustomEvent 'kaki:born'（document発火、detail:{life:{seed,name,title,species},strokes,color}）
      を受けて localStorage 'kakiZukan' に自動保存する。UI未表示でも保存されるので、
      トップページでも読み込んでおくこと。
@@ -79,7 +79,7 @@ function paramsFor(entry){
 /* 季節イベント：月日で判定。イベント期間は育成exp 1.5倍 */
 function seasonFor(date){
   var d=date||new Date(),m=d.getMonth()+1,day=d.getDate();
-  if((m===1&&day<=7)||(m===12&&day>=29))return{key:'newyear',label:'正月',title:'お正月・初命図鑑',event:true,expMultiplier:1.5};
+  if((m===1&&day<=7)||(m===12&&day>=29))return{key:'newyear',label:'正月',title:'お正月・初キャラ図鑑',event:true,expMultiplier:1.5};
   if(m===10&&day>=25)return{key:'halloween',label:'ハロウィン',title:'ハロウィン・おばけ図鑑',event:true,expMultiplier:1.5};
   if(m===12&&day>=20&&day<=25)return{key:'christmas',label:'クリスマス',title:'クリスマス・きらめき図鑑',event:true,expMultiplier:1.5};
   if(m>=3&&m<=5)return{key:'spring',label:'春',title:'芽吹きの図鑑',event:false,expMultiplier:1};
@@ -254,7 +254,7 @@ function recordBattle(winnerId,loserId){
 function remove(id){saveAll(loadAll().filter(function(e){return e.id!==id;}));}
 function clear(){saveAll([]);}
 
-/* 合体：左右合成した線で新命を生成し図鑑へ。親のexpの1/4を引き継ぐ */
+/* 合体：左右合成した線で新キャラを生成し図鑑へ。親のexpの1/4を引き継ぐ */
 function fuse(idA,idB){
   var a=get(idA),b=get(idB);
   if(!a||!b||idA===idB)return null;
@@ -272,7 +272,7 @@ function randomWild(level){
   var color=colors[Math.floor(rnd()*colors.length)];
   var strokes=randomWildStrokes(rnd);
   var lv=clamp(level||1,1,99);
-  var gen=lifeGen(),name='野生の命',title='さまよう',species='野生種';
+  var gen=lifeGen(),name='野生のキャラ',title='さまよう',species='野生種';
   if(gen){var life=gen.generate(strokes,null,color,seed);name=life.name;title=life.title;species=life.species;}
   return{id:'wild-'+seed.toString(36),name:name,title:title,species:species,seed:seed,color:color,
     strokes:slimStrokes(strokes),bornAt:new Date().toISOString(),
@@ -377,7 +377,7 @@ function renderAll(){
       '<option value="new"'+(ui.sort==='new'?' selected':'')+'>新しい順</option>'+
       '<option value="level"'+(ui.sort==='level'?' selected':'')+'>レベル順</option>'+
       '<option value="wins"'+(ui.sort==='wins'?' selected':'')+'>勝数順</option></select></label></header>'+
-    '<p class="kz-guide">命を吹き込むと自動で図鑑に登録されます。カードをタップで詳細、「えらぶ」を2体選ぶと対戦・合体ができます。育ててLv.3・5・8で進化！</p>'+
+    '<p class="kz-guide">キャラを誕生させると自動で図鑑に登録されます。カードをタップで詳細、「えらぶ」を2体選ぶと対戦・合体ができます。育ててLv.3・5・8で進化！</p>'+
     (ui.msg?'<p class="kz-msg" role="status">'+esc(ui.msg)+'</p>':'')+
     '<div class="kz-actionbar"><span class="kz-pick-status">'+
       (pickNames.length?('選択中：'+pickNames.map(esc).join(' ＋ ')+(pickNames.length<2?'（あと1体）':'')):'2体えらんで対戦・合体')+'</span>'+
@@ -389,7 +389,7 @@ function renderAll(){
     (entries.length?detailHTML(selected):'')+
     (entries.length
       ?'<div class="kz-grid">'+entries.map(cardHTML).join('')+'</div>'
-      :'<div class="kz-empty"><p>まだ図鑑は空っぽです。</p><p>線を描いて「命を吹き込む」を押すと、ここに命が集まります。</p></div>')+
+      :'<div class="kz-empty"><p>まだ図鑑は空っぽです。</p><p>線を描いて「誕生！」を押すと、ここにキャラが集まります。</p></div>')+
     '</div>';
   ui.el.innerHTML=html;
   ui.popId=null;

@@ -1,6 +1,6 @@
 /* カキウゴク サイネージ計測クライアント
    window.KakiMetrics.track(type, seconds) で /api/metrics へ送信する。
-   type: 'draw'（描画）/ 'born'（命の誕生）/ 'qr'（QR参加）/ 'session'（滞在秒数）
+   type: 'draw'（描画）/ 'born'（キャラの誕生）/ 'qr'（QR参加）/ 'session'（滞在秒数）
    displayId は URL ?displayId= か localStorage 'kakiDisplayId'（無ければ 'default'）。
    本体イベント kaki:stroke / kaki:born / kaki:qrjoin を購読して自動送信する。
    個人情報は送らない。送信失敗しても本体を壊さない（全て握りつぶす）。 */

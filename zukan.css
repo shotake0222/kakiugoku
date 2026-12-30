@@ -1,4 +1,4 @@
-/* カキウゴク 命が育つ図鑑（collection.js 用）
+/* カキウゴク キャラが育つ図鑑（collection.js 用）
    全クラス kz- 接頭辞。既存CSS変数に依存せず自己完結。390pxで横はみ出しなし。 */
 .kz-root{
   --kz-ink:#173f5f;--kz-sub:#5b7186;--kz-bg:#fff8ee;--kz-card:#ffffff;

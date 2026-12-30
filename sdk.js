@@ -7,7 +7,7 @@
  *   data-height: iframeの高さpx（省略時 480）
  *   data-width: iframeの幅（省略時 "100%"。数値はpx）
  *   data-color: 初期ペン色 "#e4572e" 形式（任意）
- *   data-on-born: 命誕生時に呼ぶグローバル関数名（任意。引数は life）
+ *   data-on-born: キャラ誕生時に呼ぶグローバル関数名（任意。引数は life）
  *
  * 使い方2（JavaScriptから）:
  *   <script src="https://kakiugoku.pages.dev/sdk.js"></script>
@@ -68,7 +68,7 @@
 
     var iframe = document.createElement("iframe");
     iframe.src = src;
-    iframe.title = "カキウゴク — 描いた線に命が宿る";
+    iframe.title = "カキウゴク — 描いた線からキャラが生まれる";
     iframe.loading = "lazy";
     iframe.setAttribute("allow", "clipboard-write");
     iframe.style.cssText =
