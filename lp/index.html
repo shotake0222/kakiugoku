@@ -140,14 +140,15 @@ a{color:var(--ink)}
 
 /* 料金 */
 .price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:28px}
-.price{background:#fff;border:2px solid var(--line);border-radius:20px;padding:24px;transition:transform .18s,box-shadow .18s}
+.price{position:relative;display:flex;flex-direction:column;background:#fff;border:2px solid var(--line);border-radius:20px;padding:24px;transition:transform .18s,box-shadow .18s}
 .price:hover,.price:active{transform:translateY(-5px);box-shadow:0 14px 28px rgba(20,33,61,.12)}
 .price.reco{border-color:var(--accent);background:linear-gradient(180deg,#fff7f2,#fff)}
 .price .plan{font-weight:900;color:var(--ink);font-size:15px}
-.price .badge{display:inline-block;background:linear-gradient(92deg,var(--accent),var(--pink));color:#fff;font-size:12px;font-weight:900;border-radius:999px;padding:2px 12px;margin-bottom:8px}
+.price .badge{position:absolute;top:-13px;left:20px;background:linear-gradient(92deg,var(--accent),var(--pink));color:#fff;font-size:12px;font-weight:900;border-radius:999px;padding:2px 12px}
+.price .buy-btn{margin-top:auto;align-self:flex-start}
 .price .amount{font-size:34px;font-weight:900;color:var(--ink);line-height:1.25;margin:8px 0 4px}
 .price .amount small{font-size:14px;font-weight:800;color:var(--muted)}
-.price ul{list-style:none;margin:14px 0 0;padding:0;font-size:14px;color:#43566a;display:grid;gap:6px}
+.price ul{list-style:none;margin:14px 0 16px;padding:0;font-size:14px;color:#43566a;display:grid;gap:6px}
 .price ul li::before{content:"✓ ";color:var(--teal);font-weight:900}
 .price-note{font-size:13.5px;color:var(--muted);margin:18px 0 0}
 .biz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:28px}
