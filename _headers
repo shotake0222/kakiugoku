@@ -1,0 +1,6 @@
+/*
+  Permissions-Policy: camera=(self), microphone=(), geolocation=()
+/*.js
+  Cache-Control: public, max-age=3600
+/*.css
+  Cache-Control: public, max-age=3600
