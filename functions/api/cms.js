@@ -24,7 +24,7 @@ const MAX_DISPLAYS = 100;
 
 const DEFAULTS = {
   attractMain: "👆 指をかざして描いてみよう",
-  attractSub: "描いた線に命が吹き込まれて、動き出します",
+  attractSub: "描いた線からキャラが生まれて、動き出します",
   themeColor: "#173f5f",
   logoText: "カキウゴク",
   openTime: "",

@@ -1,6 +1,6 @@
-// カキウゴク 命生成API（Pages Functions + KV binding: ROOM_KV）
+// カキウゴク キャラ生成API（Pages Functions + KV binding: ROOM_KV）
 // GET  /api/life?seed=123&color=%23e4572e&format=json|svg
-//   シードから決定的に命を生成する。同じ seed + color なら常に同じ命。
+//   シードから決定的にキャラを生成する。同じ seed + color なら常に同じキャラ。
 //   線画は受け取らない（体形もシードからプロシージャル生成）。個人情報は扱わない。
 // POST /api/life {action:"issue"} でAPIキーを発行する。
 //   キーは KV "apikey:KEY" に {created, uses, plan} を保存し、レスポンスでのみ返す。
@@ -83,7 +83,7 @@ function shapeWord(aspect) {
   return "丸型";
 }
 
-/* ---------- 命の生成（シード決定的・線画なし） ---------- */
+/* ---------- キャラの生成（シード決定的・線画なし） ---------- */
 function buildLife(seed, baseColor) {
   const rnd = mulberry32(seed);
   const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
@@ -268,7 +268,7 @@ function parseSeed(raw) {
     return buf[0];
   }
   if (/^-?\d+$/.test(raw)) return parseInt(raw, 10) >>> 0;
-  return fnv1a(raw); // 文字列シードも可（同じ文字列→同じ命）
+  return fnv1a(raw); // 文字列シードも可（同じ文字列→同じキャラ）
 }
 function parseColor(raw) {
   if (raw == null || raw === "") return DEFAULT_COLOR;
