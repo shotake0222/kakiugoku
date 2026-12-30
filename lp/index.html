@@ -276,7 +276,7 @@ details[open] summary::before{content:"Q"}
 }
 html,body{overflow-x:hidden}img,svg{max-width:100%}
 </style>
-</head>
+<link rel="stylesheet" href="../billing.css?v=20261230a"></head>
 <body>
 <div class="progress" id="progress" aria-hidden="true"></div><div class="rainbow-bar" aria-hidden="true"></div>
 <div class="wrap">
@@ -433,24 +433,26 @@ html,body{overflow-x:hidden}img,svg{max-width:100%}
       <div class="plan">単発パス</div>
       <!-- 編集：単発パスの価格（案） -->
       <div class="amount">300<small>円／24時間</small></div>
-      <ul><li>動画書き出し放題</li><li>透かしなし</li></ul>
+      <ul><li>動画書き出し放題</li><li>透かしなし</li></ul><button type="button" class="buy-btn" data-checkout-plan="personal_pass">単発パスを購入</button>
     </div>
     <div class="price reco">
       <span class="badge">おすすめ</span>
       <div class="plan">月額プラン</div>
       <!-- 編集：月額プランの価格（案） -->
       <div class="amount">480<small>円／月</small></div>
-      <ul><li>透かしなし動画・高画質静止画</li><li>モチーフパック利用</li></ul>
+      <ul><li>透かしなし動画・高画質静止画</li><li>モチーフパック利用</li></ul><button type="button" class="buy-btn" data-checkout-plan="personal_monthly">月額プランを購入</button>
     </div>
     <div class="price">
       <div class="plan">年額プラン</div>
       <!-- 編集：年額プランの価格（案） -->
       <div class="amount">4,800<small>円／年</small></div>
-      <ul><li>月額プランと同内容</li><li>2か月分お得</li></ul>
+      <ul><li>月額プランと同内容</li><li>2か月分お得</li></ul><button type="button" class="buy-btn" data-checkout-plan="personal_annual">年額プランを購入</button>
     </div>
   </div>
   <!-- 編集：モチーフパックの価格（案） -->
-  <p class="price-note">モチーフパック 300〜500円買い切り。価格は税込の案です。</p>
+  <p class="price-note">モチーフパック 300〜500円買い切り。価格は税込です。決済はStripe（カード等）。最初の動画1本は透かしなし無料体験。</p>
+  <p class="price-note" data-billing-status></p>
+  <p class="price-note"><a href="../terms/#tokushoho">特定商取引法に基づく表示・返金について</a></p>
 
   <!-- 編集：法人向けは /business/ に分離。ここは概要＋導線のみ。
      サイネージ独立プラン（案）：月額19,800円／1台、初期設定29,800円、イベント短期49,800円／1日・1台 -->
@@ -752,5 +754,5 @@ if(mini&&miniStart){
 }
 })();
 </script>
-</body>
+<script src="../billing.js?v=20261230a" defer></script></body>
 </html>
