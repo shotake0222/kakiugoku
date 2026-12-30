@@ -22,6 +22,10 @@ try{
   symmetryOn=localStorage.getItem('kakiSymmetry')==='1';
 }catch(e){}
 var fingerCb=null,fingerPointCb=null,activityCb=null,mirrorOverride=null,videoVisible=true,currentDeviceId=null;
+/* 描画範囲ゲイン: 中央80%（1.25）既定。手が画面端まではみ出さなくても端まで描ける */
+var fingerGain=1.25;
+try{var savedGain=parseFloat(localStorage.getItem('kakiGain'));
+  if([1,1.25,1.45].indexOf(savedGain)>=0)fingerGain=savedGain;}catch(e){}
 function noteActivity(kind){if(activityCb)activityCb(kind);}
 function isMirrored(){return mirrorOverride!==null?mirrorOverride:facing==='user';}
 
@@ -55,16 +59,23 @@ function drawStrokeList(x,W,H,list){
 function redraw(){
   updateMainBtn();
   ctx.clearRect(0,0,canvas.width,canvas.height);
-  drawStrokeList(ctx,canvas.width,canvas.height,(mode==='board'?wbStrokes:strokes).concat(current?[current]:[]));
-  /* 指描画中、直線らしければ始点→現在点の直線ガイドを表示 */
-  if(fingerStroke&&fingerStroke.pts.length>6&&typeof ftLineFit==='function'){
-    var fit=ftLineFit(fingerStroke.pts,stage.clientWidth/Math.max(1,stage.clientHeight));
-    if(fit&&fit.linearity>.88&&fit.len>.1&&fit.maxDev<.05){
-      ctx.save();ctx.strokeStyle='rgba(23,63,95,.55)';ctx.lineWidth=Math.max(2,canvas.width/300);
-      ctx.setLineDash([canvas.width/60,canvas.width/90]);ctx.beginPath();
-      ctx.moveTo(fit.p1.x*canvas.width,fit.p1.y*canvas.height);
-      ctx.lineTo(fit.p2.x*canvas.width,fit.p2.y*canvas.height);ctx.stroke();ctx.restore();
-    }
+  var activeFinger=(typeof ftState!=='undefined'&&ftState&&ftState.fingers)
+    ?ftState.fingers.map(function(fs){return fs.stroke;}).filter(function(s){return s&&s!==current;})
+    :(fingerStroke&&fingerStroke!==current?[fingerStroke]:[]);
+  drawStrokeList(ctx,canvas.width,canvas.height,
+    (mode==='board'?wbStrokes:strokes).concat(activeFinger).concat(current?[current]:[]));
+  /* 指描画中、直線らしければ始点→現在点の直線ガイドを表示（複数指ぶん） */
+  if(typeof ftLineFit==='function'){
+    activeFinger.concat(current&&current.finger?[current]:[]).forEach(function(fs2){
+      if(!fs2||fs2.pts.length<=6)return;
+      var fit=ftLineFit(fs2.pts,stage.clientWidth/Math.max(1,stage.clientHeight));
+      if(fit&&fit.linearity>.88&&fit.len>.1&&fit.maxDev<.05){
+        ctx.save();ctx.strokeStyle='rgba(23,63,95,.55)';ctx.lineWidth=Math.max(2,canvas.width/300);
+        ctx.setLineDash([canvas.width/60,canvas.width/90]);ctx.beginPath();
+        ctx.moveTo(fit.p1.x*canvas.width,fit.p1.y*canvas.height);
+        ctx.lineTo(fit.p2.x*canvas.width,fit.p2.y*canvas.height);ctx.stroke();ctx.restore();
+      }
+    });
   }
 }
 function makeStroke(pt){
@@ -181,13 +192,33 @@ if(symBtn)symBtn.addEventListener('click',function(){setSymmetry(!symmetryOn,tru
 var correctSelDisplay=document.getElementById('correctSelectDisplay');
 if(correctSelDisplay)correctSelDisplay.addEventListener('change',function(){setCorrectLevel(this.value,true);});
 setCorrectLevel(correctLevel,false);setSymmetry(symmetryOn,false);
-clearBtn.addEventListener('click',function(){queueWatch({t:'clear',mode:mode});fingerStroke=null;ftState.seg=ftSegMake();if(mode==='board'){wbStrokes=[];current=null;redraw();hud.textContent='全消ししました。';toast('全消ししました');return;}strokes=[];current=null;born=null;if(stopAnim)stopAnim();creatureEl.style.transform='';creatureEl.className='creature';creatureEl.innerHTML='';verdict.hidden=true;changeBtn.hidden=true;shareBtn.hidden=true;if(videoBtn)videoBtn.hidden=true;if(hiresBtn)hiresBtn.hidden=true;hideSimilar();setBornState(false);redraw();hud.textContent='消しました。もう一度描いてみよう。';});
+/* 描画範囲（ゲイン）UI: メニューのボタン＋ディスプレイ設定のセレクト */
+function setFingerGain(v,announce){
+  if([1,1.25,1.45].indexOf(v)<0)v=1.25;
+  fingerGain=v;
+  try{localStorage.setItem('kakiGain',String(v));}catch(e){}
+  [].forEach.call(document.querySelectorAll('.gain-btn[data-gain]'),function(b){
+    b.classList.toggle('sel',parseFloat(b.getAttribute('data-gain'))===v);});
+  var gsel=document.getElementById('gainSelectDisplay');if(gsel)gsel.value=String(v);
+  if(announce)toast(v===1?'描画範囲：ふつう（映像そのまま）'
+    :v===1.25?'描画範囲：広い（中央で動かしても端まで描けます）'
+    :'描画範囲：もっと広い（小さく動かして端まで描けます）');
+}
+[].forEach.call(document.querySelectorAll('.gain-btn[data-gain]'),function(b){
+  b.addEventListener('click',function(){setFingerGain(parseFloat(b.getAttribute('data-gain')),true);});
+});
+var gainSelDisplay=document.getElementById('gainSelectDisplay');
+if(gainSelDisplay)gainSelDisplay.addEventListener('change',function(){setFingerGain(parseFloat(this.value),true);});
+setFingerGain(fingerGain,false);
+clearBtn.addEventListener('click',function(){queueWatch({t:'clear',mode:mode});resetFingerStates(true);if(mode==='board'){wbStrokes=[];current=null;redraw();hud.textContent='全消ししました。';toast('全消ししました');return;}strokes=[];current=null;born=null;if(stopAnim)stopAnim();creatureEl.style.transform='';creatureEl.className='creature';creatureEl.innerHTML='';verdict.hidden=true;changeBtn.hidden=true;shareBtn.hidden=true;if(videoBtn)videoBtn.hidden=true;if(hiresBtn)hiresBtn.hidden=true;hideSimilar();setBornState(false);redraw();hud.textContent='消しました。もう一度描いてみよう。';});
 
 /* ---- 描く画面UI：誕生ボタンの状態一元化・メニューシート・パレット ---- */
 var mainBtnState='';
 function hasLifeLine(){ /* analyze()がnullでない条件（非消しゴム線の点数8以上）と等価・早期終了 */
   var n=0;
   if(current&&current.tool!=='eraser')n+=current.pts.length;
+  if(typeof ftState!=='undefined'&&ftState&&ftState.fingers)
+    ftState.fingers.forEach(function(fs){if(fs.stroke&&fs.stroke!==current&&fs.stroke.tool!=='eraser')n+=fs.stroke.pts.length;});
   for(var i=0;i<strokes.length;i++){if(strokes[i].tool!=='eraser'){n+=strokes[i].pts.length;if(n>=8)return true;}}
   return false;
 }
@@ -533,7 +564,7 @@ async function startHands(){
     }
     if(!hands){
       hands=new window.Hands({locateFile:function(f){return 'https://cdn.jsdelivr.net/npm/@mediapipe/hands/'+f;}});
-      hands.setOptions({maxNumHands:1,modelComplexity:1,minDetectionConfidence:.5,minTrackingConfidence:.55});
+      hands.setOptions({maxNumHands:1,modelComplexity:1,minDetectionConfidence:.35,minTrackingConfidence:.45});
       hands.onResults(onHands);
     }
     hud.textContent='✋ 手のひらをカメラに向けて指を伸ばしてね';
@@ -558,7 +589,7 @@ async function startHands(){
 function ftAlpha(cutoff,dt){var tau=1/(2*Math.PI*cutoff);return 1/(1+tau/dt);}
 function ftMake(){return{x:null,y:null,dx:0,dy:0,px:0,py:0,t:0};}
 function ftFilter(f,rawX,rawY,now){
-  if(f.x===null||now-f.t>400){f.x=rawX;f.y=rawY;f.px=rawX;f.py=rawY;f.dx=0;f.dy=0;f.t=now;return{x:rawX,y:rawY};}
+  if(f.x===null||now-f.t>400){f.x=rawX;f.y=rawY;f.px=rawX;f.py=rawY;f.dx=0;f.dy=0;f.t=now;return{x:ftClamp01(rawX),y:ftClamp01(rawY)};}
   var dt=Math.min(.1,Math.max(1/240,(now-f.t)/1000));f.t=now;
   var aD=ftAlpha(1.0,dt);
   f.dx+=((rawX-f.px)/dt-f.dx)*aD;
@@ -569,7 +600,7 @@ function ftFilter(f,rawX,rawY,now){
   f.x+=(rawX-f.x)*ax;f.y+=(rawY-f.y)*ay;
   /* 静止〜低速では先読みなし(震え増幅防止)、高速時のみ16ms先読み */
   var lead=sp>.12?.03:0;
-  return{x:Math.min(1.05,Math.max(-.05,f.x+f.dx*lead)),y:Math.min(1.05,Math.max(-.05,f.y+f.dy*lead))};
+  return{x:ftClamp01(f.x+f.dx*lead),y:ftClamp01(f.y+f.dy*lead)};
 }
 /* object-fit:coverでクロップされた映像座標→ステージ座標へ変換 */
 function ftMapCover(x,y,va,sa){
@@ -578,6 +609,41 @@ function ftMapCover(x,y,va,sa){
   var g=va/sa;return{x:x,y:(y-(1-g)/2)/g};
 }
 function ftDist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+/* 画面端まで描くための座標ゲイン（2026-12-30実機指摘「ある程度画面に指が
+   映らないと判定されないから端っこの方には描けなくなる」）:
+   手全体が映らないとMediaPipeが検出しないため、指先を画面端まで持って
+   いく前に検出が切れる。そこで映像中央部（既定ゲイン1.25＝中央80%）を
+   描画エリア全体にマップし、手を中央寄りで動かしても端まで届くように
+   する。端を超えた分はクランプ＝カーソルが端に張り付く。設定で調整可。 */
+var FT_GAIN_DEFAULT=1.25,FT_LOST_GRACE_MS=600,FT_PREDICT_MS=450;
+function ftClamp01(v){return Math.min(1,Math.max(0,v));}
+function ftGainMap(x,y,gain){
+  var g=Math.min(1.6,Math.max(1,gain||FT_GAIN_DEFAULT));
+  return{x:ftClamp01(.5+(x-.5)*g),y:ftClamp01(.5+(y-.5)*g)};
+}
+function ftMapStage(x,y,va,sa,gain){var m=ftMapCover(x,y,va,sa);return ftGainMap(m.x,m.y,gain);}
+/* 複数指同時描画（2026-12-30「複数指判定で一気に描けるとかはいれてもいい」）:
+   人差し指・中指・薬指・小指の指先がそれぞれ独立した線になる。
+   親指は手のひらを向けると自然に開いて誤描画しやすいため対象外。 */
+var FT_FINGERS=[{key:'index',label:'人差し指',base:5,tip:8},
+  {key:'middle',label:'中指',base:9,tip:12},
+  {key:'ring',label:'薬指',base:13,tip:16},
+  {key:'pinky',label:'小指',base:17,tip:20}];
+/* 検出ロス中の予測継続: 速度を減衰させながら最大FT_PREDICT_MSだけ
+   線を伸ばす（端へ向かう途中で検出が切れても端に届く）。累計移動量に
+   上限があり、手を下ろした時に線が暴走しない。 */
+function ftPredictStep(fs,elapsedMs,dtMs){
+  if(!fs||!fs.stroke||!fs.seg||!fs.seg.drawing||elapsedMs>FT_PREDICT_MS)return null;
+  var last=fs.stroke.pts[fs.stroke.pts.length-1];if(!last)return null;
+  var decay=Math.exp(-elapsedMs/170),dt=Math.min(.05,Math.max(0,dtMs/1000));
+  var mx=(fs.f?fs.f.dx:0)*dt*decay,my=(fs.f?fs.f.dy:0)*dt*decay;
+  var moved=fs.predMoved||0,stepLen=Math.hypot(mx,my);
+  if(stepLen<.0004||moved>=.10)return null;
+  if(moved+stepLen>.10){var k=(.10-moved)/stepLen;mx*=k;my*=k;stepLen*=.10-moved>0?k:0;}
+  var pt={x:ftClamp01(last.x+mx),y:ftClamp01(last.y+my)};
+  fs.predMoved=moved+Math.hypot(pt.x-last.x,pt.y-last.y);
+  return pt;
+}
 
 /* 指先吸着対策（2026-12-30実機指摘「途中で指の関節にフォーカスがいって描く場所が変わる」）:
    MediaPipeの指先ランドマーク8は不安定で、伸ばしたままでも関節7（時に6）へ
@@ -602,7 +668,7 @@ function ftLmSmooth(st,lm,now){
     f.dx+=((p.x-f.px)/dt-f.dx)*aD;f.dy+=((p.y-f.py)/dt-f.dy)*aD;
     f.px=p.x;f.py=p.y;
     /* 指先(8)は吸着を平滑化で引きずらないよう追従を速く、他は震え抑制寄り */
-    var base=i===8?3.2:2.0,beta=i===8?26:14;
+    var isTip=i>=8&&i%4===0,base=isTip?3.2:2.0,beta=isTip?26:14;
     f.x+=(p.x-f.x)*ftAlpha(base+beta*Math.abs(f.dx),dt);
     f.y+=(p.y-f.y)*ftAlpha(base+beta*Math.abs(f.dy),dt);
     out.push({x:f.x,y:f.y});
@@ -611,8 +677,9 @@ function ftLmSmooth(st,lm,now){
 }
 function ftTipMake(){return{ratio:.8,prev:null,vx:0,vy:0,t:0,outCnt:0,anchor:null};}
 function ftTipReset(st){st.prev=null;st.vx=0;st.vy=0;st.t=0;st.outCnt=0;st.anchor=null;}
-function ftTipFix(st,lm,now){
-  var p5=lm[5],p6=lm[6],p7=lm[7],p8=lm[8];
+function ftTipFix(st,lm,now,base){
+  base=base||5;
+  var p5=lm[base],p6=lm[base+1],p7=lm[base+2],p8=lm[base+3];
   var ax=p6.x-p5.x,ay=p6.y-p5.y,bx=p7.x-p6.x,by=p7.y-p6.y;
   var la=Math.hypot(ax,ay),lb=Math.hypot(bx,by);
   var cos=(la>1e-6&&lb>1e-6)?(ax*bx+ay*by)/(la*lb):0;
@@ -632,7 +699,7 @@ function ftTipFix(st,lm,now){
     }
   }
   /* 時間的一貫性: 手の付け根(9)がほぼ静止なのに指先だけ跳ぶ＝外れ値 */
-  var anchor=lm[9],outlier=false;
+  var anchor=lm[base===5?9:0],outlier=false;
   if(st.prev&&now-st.t<120&&now>st.t){
     var dt=(now-st.t)/1000;
     var jump=Math.hypot(tip.x-st.prev.x,tip.y-st.prev.y);
@@ -647,7 +714,7 @@ function ftTipFix(st,lm,now){
     }
   }else{st.vx=0;st.vy=0;st.outCnt=0;}
   st.prev={x:tip.x,y:tip.y};st.t=now;st.anchor={x:anchor.x,y:anchor.y};
-  var out=lm.slice();out[8]=tip;
+  var out=lm.slice();out[base+3]=tip;
   return{lm:out,tip:tip,snapped:snapped,outlier:outlier,straight:straight,ratio:r};
 }
 
@@ -659,19 +726,25 @@ function ftTipFix(st,lm,now){
      （bent: 角度92°以下 or 指先が付け根近くまで縮む）だけ終了候補。
    - ピンチは補助開始。しっかり曲げたらピンチでも継続しない
      （曲げて移動する間の誤接続＝一筆書き化を防ぐ）。 */
-function ftDrawing(lm,pinchOn){
-  var v1x=lm[5].x-lm[6].x,v1y=lm[5].y-lm[6].y,v2x=lm[8].x-lm[6].x,v2y=lm[8].y-lm[6].y;
+function ftDrawing(lm,pinchOn,base){
+  base=base||5;
+  var primary=base===5;
+  var v1x=lm[base].x-lm[base+1].x,v1y=lm[base].y-lm[base+1].y,
+      v2x=lm[base+3].x-lm[base+1].x,v2y=lm[base+3].y-lm[base+1].y;
   var cos=(v1x*v2x+v1y*v2y)/Math.max(1e-6,Math.hypot(v1x,v1y)*Math.hypot(v2x,v2y));
   var angle=Math.acos(Math.min(1,Math.max(-1,cos)))*180/Math.PI;
-  var ratio=ftDist(lm[8],lm[5])/Math.max(.001,ftDist(lm[6],lm[5]));
-  var bent=angle<=92||ratio<=.92;
+  var ratio=ftDist(lm[base+3],lm[base])/Math.max(.001,ftDist(lm[base+1],lm[base]));
+  /* 人差し指は入りやすく（112°開始/92°維持）。他の指は手のひらを見せた
+     だけの誤描画を避けるため、しっかり伸ばした時だけ開始（128°/100°）。 */
+  var startAngle=primary?112:128,bentAngle=primary?92:100;
+  var bent=angle<=bentAngle||ratio<=(primary?.92:1.0);
   var hand=Math.max(.01,ftDist(lm[0],lm[9]));
-  var spread=ftDist(lm[8],lm[4])/hand;
-  var pinch=!bent&&angle>100&&(pinchOn?spread<.52:spread<.38);
-  var start=(angle>112&&ratio>1.02)||pinch;
+  var spread=primary?ftDist(lm[8],lm[4])/hand:1;
+  var pinch=primary&&!bent&&angle>100&&(pinchOn?spread<.52:spread<.38);
+  var start=(angle>startAngle&&ratio>(primary?1.02:1.12))||pinch;
   var keep=!bent||pinch;
   return{drawing:start,keep:keep,pinch:pinch,spread:spread,
-    indexExt:angle>112,bent:bent,folded:bent,angle:angle,ratio:ratio};
+    indexExt:angle>startAngle,bent:bent,folded:bent,angle:angle,ratio:ratio};
 }
 /* ストローク分割の状態機械（DOM非依存・合成入力テスト対象）。
    開始は1フレームで即確定（赤に入りやすく）。終了は「しっかり曲げた」
@@ -683,7 +756,7 @@ var FT_ON_FRAMES=1,FT_OFF_FRAMES=6,FT_JUMP=.16,FT_LOST_CONNECT=.08;
 function ftSegMake(){return{drawing:false,onCnt:0,offCnt:0,pinchOn:false,lastRaw:null,needCut:false};}
 function ftSegStep(seg,lm,pt,opts){
   opts=opts||{};
-  var judge=ftDrawing(lm,seg.pinchOn);
+  var judge=ftDrawing(lm,seg.pinchOn,opts.base);
   seg.pinchOn=judge.pinch;
   var wasDrawing=seg.drawing;
   if(!seg.drawing){
@@ -760,17 +833,50 @@ function ftStraighten(pts,aspect){
 }
 /*FT-END*/
 
-var ftState={f:ftMake(),seg:ftSegMake(),lostSince:0,lastPt:null,lmSm:ftLmMake(),tip:ftTipMake()};
-function finishFingerStroke(){
-  if(!fingerStroke)return false;
+var ftState={lostSince:0,lastPredAt:0,lmSm:ftLmMake(),fingers:[]};
+/* 指ごとの状態（複数指同時描画）: 人差し指は既存リング、他は小リングを生成 */
+FT_FINGERS.forEach(function(def,idx){
+  var ringEl=ring;
+  if(idx>0){
+    ringEl=document.createElement('div');
+    ringEl.className='finger-ring finger-ring-sub';ringEl.hidden=true;
+    ringEl.setAttribute('aria-hidden','true');stage.appendChild(ringEl);
+  }
+  ftState.fingers.push({key:def.key,label:def.label,base:def.base,tipIdx:def.tip,
+    seg:ftSegMake(),f:ftMake(),tip:ftTipMake(),stroke:null,lastPt:null,ringEl:ringEl,predMoved:0});
+});
+/* 旧コード互換エイリアス（人差し指） */
+ftState.f=ftState.fingers[0].f;ftState.seg=ftState.fingers[0].seg;ftState.tip=ftState.fingers[0].tip;
+function syncFingerAlias(){fingerStroke=ftState.fingers[0].stroke;
+  ftState.f=ftState.fingers[0].f;ftState.seg=ftState.fingers[0].seg;ftState.tip=ftState.fingers[0].tip;}
+function hideFingerRings(){ftState.fingers.forEach(function(fs){fs.ringEl.hidden=true;fs.ringEl.style.opacity='';});}
+function resetFingerStates(dropStrokes){
+  ftState.fingers.forEach(function(fs){
+    fs.seg=ftSegMake();fs.f=ftMake();ftTipReset(fs.tip);fs.lastPt=null;fs.predMoved=0;
+    if(dropStrokes)fs.stroke=null;
+  });
+  ftState.lostSince=0;ftState.lmSm=ftLmMake();syncFingerAlias();
+}
+function strokeLength(pts){var L=0;for(var i=1;i<pts.length;i++)L+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);return L;}
+function finishFingerStroke(fs){
+  fs=fs||ftState.fingers[0];
+  if(!fs.stroke)return false;
+  var s=fs.stroke;fs.stroke=null;
+  if(current===s)current=null;
   var done=false;
-  if(fingerStroke.pts.length>1){
-    var tool=fingerStroke.tool,flabel=finishStroke(fingerStroke);
+  /* 手のひらを見せただけの微小ストロークは捨てる（複数指の誤描画対策） */
+  if(s.pts.length>1&&strokeLength(s.pts)>=.015){
+    var tool=s.tool,flabel=finishStroke(s);
     emitKaki('kaki:stroke',{mode:mode});
     hud.textContent=strokeDoneHud(flabel,'finger',tool);
     done=true;
   }
-  fingerStroke=null;current=null;redraw();
+  syncFingerAlias();redraw();
+  return done;
+}
+function finishAllFingerStrokes(){
+  var done=false;
+  ftState.fingers.forEach(function(fs){if(finishFingerStroke(fs))done=true;});
   return done;
 }
 function onHands(res){
@@ -779,50 +885,75 @@ function onHands(res){
   if(fingerCb)fingerCb(!!lm);
   if(lm)noteActivity('finger');
   if(!lm){
-    /* 短時間の検出ロスでは線を切らない（280ms猶予）。ただし復帰時に大きく
-       移動していたら ftSegStep 側で接続せず新規ストロークに切る */
-    if(fingerStroke&&!ftState.lostSince)ftState.lostSince=now;
-    if(fingerStroke&&now-ftState.lostSince<280){ring.style.opacity='.35';return;}
-    ring.hidden=true;ring.style.opacity='';
-    ftState.lostSince=0;ftState.f=ftMake();ftState.seg=ftSegMake();ftState.lastPt=null;ftState.lmSm=ftLmMake();ftTipReset(ftState.tip);
-    var finished=finishFingerStroke();
+    /* 検出ロス: 600ms猶予＋速度減衰の予測継続（最大450ms・累計0.10まで）。
+       端へ向かう途中で手がはみ出して検出が切れても、線が端に届く。
+       復帰時に大きく移動していたら ftSegStep 側で接続せず新規に切る */
+    var anyStroke=ftState.fingers.some(function(fs){return !!fs.stroke;});
+    if(anyStroke&&!ftState.lostSince){ftState.lostSince=now;ftState.lastPredAt=now;
+      ftState.fingers.forEach(function(fs){fs.predMoved=0;});}
+    if(anyStroke&&now-ftState.lostSince<FT_LOST_GRACE_MS){
+      var elapsed=now-ftState.lostSince,dtMs=now-ftState.lastPredAt;ftState.lastPredAt=now;
+      var appended=false;
+      ftState.fingers.forEach(function(fs){
+        fs.ringEl.style.opacity='.35';
+        var pt=ftPredictStep(fs,elapsed,dtMs);
+        if(pt){fs.stroke.pts.push(pt);fs.lastPt=pt;appended=true;
+          fs.ringEl.hidden=false;fs.ringEl.style.left=(pt.x*100)+'%';fs.ringEl.style.top=(pt.y*100)+'%';}
+      });
+      if(appended)redraw();
+      return;
+    }
+    hideFingerRings();
+    var finished=finishAllFingerStrokes();
+    resetFingerStates(true);
     if(camStream&&!finished)hud.textContent='✋ 手のひらをカメラに向けて指を伸ばしてね';
     return;
   }
-  ring.style.opacity='';
-  if(hud.textContent.indexOf('手のひらをカメラに向けて')>=0)hud.textContent='☝️ 指を伸ばしてなぞると描けます。しっかり曲げると止まって、別の場所で伸ばすと新しい線になります。';
+  if(hud.textContent.indexOf('手のひらをカメラに向けて')>=0)
+    hud.textContent='☝️ なぞると描けます。端まで描けるので中央で動かしてOK。複数指でも一気に描けます。';
   var wasLost=ftState.lostSince>0;
   ftState.lostSince=0;
-  /* 骨格平滑化→指先吸着補正。補正済みlm[8]を判定・描画・カーソルで共通使用 */
+  /* 骨格平滑化→指先吸着補正（全指）。補正済み指先を判定・描画・カーソルで共通使用 */
   lm=ftLmSmooth(ftState.lmSm,lm,now);
   var fix=ftTipFix(ftState.tip,lm,now);lm=fix.lm;
-  var tip=lm[8];
-  var rawX=isMirrored()?1-tip.x:tip.x,rawY=tip.y;
-  var mapped=ftMapCover(rawX,rawY,video.videoWidth/Math.max(1,video.videoHeight),stage.clientWidth/Math.max(1,stage.clientHeight));
-  rawX=mapped.x;rawY=mapped.y;
-  var lastStrokePt=fingerStroke&&fingerStroke.pts.length?fingerStroke.pts[fingerStroke.pts.length-1]:null;
-  var step=ftSegStep(ftState.seg,lm,{x:rawX,y:rawY},
-    {hasStroke:!!fingerStroke,lastStrokePt:lastStrokePt,wasLost:wasLost});
-  /* 新規ストローク開始時は平滑化をリセットし、前ストローク終端から線が引かれないようにする */
-  if(step.resetFilter)ftState.f=ftMake();
-  var pt=ftFilter(ftState.f,rawX,rawY,now);
-  var x=pt.x,y=pt.y;
-  ring.hidden=false;ring.style.left=(x*100)+'%';ring.style.top=(y*100)+'%';
-  ring.classList.toggle('drawing',step.drawing); /* 色は状態で決める（猶予中も赤＝フリッカーなし） */
-  if(fingerPointCb)fingerPointCb({x:x,y:y,drawing:step.drawing,pinch:step.judge.pinch,spread:step.judge.spread});
-  if(step.finish)finishFingerStroke();
-  if(step.append){
-    if(!fingerStroke){fingerStroke=makeStroke(null);fingerStroke.finger=true;}
-    var pts=fingerStroke.pts,last=pts[pts.length-1];
-    if(wasLost&&!step.cut&&last&&Math.hypot(x-last.x,y-last.y)<FT_LOST_CONNECT){
-      /* 検出ロス区間が小さい時だけ補間して線をつなぐ（大きい移動は上でcut済み） */
-      pts.push({x:(last.x+x)/2,y:(last.y+y)/2});
-    }
-    if(!last||Math.hypot(x-last.x,y-last.y)>.0018){
-      pts.push({x:x,y:y});current=fingerStroke;redraw();
-    }
+  for(var fi=1;fi<ftState.fingers.length;fi++){
+    var fsx=ftState.fingers[fi];
+    lm=ftTipFix(fsx.tip,lm,now,fsx.base).lm;
   }
-  ftState.lastPt={x:x,y:y};
+  var va=video.videoWidth/Math.max(1,video.videoHeight),
+      sa=stage.clientWidth/Math.max(1,stage.clientHeight);
+  ftState.fingers.forEach(function(fs,idx){
+    var tip=lm[fs.tipIdx];
+    var rawX=isMirrored()?1-tip.x:tip.x,rawY=tip.y;
+    /* cover補正＋ゲイン: 中央80%の動きで端まで届く。端ではクランプして張り付く */
+    var mapped=ftMapStage(rawX,rawY,va,sa,fingerGain);
+    var lastStrokePt=fs.stroke&&fs.stroke.pts.length?fs.stroke.pts[fs.stroke.pts.length-1]:null;
+    var step=ftSegStep(fs.seg,lm,mapped,
+      {hasStroke:!!fs.stroke,lastStrokePt:lastStrokePt,wasLost:wasLost,base:fs.base});
+    if(step.resetFilter)fs.f=ftMake();
+    var pt=ftFilter(fs.f,mapped.x,mapped.y,now);
+    var x=ftClamp01(pt.x),y=ftClamp01(pt.y);
+    fs.ringEl.hidden=false;fs.ringEl.style.opacity='';
+    fs.ringEl.style.left=(x*100)+'%';fs.ringEl.style.top=(y*100)+'%';
+    fs.ringEl.classList.toggle('drawing',step.drawing); /* 色は状態で決める（猶予中も赤） */
+    if(idx===0){
+      ring.style.left=(x*100)+'%';
+      ring.classList.toggle('drawing',step.drawing);
+      if(fingerPointCb)fingerPointCb({x:x,y:y,drawing:step.drawing,pinch:step.judge.pinch,spread:step.judge.spread});
+    }
+    if(step.finish)finishFingerStroke(fs);
+    if(step.append){
+      if(!fs.stroke){fs.stroke=makeStroke(null);fs.stroke.finger=true;fs.stroke.fingerKey=fs.key;}
+      var pts=fs.stroke.pts,last=pts[pts.length-1];
+      if(wasLost&&!step.cut&&last&&Math.hypot(x-last.x,y-last.y)<FT_LOST_CONNECT)
+        pts.push({x:(last.x+x)/2,y:(last.y+y)/2});
+      if(!last||Math.hypot(x-last.x,y-last.y)>.0018){
+        pts.push({x:x,y:y});if(idx===0)current=fs.stroke;redraw();
+      }
+    }
+    fs.lastPt={x:x,y:y};
+  });
+  syncFingerAlias();
 }
 /* ---- ホワイトボードモード ---- */
 var tabLife=document.getElementById('tabLife'),tabBoard=document.getElementById('tabBoard');
@@ -830,8 +961,8 @@ var wbBg=document.getElementById('wbBg'),wbImg=document.getElementById('wbImg'),
 function setMode(m){
   if(BUSINESS)m='board'; /* 法人モードはホワイトボード固定（キャラ生成の遊び要素を出さない） */
   if(demoOn&&m==='board')stopDemo(true);
-  if(fingerStroke)finishFingerStroke(); /* 描画途中の線は旧モード側に確定してから切り替える */
-  ftState.seg=ftSegMake();
+  finishAllFingerStrokes(); /* 描画途中の線は旧モード側に確定してから切り替える */
+  resetFingerStates(true);
   mode=m;current=null;
   queueWatch({t:'mode',mode:m});
   tabLife.classList.toggle('sel',m==='life');tabBoard.classList.toggle('sel',m==='board');
@@ -1285,6 +1416,7 @@ window.KakiApp={
   },
   onActivity:function(cb){activityCb=cb;},
   setCorrectLevel:setCorrectLevel,getCorrectLevel:function(){return correctLevel;},
+  setFingerGain:setFingerGain,getFingerGain:function(){return fingerGain;},
   getPrintState:function(){return{mode:mode,born:born,strokes:strokes,wbStrokes:wbStrokes,color:color};}
 };
 updateMainBtn();
