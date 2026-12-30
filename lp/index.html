@@ -200,9 +200,72 @@ footer nav a{font-weight:700;text-decoration:none}
   .cta,.step,.price,.biz,.howto li,.life-card,.regen-btn{transition:none}
   .toast{transition:none}
 }
+
+/* ===== 2026-12-30 華やかUIUX強化（追記レイヤー。既存骨格の上に重ねる） ===== */
+:root{--grad:linear-gradient(92deg,#e4572e,#ef476f 30%,#7b5ea7 58%,#118ab2 82%,#1b998b)}
+body{background:linear-gradient(180deg,#fff8ec 0,#ffffff 520px)}
+.progress{position:fixed;top:0;left:0;height:5px;width:0;background:var(--grad);z-index:90;border-radius:0 4px 4px 0}
+.rainbow-bar{height:8px;background:var(--grad);background-size:200% 100%;animation:rainbowSlide 7s linear infinite}
+@keyframes rainbowSlide{to{background-position:200% 0}}
+.site-head{position:sticky;top:0;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);z-index:60;padding:12px 0}
+.hero{padding:44px 0 40px;overflow:clip}
+.hero::after{content:"";position:absolute;right:-90px;top:-40px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a8,#ffb3c8 55%,transparent 72%);opacity:.5;pointer-events:none;z-index:0}
+.hero>*{z-index:1}
+.hero h1 .accent{background:var(--grad);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;animation:rainbowSlide 6s linear infinite}
+.hero .kicker{background:var(--grad);box-shadow:0 6px 16px rgba(239,71,111,.35)}
+.chips span{box-shadow:0 3px 0 rgba(20,33,61,.12)}
+.cta{position:relative;overflow:hidden}
+.cta::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:shine 3.2s ease-in-out infinite}
+@keyframes shine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+.scroll-cue{display:flex;align-items:center;gap:8px;margin-top:18px;color:var(--muted);font-size:13px;font-weight:800}
+.scroll-cue .arr{display:inline-flex;width:30px;height:30px;border:2px solid var(--sun);border-radius:50%;align-items:center;justify-content:center;color:var(--accent);animation:bob 1.6s ease-in-out infinite;background:#fff}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+.stage{border:3px solid transparent;background:linear-gradient(#fdfefe,#f2f9fb) padding-box,var(--grad) border-box;box-shadow:0 22px 44px rgba(20,33,61,.14)}
+.confetti{position:absolute;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:4;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(340px) rotate(720deg);opacity:0}}
+.mini-draw{position:absolute;inset:0;z-index:5;touch-action:none;cursor:crosshair;display:none}
+.stage.drawing .mini-draw{display:block}
+.stage.drawing .draw-svg,.stage.drawing .float-creature{opacity:.15}
+.mini-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.mini-btn{border:2px solid var(--ink);background:#fff;color:var(--ink);font:inherit;font-size:14.5px;font-weight:900;border-radius:999px;padding:10px 22px;cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.mini-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.mini-btn.primary{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 4px 0 rgba(20,33,61,.55)}
+.mini-hint{font-size:13px;color:var(--muted);font-weight:700}
+.parade{overflow:hidden;padding:18px 0 6px;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.parade-track{display:flex;gap:34px;width:max-content;animation:paradeMove 30s linear infinite}
+.parade:hover .parade-track{animation-play-state:paused}
+.parade figure{margin:0;width:92px;text-align:center;flex:none}
+.parade figure svg{width:100%;height:auto;display:block}
+.parade figcaption{font-size:11px;font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes paradeMove{to{transform:translateX(-50%)}}
+.sec-kicker{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.16em;color:#fff;border-radius:999px;padding:4px 14px;margin-bottom:12px}
+.card h2 .hl{background:linear-gradient(transparent 62%,#ffe9a8 62%);box-shadow:none;padding:0 2px}
+.step,.howto li,.price{border-top:6px solid var(--line)}
+.step:nth-child(1){border-top-color:var(--sky)}.step:nth-child(2){border-top-color:var(--accent)}.step:nth-child(3){border-top-color:var(--sun)}
+.howto li:nth-child(1){border-top-color:var(--pink)}.howto li:nth-child(2){border-top-color:var(--teal)}.howto li:nth-child(3){border-top-color:var(--sky)}.howto li:nth-child(4){border-top-color:var(--violet)}
+.price.reco{transform:scale(1.03);box-shadow:0 18px 36px rgba(228,87,46,.2)}
+.biz{background:linear-gradient(150deg,#14213d,#1d3a5f)}
+.biz:nth-child(2){background:linear-gradient(150deg,#3b1d5e,#14213d)}
+.biz:nth-child(3){background:linear-gradient(150deg,#0b4f4a,#14213d)}
+.life-card{background:linear-gradient(180deg,#fff,#fffaf0)}
+.life-card:focus-visible,.mini-btn:focus-visible,.regen-btn:focus-visible,.cta:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+details summary{display:flex;justify-content:space-between;align-items:center;gap:12px}
+details summary::before{content:"Q";display:inline-flex;flex:none;width:30px;height:30px;border-radius:50%;background:var(--grad);color:#fff;align-items:center;justify-content:center;font-size:14px}
+details[open] summary::before{content:"Q"}
+.contact-form{background:linear-gradient(180deg,#fff7ec,#f6f8fa);border-color:#ffd9a8}
+.req{display:inline-block;background:var(--pink);color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:1px 9px;margin-left:8px;vertical-align:2px}
+@media(min-width:700px){.contact-form{grid-template-columns:1fr 1fr}.contact-form h3,.contact-form .wide,.contact-form button,.contact-form .form-note{grid-column:1/-1}}
+.sticky-cta{position:fixed;left:12px;right:12px;bottom:12px;z-index:70;display:none;align-items:center;gap:12px;background:rgba(20,33,61,.94);color:#fff;border-radius:18px;padding:10px 12px 10px 18px;box-shadow:0 16px 34px rgba(20,33,61,.35);transform:translateY(120%);transition:transform .3s}
+.sticky-cta.show{transform:none}
+.sticky-cta .tx{font-size:13.5px;font-weight:900;line-height:1.45;flex:1}
+.sticky-cta a{background:var(--grad);color:#fff;text-decoration:none;font-weight:900;border-radius:999px;padding:12px 22px;white-space:nowrap}
+@media(max-width:700px){.sticky-cta{display:flex}body{padding-bottom:0}footer{padding-bottom:104px}}
+.final{background:radial-gradient(circle at 15% 20%,#ffe9a8 0,transparent 42%),radial-gradient(circle at 88% 30%,#ffd6e0 0,transparent 40%);border-radius:28px;padding-left:22px;padding-right:22px}
+@media(prefers-reduced-motion:reduce){.rainbow-bar,.hero h1 .accent,.cta::after,.scroll-cue .arr,.parade-track{animation:none}.sticky-cta{transition:none}.confetti{display:none}}
 </style>
 </head>
 <body>
+<div class="progress" id="progress" aria-hidden="true"></div><div class="rainbow-bar" aria-hidden="true"></div>
 <div class="wrap">
 <header class="site-head">
   <a class="logo" href="../"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 34c8-14 14-20 20-20 5 0 7 4 12 4" fill="none" stroke="#e4572e" stroke-width="5" stroke-linecap="round"/><circle cx="14" cy="38" r="5" fill="#173f5f"/><circle cx="36" cy="38" r="5" fill="#173f5f"/><circle cx="41" cy="12" r="4" fill="#f2b705"/></svg>カキウゴク</a>
@@ -234,11 +297,23 @@ footer nav a{font-weight:700;text-decoration:none}
     <span class="sparkle" style="left:8%;top:16%;font-size:22px" aria-hidden="true">✦</span>
     <span class="sparkle" style="left:46%;top:8%;font-size:17px;animation-delay:.5s" aria-hidden="true">✦</span>
     <span class="sparkle" style="right:12%;top:34%;font-size:19px;animation-delay:1s" aria-hidden="true">✦</span>
+    <canvas class="mini-draw" id="mini-draw" aria-label="ここで実際に描けるミニ体験キャンバス"></canvas>
   </div>
+  <!-- 編集：ヒーロー内ミニ体験（タッチ/マウスで描く→命誕生） -->
+  <div class="mini-bar">
+    <button class="mini-btn" id="mini-start" type="button">ここで描いてみる</button>
+    <button class="mini-btn primary" id="mini-born" type="button" hidden>命を吹き込む</button>
+    <button class="mini-btn" id="mini-clear" type="button" hidden>消す</button>
+    <span class="mini-hint" id="mini-hint">LPの中でそのまま試せます。本体ではカメラの前で指で描けます。</span>
+  </div>
+  <div class="scroll-cue"><span class="arr" aria-hidden="true">↓</span>生まれる命を見てみる</div>
 </section>
+<!-- 編集：命のパレード（life.js実生成が横切る演出） -->
+<div class="parade" aria-hidden="true"><div class="parade-track" id="parade-track"></div></div>
 
 <!-- 編集：遊び方ステップ -->
 <section class="card reveal" id="steps">
+  <span class="sec-kicker" style="background:var(--sky)">HOW TO PLAY</span>
   <h2>遊び方は<span class="hl">3ステップ</span></h2>
   <p class="sub">紙もペンもいりません。指がペンになります。</p>
   <div class="steps">
@@ -265,6 +340,7 @@ footer nav a{font-weight:700;text-decoration:none}
 
 <!-- 編集：命ギャラリー（life.jsで実際にランダム生成。再生成ボタン／カードタップで入れ替え） -->
 <section class="card reveal" id="gallery">
+  <span class="sec-kicker" style="background:var(--pink)">INFINITE LIVES</span>
   <h2>生まれる命は<span class="hl">無限</span></h2>
   <p class="sub">下の命は、このページを開くたびに実際に生成されています。あなたの線そのものが体になり、色・模様・パーツ・名前・動きまで毎回生成。カードをタップすると、その命が生まれ直します。</p>
   <div class="gallery-head">
@@ -278,7 +354,8 @@ footer nav a{font-weight:700;text-decoration:none}
 
 <!-- 編集：使い方詳細 -->
 <section class="card reveal">
-  <h2>もっと<span class="hl">楽しむコツ</span></h2>
+  <span class="sec-kicker" style="background:var(--teal)">TIPS</span>
+  <h2><span class="hl">楽しむコツ</span></h2>
   <ul class="howto">
     <li><span class="dot">色</span><b>色は7色から変更</b><span class="tx">命が生まれたあとでも塗り替えられます。線の太さも調整できます。</span></li>
     <li><span class="dot">戻</span><b>ひとつ戻す・消す</b><span class="tx">描き直し自由。失敗してもすぐやり直せます。</span></li>
@@ -289,6 +366,7 @@ footer nav a{font-weight:700;text-decoration:none}
 
 <!-- 編集：ホワイトボード訴求 -->
 <section class="card reveal" id="board">
+  <span class="sec-kicker" style="background:var(--violet)">FOR WORK</span>
   <h2>仕事では、<span class="hl">どこでもホワイトボード</span></h2>
   <p class="sub">カメラなしでも使えます。会議では資料の写真に直接書き込み、現場では実物を撮って丸付け・指示書き込み。その場でPNG保存して共有できます。</p>
   <div class="board-visual" aria-label="資料写真に書き込むホワイトボードの図解">
@@ -314,6 +392,7 @@ footer nav a{font-weight:700;text-decoration:none}
 <!-- 編集：料金セクション（価格はすべて「案」。確定したら金額を差し替え。設計書 docs/monetization.md）
      編集ポイント：単発パス300円／月額480円／年額4,800円／モチーフパック300〜500円／イベント29,800円／店舗月額9,800円 -->
 <section class="card reveal" id="pricing">
+  <span class="sec-kicker" style="background:var(--accent)">PRICING</span>
   <h2>料金</h2>
   <p class="sub">描くのはいつでも無料。動画で残す・きれいに見せるが有料です。</p>
   <div class="price-grid">
@@ -433,9 +512,9 @@ footer nav a{font-weight:700;text-decoration:none}
   <form class="contact-form" id="contact" action="https://formspree.io/f/xgaydgwb" method="POST">
     <h3>店舗・イベント利用を相談する</h3>
     <label>会社名・団体名<input type="text" name="company" autocomplete="organization" placeholder="例：○○商店街振興組合"></label>
-    <label>担当者名<input type="text" name="name" autocomplete="name" required placeholder="お名前"></label>
-    <label>メールアドレス<input type="email" name="email" autocomplete="email" required placeholder="you@example.com"></label>
-    <label>相談内容
+    <label>担当者名<span class="req">必須</span><input type="text" name="name" autocomplete="name" required placeholder="お名前"></label>
+    <label>メールアドレス<span class="req">必須</span><input type="email" name="email" autocomplete="email" required placeholder="you@example.com"></label>
+    <label>相談内容<span class="req">必須</span>
       <select name="category" required>
         <option value="">選択してください</option>
         <option value="イベント利用">イベント利用</option>
@@ -447,7 +526,7 @@ footer nav a{font-weight:700;text-decoration:none}
         <option value="その他">その他</option>
       </select>
     </label>
-    <label>メッセージ<textarea name="message" placeholder="会場・時期・規模など、決まっていない段階でも大丈夫です"></textarea></label>
+    <label class="wide">メッセージ<textarea name="message" placeholder="会場・時期・規模など、決まっていない段階でも大丈夫です"></textarea></label>
     <input type="hidden" name="_subject" value="カキウゴク 店舗・イベント利用の相談">
     <button type="submit">相談を送る</button>
     <p class="form-note" id="form-note">内容を確認して、メールでお返事します。お見積り・請求書払い対応。</p>
@@ -456,6 +535,7 @@ footer nav a{font-weight:700;text-decoration:none}
 
 <!-- 編集：FAQ（事実に反する主張はしない） -->
 <section class="card reveal" id="faq">
+  <span class="sec-kicker" style="background:var(--sky)">FAQ</span>
   <h2>よくある質問</h2>
   <details>
     <summary>カメラ映像はどこかに送信されますか？</summary>
@@ -498,6 +578,7 @@ footer nav a{font-weight:700;text-decoration:none}
   <p>運営：Straid（屋号）／ <a href="mailto:info@straid.jp">info@straid.jp</a></p>
 </footer>
 
+<div class="sticky-cta" id="sticky-cta"><span class="tx">指で描くと命が生まれる<br>登録不要・無料</span><a href="../">今すぐ描く</a></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="../life.js"></script>
 <script>
@@ -648,6 +729,93 @@ if(stage){
       });
     },{threshold:.25}).observe(stage);
   }else heroCycle();
+}
+
+/* ===== 華やかUIUX強化JS：進捗バー／sticky CTA／パレード／紙吹雪／ミニ体験 ===== */
+var prog=document.getElementById("progress");
+var sticky=document.getElementById("sticky-cta");
+var contact=document.getElementById("contact");
+function onScroll(){
+  var h=document.documentElement;
+  var max=h.scrollHeight-h.clientHeight;
+  if(prog)prog.style.width=(max>0?(h.scrollTop/max*100):0)+"%";
+  if(sticky){
+    var nearForm=false;
+    if(contact){var r=contact.getBoundingClientRect();nearForm=r.top<innerHeight&&r.bottom>0;}
+    sticky.classList.toggle("show",h.scrollTop>640&&!nearForm);
+  }
+}
+addEventListener("scroll",onScroll,{passive:true});onScroll();
+
+function confetti(host){
+  if(reduced||!host)return;
+  for(var i=0;i<26;i++){
+    var c=document.createElement("span");c.className="confetti";
+    c.style.left=(8+Math.random()*84)+"%";c.style.top="-18px";
+    c.style.background=COLORS[i%COLORS.length];
+    c.style.animationDuration=(1.1+Math.random()*.9)+"s";
+    c.style.transform="rotate("+(Math.random()*180)+"deg)";
+    host.appendChild(c);
+    (function(el){setTimeout(function(){el.remove();},2300);})(c);
+  }
+}
+/* パレード：実生成の命が横切る（2周分並べてループ） */
+var track=document.getElementById("parade-track");
+if(track&&window.KakiLife){
+  var html="";
+  for(var k=0;k<2;k++)for(var i=0;i<10;i++){
+    var lf=makeLife(i);
+    html+='<figure>'+lf.svg+'<figcaption>'+lf.title+" "+lf.name+'</figcaption></figure>';
+  }
+  track.innerHTML=html;
+}
+/* ミニ体験：ステージ上で描く→命誕生 */
+var mini=document.getElementById("mini-draw");
+var miniStart=document.getElementById("mini-start");
+var miniBorn=document.getElementById("mini-born");
+var miniClear=document.getElementById("mini-clear");
+var miniHint=document.getElementById("mini-hint");
+var strokes=[],cur=null,drawing=false;
+function miniResize(){
+  if(!mini||!stage)return;
+  var r=stage.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
+  mini.width=r.width*dpr;mini.height=r.height*dpr;
+  mini.getContext("2d").setTransform(dpr,0,0,dpr,0,0);
+}
+function miniPos(e){var r=mini.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+function miniRedraw(){
+  var ctx=mini.getContext("2d"),r=stage.getBoundingClientRect();
+  ctx.clearRect(0,0,r.width,r.height);
+  ctx.lineWidth=5;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#14213d";
+  strokes.forEach(function(st){ctx.beginPath();st.pts.forEach(function(p,i){i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);});ctx.stroke();});
+}
+if(mini&&miniStart){
+  miniStart.addEventListener("click",function(){
+    stage.classList.add("drawing");miniResize();miniRedraw();
+    miniStart.hidden=true;miniBorn.hidden=false;miniClear.hidden=false;
+    miniHint.textContent="ステージの中で描いてみよう。描けたら「命を吹き込む」。";
+    toast("描いてみよう");
+  });
+  mini.addEventListener("pointerdown",function(e){drawing=true;cur={pts:[miniPos(e)]};strokes.push(cur);mini.setPointerCapture(e.pointerId);miniRedraw();});
+  mini.addEventListener("pointermove",function(e){if(!drawing)return;cur.pts.push(miniPos(e));miniRedraw();});
+  ["pointerup","pointercancel"].forEach(function(ev){mini.addEventListener(ev,function(){drawing=false;});});
+  miniClear.addEventListener("click",function(){strokes=[];miniRedraw();toast("消しました");});
+  miniBorn.addEventListener("click",function(){
+    var valid=strokes.filter(function(st){return st.pts.length>2;});
+    if(!valid.length){toast("まず何か描いてみよう");return;}
+    var r=stage.getBoundingClientRect();
+    var norm=valid.map(function(st){return{pts:st.pts.map(function(p){return{x:p.x/r.width*300,y:p.y/r.height*210};})};});
+    var life=window.KakiLife.generate(norm,null,COLORS[Math.floor(Math.random()*COLORS.length)]);
+    creature.innerHTML=life.svg;creature.style.opacity="1";
+    bornName.textContent="「"+life.title+" "+life.name+"」誕生";
+    bornName.classList.add("show");
+    if(stopAnim)stopAnim();
+    stopAnim=window.KakiLife.animate(creature,life);
+    confetti(stage);
+    toast("「"+life.title+" "+life.name+"」が生まれました");
+    miniHint.textContent="生まれました。「消す」で描き直すか、本体でカメラ描画へ。";
+  });
+  addEventListener("resize",function(){if(stage.classList.contains("drawing")){miniResize();miniRedraw();}});
 }
 })();
 </script>
