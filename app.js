@@ -13,6 +13,13 @@ var color=COLORS[0],strokes=[],current=null,born=null,camStream=null,facing='env
 var stopAnim=null;
 var mode='life',wbStrokes=[],wbTool='pen',wbImgObj=null;
 var BUSINESS=new URLSearchParams(location.search).get('business')==='1';
+/* AI補正：個人は強寄り、法人ホワイトボードは図形補正が効く強が初期値 */
+var correctLevel='strong',symmetryOn=false;
+try{
+  var savedCorrect=localStorage.getItem('kakiCorrect');
+  if(savedCorrect==='off'||savedCorrect==='weak'||savedCorrect==='strong')correctLevel=savedCorrect;
+  symmetryOn=localStorage.getItem('kakiSymmetry')==='1';
+}catch(e){}
 var fingerCb=null,activityCb=null,mirrorOverride=null,videoVisible=true,currentDeviceId=null;
 function noteActivity(kind){if(activityCb)activityCb(kind);}
 function isMirrored(){return mirrorOverride!==null?mirrorOverride:facing==='user';}
@@ -49,9 +56,75 @@ function makeStroke(pt){
 function posFromEvent(e){var r=stage.getBoundingClientRect();return{x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))};}
 canvas.addEventListener('pointerdown',function(e){noteActivity('pointer');if(isViewing&&roomPerm!=='draw')return;if(demoOn)stopDemo(true);canvas.setPointerCapture(e.pointerId);current=makeStroke(posFromEvent(e));});
 canvas.addEventListener('pointermove',function(e){if(!current)return;current.pts.push(posFromEvent(e));redraw();});
-function endPointer(){if(current&&current.pts.length>1){(mode==='board'?wbStrokes:strokes).push(current);queueWatch({t:'stroke',mode:mode,stroke:slimStroke(current)});hud.textContent=mode==='board'?'描けました。PNG保存・共有・コピーができます。':'描けました。「命を吹き込む」を押してみよう。';}current=null;redraw();}
+/* ---- AI補正：描き終わりに整える（補正前→補正後のモーフ付き） ---- */
+function morphStroke(s,from,to,finalPts){
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){s.pts=finalPts;redraw();return;}
+  var t0=performance.now();
+  (function step(t){
+    var k=Math.min(1,((t||t0)-t0)/380),e=1-Math.pow(1-k,3);
+    s.pts=from.map(function(p,i){return{x:p.x+(to[i].x-p.x)*e,y:p.y+(to[i].y-p.y)*e};});
+    redraw();
+    if(k<1)requestAnimationFrame(step);else{s.pts=finalPts;redraw();}
+  })(t0);
+}
+function finishStroke(s){
+  var list=mode==='board'?wbStrokes:strokes;
+  if(window.KakiCorrect&&correctLevel!=='off'&&s.tool!=='eraser'&&s.pts.length>2){
+    var aspect=stage.clientWidth/Math.max(1,stage.clientHeight);
+    var res=window.KakiCorrect.correct(s.pts,s.tool==='marker'?'weak':correctLevel,
+      {aspect:aspect,symmetry:symmetryOn,tool:s.tool});
+    if(res.changed){
+      s.rawPts=s.pts;s.corrected=true;s.correctLabel=res.label;
+      var from=window.KakiCorrect._internals.resample(s.rawPts,80,false);
+      var to=window.KakiCorrect._internals.resample(res.pts,80,false);
+      s.pts=from;list.push(s);
+      queueWatch({t:'stroke',mode:mode,stroke:slimStroke({color:s.color,width:s.width,tool:s.tool,pts:res.pts})});
+      morphStroke(s,from,to,res.pts);
+      return res.label;
+    }
+  }
+  list.push(s);queueWatch({t:'stroke',mode:mode,stroke:slimStroke(s)});
+  return null;
+}
+function endPointer(){if(current&&current.pts.length>1){var label=finishStroke(current);hud.textContent=(label?'AI補正：'+label+'。ひとつ戻すで補正前に戻せます。':(mode==='board'?'描けました。PNG保存・共有・コピーができます。':'描けました。「命を吹き込む」を押してみよう。'));}current=null;redraw();}
 canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);
-undoBtn.addEventListener('click',function(){(mode==='board'?wbStrokes:strokes).pop();queueWatch({t:'undo',mode:mode});redraw();toast('ひとつ戻しました');});
+undoBtn.addEventListener('click',function(){
+  var list=mode==='board'?wbStrokes:strokes,last=list[list.length-1];
+  if(last&&last.corrected&&last.rawPts&&!last.reverted){
+    last.pts=last.rawPts;last.reverted=true;
+    queueWatch({t:'replace',mode:mode,stroke:slimStroke(last)});
+    redraw();toast('補正前に戻しました');hud.textContent='補正前の線に戻しました。もう一度「ひとつ戻す」で線自体を消せます。';
+    return;
+  }
+  list.pop();queueWatch({t:'undo',mode:mode});redraw();toast('ひとつ戻しました');
+});
+/* AI補正UI（操作バー＋ディスプレイ設定） */
+function setCorrectLevel(level,announce){
+  correctLevel=level;
+  try{localStorage.setItem('kakiCorrect',level);}catch(e){}
+  [].forEach.call(document.querySelectorAll('.correct-btn[data-correct]'),function(b){
+    b.classList.toggle('sel',b.getAttribute('data-correct')===level);
+  });
+  var sel=document.getElementById('correctSelectDisplay');if(sel)sel.value=level;
+  var note=document.getElementById('correctNote');
+  if(note)note.textContent=level==='off'?'補正なしでそのまま描けます'
+    :level==='weak'?'線の震えだけ整えます':'円は正円、線はまっすぐ、図形まで整えます';
+  if(announce)toast('AI補正：'+(level==='off'?'オフ':level==='weak'?'弱（震え除去）':'強（図形まで整える）'));
+}
+[].forEach.call(document.querySelectorAll('.correct-btn[data-correct]'),function(b){
+  b.addEventListener('click',function(){setCorrectLevel(b.getAttribute('data-correct'),true);});
+});
+var symBtn=document.getElementById('symBtn');
+function setSymmetry(on,announce){
+  symmetryOn=!!on;
+  try{localStorage.setItem('kakiSymmetry',symmetryOn?'1':'0');}catch(e){}
+  if(symBtn){symBtn.classList.toggle('sel',symmetryOn);symBtn.setAttribute('aria-pressed',symmetryOn?'true':'false');}
+  if(announce)toast(symmetryOn?'左右対称化オン':'左右対称化オフ');
+}
+if(symBtn)symBtn.addEventListener('click',function(){setSymmetry(!symmetryOn,true);});
+var correctSelDisplay=document.getElementById('correctSelectDisplay');
+if(correctSelDisplay)correctSelDisplay.addEventListener('change',function(){setCorrectLevel(this.value,true);});
+setCorrectLevel(correctLevel,false);setSymmetry(symmetryOn,false);
 clearBtn.addEventListener('click',function(){queueWatch({t:'clear',mode:mode});if(mode==='board'){wbStrokes=[];current=null;redraw();hud.textContent='全消ししました。';toast('全消ししました');return;}strokes=[];current=null;born=null;if(stopAnim)stopAnim();creatureEl.style.transform='';creatureEl.className='creature';creatureEl.innerHTML='';verdict.hidden=true;changeBtn.hidden=true;shareBtn.hidden=true;mainBtn.textContent='命を吹き込む';redraw();hud.textContent='消しました。もう一度描いてみよう。';});
 
 /* ---- 形状解析と命の判定（マトリクス） ---- */
@@ -225,7 +298,7 @@ function onHands(res){
   var lm=res.multiHandLandmarks&&res.multiHandLandmarks[0];
   if(fingerCb)fingerCb(!!lm);
   if(lm)noteActivity('finger');
-  if(!lm){ring.hidden=true;if(fingerStroke){if(fingerStroke.pts.length>1){(mode==='board'?wbStrokes:strokes).push(fingerStroke);queueWatch({t:'stroke',mode:mode,stroke:slimStroke(fingerStroke)});}fingerStroke=null;current=null;redraw();}return;}
+  if(!lm){ring.hidden=true;if(fingerStroke){if(fingerStroke.pts.length>1)finishStroke(fingerStroke);fingerStroke=null;current=null;redraw();}return;}
   var tip=lm[8],pip=lm[6],midTip=lm[12],midPip=lm[10],thumb=lm[4];
   var x=isMirrored()?1-tip.x:tip.x,y=tip.y;
   var indexUp=tip.y<pip.y-.02,middleDown=midTip.y>midPip.y-.01;
@@ -237,7 +310,7 @@ function onHands(res){
     if(!fingerStroke)fingerStroke=makeStroke(null);
     fingerStroke.pts.push({x:x,y:y});current=fingerStroke;redraw();
   }else if(fingerStroke){
-    if(fingerStroke.pts.length>1){(mode==='board'?wbStrokes:strokes).push(fingerStroke);queueWatch({t:'stroke',mode:mode,stroke:slimStroke(fingerStroke)});hud.textContent=mode==='board'?'描けました。PNG保存できます。':'描けました。「命を吹き込む」を押してみよう。';}
+    if(fingerStroke.pts.length>1){var flabel=finishStroke(fingerStroke);hud.textContent=flabel?'AI補正：'+flabel+'。':(mode==='board'?'描けました。PNG保存できます。':'描けました。「命を吹き込む」を押してみよう。');}
     fingerStroke=null;current=null;redraw();
   }
 }
@@ -565,6 +638,9 @@ function applyWatchEvent(ev){
   }else if(ev.t==='stroke'){
     (ev.mode==='board'?wbStrokes:strokes).push(ev.stroke);redraw();
     hud.textContent='観覧中：描いています…';
+  }else if(ev.t==='replace'){
+    var rlist=ev.mode==='board'?wbStrokes:strokes;
+    if(rlist.length)rlist[rlist.length-1]=ev.stroke;redraw();
   }else if(ev.t==='undo'){
     (ev.mode==='board'?wbStrokes:strokes).pop();redraw();
   }else if(ev.t==='clear'){
@@ -652,6 +728,7 @@ window.KakiApp={
   isMirrored:isMirrored,
   onFinger:function(cb){fingerCb=cb;},
   onActivity:function(cb){activityCb=cb;},
+  setCorrectLevel:setCorrectLevel,getCorrectLevel:function(){return correctLevel;},
   getPrintState:function(){return{mode:mode,born:born,strokes:strokes,wbStrokes:wbStrokes,color:color};}
 };
 resize();

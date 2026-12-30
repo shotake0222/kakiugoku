@@ -265,3 +265,13 @@ body.business-mode .main-btn{background:#16324a;box-shadow:none;border-radius:8p
 body.business-mode .sub-btns button{border:1px solid #16324a;border-radius:6px;min-height:52px}
 body.business-mode .watch-btn{border-radius:8px;min-height:56px}
 body.business-mode.display-mode .attract-main{color:#16324a}
+
+/* AI補正（コンシューマ・法人共通） */
+.correct-row{gap:7px}
+.correct-btn{min-height:40px;padding:7px 13px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;font-weight:900;font-size:14px;cursor:pointer}
+.correct-btn.sel{background:var(--teal);border-color:var(--teal);color:#fff}
+.correct-btn:active{transform:scale(.96)}
+.correct-note{font-size:12px;color:var(--muted);font-weight:700}
+body.business-mode .correct-btn{border:1px solid #16324a;border-radius:6px;min-height:46px}
+body.business-mode .correct-btn.sel{background:#16324a;border-color:#16324a;color:#fff}
+body.display-mode .correct-row{display:none}

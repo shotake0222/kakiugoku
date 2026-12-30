@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://kakiugoku.pages.dev/og.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css?v=20261230f">
+<link rel="stylesheet" href="/style.css?v=20261230g">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"カキウゴク","url":"https://kakiugoku.pages.dev/","applicationCategory":"EntertainmentApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"カメラ映像の上に指で描いた線に命を吹き込み、色付きイラストになって動き出す無料Webサービス。"}
 </script>
@@ -36,7 +36,7 @@
 <section class="hero">
   <h1>描いた線が、<span class="accent">動き出す。</span></h1>
   <p class="lead">台所のカウンターでも、机の上でも。カメラに向かって指で描くと、線の形から命を判定して、色付きイラストになって画面の中を走り・飛び・泳ぎ出します。</p>
-  <div class="chips"><span>登録不要</span><span>無料</span><span>カメラなしでも試せる</span><span>みんなで見る観覧リンク</span><span>映像は端末内処理</span></div>
+  <div class="chips"><span>登録不要</span><span>無料</span><span>カメラなしでも試せる</span><span>みんなで見る観覧リンク</span><span>映像は端末内処理</span><span>AI補正で円も線もきれいに</span></div>
 </section>
 
 <section class="stage-wrap" aria-label="カキウゴク体験画面">
@@ -91,6 +91,13 @@
         <button id="camRefresh" type="button">カメラ一覧を更新</button>
         <label class="check"><input type="checkbox" id="videoToggle"> カメラ映像を表示する（初期値：映像なし・線だけ）</label>
         <label class="check"><input type="checkbox" id="mirrorToggle" checked> 左右反転（鏡像）で描く</label>
+        <label>AI補正
+          <select id="correctSelectDisplay">
+            <option value="off">オフ</option>
+            <option value="weak">弱（震え除去のみ）</option>
+            <option value="strong" selected>強（円・直線・図形まで整える）</option>
+          </select>
+        </label>
         <label>無操作リセット
           <select id="idleSelect">
             <option value="30">30秒</option>
@@ -146,6 +153,14 @@
       <div class="swatches" id="swatches"></div>
       <label class="tool-label" for="widthRange">太さ</label>
       <input id="widthRange" type="range" min="3" max="18" value="7">
+    </div>
+    <div class="tool-row correct-row" role="group" aria-label="AI補正">
+      <span class="tool-label">AI補正</span>
+      <button type="button" class="correct-btn" data-correct="off">オフ</button>
+      <button type="button" class="correct-btn" data-correct="weak">弱</button>
+      <button type="button" class="correct-btn sel" data-correct="strong">強</button>
+      <button type="button" class="correct-btn" id="symBtn" aria-pressed="false">左右対称</button>
+      <span class="correct-note" id="correctNote">円は正円、線はまっすぐに整えます</span>
     </div>
     <div class="wb-tools" id="wbTools" hidden>
       <div class="tool-row">
@@ -249,7 +264,8 @@
 <script src="/aff.js?v=20261230a" defer></script>
 <script src="/life.js?v=20261230d" defer></script>
 <script src="/qr.js?v=20261230d" defer></script>
-<script src="/app.js?v=20261230f" defer></script>
+<script src="/correct.js?v=20261230a" defer></script>
+<script src="/app.js?v=20261230g" defer></script>
 <script src="/display.js?v=20261230f" defer></script>
 <script src="/print.js?v=20261230e" defer></script>
 </body>
