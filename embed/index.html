@@ -116,14 +116,14 @@ html[data-theme="calm"] .btn-main{box-shadow:var(--shadow)}
 </head>
 <body>
 <header>
-  <div class="brand"><span class="mark">描</span>カキウゴク<small>描いた線に、命が宿る</small></div>
+  <div class="brand"><span class="mark">描</span>カキウゴク<small>描いた線から、キャラが生まれる</small></div>
   <a href="https://kakiugoku.pages.dev/" target="_blank" rel="noopener">カキウゴクを開く</a>
 </header>
 
 <div id="stage">
   <canvas id="draw" aria-label="お絵かきキャンバス"></canvas>
   <div id="creature" aria-hidden="true"></div>
-  <p id="hint">ここに好きな線を描いてみよう<br>描けたら「命を吹き込む」を押してね</p>
+  <p id="hint">ここに好きな線を描いてみよう<br>描けたら「誕生！」を押してね</p>
   <div id="verdict" hidden></div>
 </div>
 
@@ -131,7 +131,7 @@ html[data-theme="calm"] .btn-main{box-shadow:var(--shadow)}
   <div class="swatches" id="swatches" role="group" aria-label="ペンの色"></div>
   <button type="button" class="btn" id="undoBtn">ひとつ戻す</button>
   <button type="button" class="btn" id="clearBtn">消す</button>
-  <button type="button" class="btn btn-main" id="blowBtn">命を吹き込む</button>
+  <button type="button" class="btn btn-main" id="blowBtn">誕生！</button>
 </div>
 
 <script src="../life.js"></script>
@@ -163,7 +163,7 @@ html[data-theme="calm"] .btn-main{box-shadow:var(--shadow)}
   var initColor = validColor(params.get("color"));
   if (initColor) color = initColor;
 
-  /* 親への通知。埋め込み先オリジンは不明なため "*" で送る（送るのは命の名前等の非機密情報のみ） */
+  /* 親への通知。埋め込み先オリジンは不明なため "*" で送る（送るのはキャラの名前等の非機密情報のみ） */
   function postToParent(msg) {
     if (window.parent && window.parent !== window) {
       try { window.parent.postMessage(msg, "*"); } catch (e) { /* noop */ }
@@ -247,7 +247,7 @@ html[data-theme="calm"] .btn-main{box-shadow:var(--shadow)}
   canvas.addEventListener("pointercancel", endStroke);
   window.addEventListener("resize", resize);
 
-  /* --- 命を吹き込む --- */
+  /* --- キャラを誕生させる --- */
   function showLife(seed) {
     born = window.KakiLife.generate(strokes, null, color, seed);
     creatureEl.innerHTML = born.svg;
@@ -297,7 +297,7 @@ html[data-theme="calm"] .btn-main{box-shadow:var(--shadow)}
     creatureEl.innerHTML = "";
     creatureEl.style.transform = "";
     verdict.hidden = true;
-    blowBtn.textContent = "命を吹き込む";
+    blowBtn.textContent = "誕生！";
     redraw();
   }
 
