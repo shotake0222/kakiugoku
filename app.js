@@ -74,7 +74,7 @@ function finishStroke(s){
   if(window.KakiCorrect&&correctLevel!=='off'&&s.tool!=='eraser'&&s.pts.length>2){
     var aspect=stage.clientWidth/Math.max(1,stage.clientHeight);
     var res=window.KakiCorrect.correct(s.pts,s.tool==='marker'?'weak':correctLevel,
-      {aspect:aspect,symmetry:symmetryOn,tool:s.tool});
+      {aspect:aspect,symmetry:symmetryOn,tool:s.tool,finger:!!s.finger});
     if(res.changed){
       s.rawPts=s.pts;s.corrected=true;s.correctLabel=res.label;
       var from=window.KakiCorrect._internals.resample(s.rawPts,80,false);
@@ -348,14 +348,14 @@ async function startCamera(opts){
   try{
     if(camStream)camStream.getTracks().forEach(function(t){t.stop()});
     var videoConstraints=opts.deviceId
-      ?{deviceId:{exact:opts.deviceId},width:{ideal:1280},height:{ideal:960}}
-      :{facingMode:facing,width:{ideal:1280},height:{ideal:960}};
+      ?{deviceId:{exact:opts.deviceId},width:{ideal:960},height:{ideal:720},frameRate:{ideal:30}}
+      :{facingMode:facing,width:{ideal:960},height:{ideal:720},frameRate:{ideal:30}};
     try{
       camStream=await navigator.mediaDevices.getUserMedia({video:videoConstraints,audio:false});
     }catch(e1){
       if(!opts.deviceId)throw e1;
       /* 保存済みカメラが外れている場合は前面カメラで再試行 */
-      camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:960}},audio:false});
+      camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:960},height:{ideal:720},frameRate:{ideal:30}},audio:false});
     }
     var track=camStream.getVideoTracks()[0];
     var settings=track&&track.getSettings?track.getSettings():{};
@@ -397,39 +397,99 @@ async function startHands(){
     }
     if(!hands){
       hands=new window.Hands({locateFile:function(f){return 'https://cdn.jsdelivr.net/npm/@mediapipe/hands/'+f;}});
-      hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.6,minTrackingConfidence:.5});
+      hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.45,minTrackingConfidence:.4});
       hands.onResults(onHands);
     }
     hud.textContent='人差し指を立てて動かすと描けます。指を曲げると線が切れます。';
-    (async function loop(){
+    (function loop(){
       if(!camStream)return;
-      if(!handsBusy&&video.readyState>=2){handsBusy=true;try{await hands.send({image:video});}catch(e){}handsBusy=false;}
-      requestAnimationFrame(loop);
+      var step=async function(){
+        if(!camStream)return;
+        if(!handsBusy&&video.readyState>=2){handsBusy=true;try{await hands.send({image:video});}catch(e){}handsBusy=false;}
+        loop();
+      };
+      if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(step);
+      else requestAnimationFrame(step);
     })();
   }catch(e){
     hud.textContent='指先追跡を読み込めませんでした。画面をなぞって描いてください。';
   }
 }
+
+/*FT-START*/
+/* 速度適応平滑化（One Euro Filter）：遅い動きは震え除去、速い動きは追従優先 */
+function ftAlpha(cutoff,dt){var tau=1/(2*Math.PI*cutoff);return 1/(1+tau/dt);}
+function ftMake(){return{x:null,y:null,dx:0,dy:0,px:0,py:0,t:0};}
+function ftFilter(f,rawX,rawY,now){
+  if(f.x===null||now-f.t>400){f.x=rawX;f.y=rawY;f.px=rawX;f.py=rawY;f.dx=0;f.dy=0;f.t=now;return{x:rawX,y:rawY};}
+  var dt=Math.max(1/240,(now-f.t)/1000);f.t=now;
+  var aD=ftAlpha(1.0,dt);
+  f.dx+=( (rawX-f.px)/dt - f.dx)*aD;
+  f.dy+=( (rawY-f.py)/dt - f.dy)*aD;
+  f.px=rawX;f.py=rawY;
+  var ax=ftAlpha(2.5+6*Math.abs(f.dx),dt), ay=ftAlpha(2.5+6*Math.abs(f.dy),dt);
+  f.x+=(rawX-f.x)*ax; f.y+=(rawY-f.y)*ay;
+  /* 速度分を30ms先読みして遅れ感を消す */
+  return{x:f.x+f.dx*.03,y:f.y+f.dy*.03};
+}
+/* 指の伸び判定（向きに依存しない：横向きの指でも直線が描ける） */
+function ftDist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+function ftDrawing(lm,pinchOn){
+  var indexExt=ftDist(lm[8],lm[5])>ftDist(lm[6],lm[5])*1.12;
+  var middleFold=ftDist(lm[12],lm[9])<ftDist(lm[10],lm[9])*1.08;
+  var spread=ftDist(lm[8],lm[4]);
+  var pinch=pinchOn?spread<.09:spread<.07;
+  return{drawing:(indexExt&&middleFold)||pinch,pinch:pinch,spread:spread};
+}
+/*FT-END*/
+
+var ftState={f:ftMake(),drawing:false,onCnt:0,offCnt:0,lostSince:0,lastPt:null,pinchOn:false};
 function onHands(res){
   var lm=res.multiHandLandmarks&&res.multiHandLandmarks[0];
+  var now=performance.now();
   if(fingerCb)fingerCb(!!lm);
   if(lm)noteActivity('finger');
-  if(!lm){ring.hidden=true;if(fingerStroke){if(fingerStroke.pts.length>1)finishStroke(fingerStroke);fingerStroke=null;current=null;redraw();}return;}
-  var tip=lm[8],pip=lm[6],midTip=lm[12],midPip=lm[10],thumb=lm[4];
-  var x=isMirrored()?1-tip.x:tip.x,y=tip.y;
-  var indexUp=tip.y<pip.y-.02,middleDown=midTip.y>midPip.y-.01;
-  var pinch=Math.hypot(tip.x-thumb.x,tip.y-thumb.y)<.055;
-  var drawing=(indexUp&&middleDown)||pinch;
+  if(!lm){
+    /* 短時間の検出ロスでは線を切らない（280ms猶予） */
+    if(fingerStroke&&!ftState.lostSince)ftState.lostSince=now;
+    if(fingerStroke&&now-ftState.lostSince<280){ring.style.opacity='.35';return;}
+    ring.hidden=true;ring.style.opacity='';
+    ftState.drawing=false;ftState.onCnt=0;ftState.offCnt=0;ftState.lostSince=0;ftState.f=ftMake();
+    if(fingerStroke){if(fingerStroke.pts.length>1)finishStroke(fingerStroke);fingerStroke=null;current=null;redraw();}
+    return;
+  }
+  ring.style.opacity='';
+  var wasLost=ftState.lostSince>0;
+  ftState.lostSince=0;
+  var tip=lm[8];
+  var rawX=isMirrored()?1-tip.x:tip.x,rawY=tip.y;
+  var pt=ftFilter(ftState.f,rawX,rawY,now);
+  var x=pt.x,y=pt.y;
+  var judge=ftDrawing(lm,ftState.pinchOn);
+  ftState.pinchOn=judge.pinch;
+  /* 描画開始/終了のヒステリシス（開始2フレーム、終了4フレーム連続で確定） */
+  if(judge.drawing){ftState.onCnt++;ftState.offCnt=0;}else{ftState.offCnt++;ftState.onCnt=0;}
+  if(!ftState.drawing&&ftState.onCnt>=2)ftState.drawing=true;
+  if(ftState.drawing&&ftState.offCnt>=4)ftState.drawing=false;
+  var drawing=ftState.drawing;
   ring.hidden=false;ring.style.left=(x*100)+'%';ring.style.top=(y*100)+'%';
   ring.classList.toggle('drawing',drawing);
-  if(fingerPointCb)fingerPointCb({x:x,y:y,drawing:drawing,pinch:pinch,spread:Math.hypot(tip.x-thumb.x,tip.y-thumb.y)});
+  if(fingerPointCb)fingerPointCb({x:x,y:y,drawing:drawing,pinch:judge.pinch,spread:judge.spread});
   if(drawing){
-    if(!fingerStroke)fingerStroke=makeStroke(null);
-    fingerStroke.pts.push({x:x,y:y});current=fingerStroke;redraw();
+    if(!fingerStroke){fingerStroke=makeStroke(null);fingerStroke.finger=true;}
+    var pts=fingerStroke.pts,last=pts[pts.length-1];
+    if(wasLost&&last&&Math.hypot(x-last.x,y-last.y)<.25){
+      /* 検出ロス区間を補間して線をつなぐ */
+      pts.push({x:(last.x+x)/2,y:(last.y+y)/2});
+    }
+    if(!last||Math.hypot(x-last.x,y-last.y)>.0018){
+      pts.push({x:x,y:y});current=fingerStroke;redraw();
+    }
   }else if(fingerStroke){
     if(fingerStroke.pts.length>1){var flabel=finishStroke(fingerStroke);hud.textContent=flabel?'AI補正：'+flabel+'。':(mode==='board'?'描けました。PNG保存できます。':'描けました。「誕生！」を押してみよう。');}
     fingerStroke=null;current=null;redraw();
   }
+  ftState.lastPt={x:x,y:y};
 }
 /* ---- ホワイトボードモード ---- */
 var tabLife=document.getElementById('tabLife'),tabBoard=document.getElementById('tabBoard');

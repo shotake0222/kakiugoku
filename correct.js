@@ -178,7 +178,7 @@ function correct(rawPts,level,opts){
   var endGap=dist(pts[0],pts[pts.length-1]);
   var closed=endGap<Math.max(.05,diag*.22)&&L>diag*1.15;
   var work=resample(pts,Math.min(160,Math.max(40,pts.length)),closed);
-  work=smooth(work,level==='weak'?2:3,closed);
+  work=smooth(work,(level==='weak'?2:3)+(opts.finger?2:0),closed);
   var out=null,kind='smooth',label='線の震えを整えました';
 
   if(level==='strong'){
@@ -300,19 +300,19 @@ function correct(rawPts,level,opts){
       }
     }
     /* 直線：主成分の直線性が高ければまっすぐに（水平/垂直/45°スナップ） */
-    if(!out&&!closed&&pc.linearity>.965&&L>diag*.8){
+    if(!out&&!closed&&pc.linearity>(opts.finger?.90:.965)&&L>diag*(opts.finger?.65:.8)){
       var a=work[0],b=work[work.length-1];
       var ang=Math.atan2(b.y-a.y,b.x-a.x);
       var snaps=[0,Math.PI/4,Math.PI/2,3*Math.PI/4,Math.PI,-Math.PI/4,-Math.PI/2,-3*Math.PI/4];
       var best=ang,bestD=1e9;
       snaps.forEach(function(s){var d=Math.abs(ang-s);if(d<bestD){bestD=d;best=s;}});
-      var useAng=bestD<.21?best:ang;
+      var useAng=bestD<(opts.finger?.30:.21)?best:ang;
       var len=dist(a,b),mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
       var p1={x:mid.x-Math.cos(useAng)*len/2,y:mid.y-Math.sin(useAng)*len/2};
       var p2={x:mid.x+Math.cos(useAng)*len/2,y:mid.y+Math.sin(useAng)*len/2};
       out=straightEdges([p1,p2],false);
       kind='line';
-      label=bestD<.21&&(Math.abs(Math.sin(best))<.01||Math.abs(Math.cos(best))<.01)
+      label=bestD<(opts.finger?.30:.21)&&(Math.abs(Math.sin(best))<.01||Math.abs(Math.cos(best))<.01)
         ?'まっすぐな線に整えました（水平・垂直スナップ）':'まっすぐな線に整えました';
     }
     /* その他の閉じた形：輪郭クローズ＋角の丸み統一 */
