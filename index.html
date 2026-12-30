@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://kakiugoku.pages.dev/og.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css?v=20261230a">
+<link rel="stylesheet" href="/style.css?v=20261230d">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"カキウゴク","url":"https://kakiugoku.pages.dev/","applicationCategory":"EntertainmentApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"カメラ映像の上に指で描いた線に命を吹き込み、色付きイラストになって動き出す無料Webサービス。"}
 </script>
@@ -32,13 +32,18 @@
 <section class="hero">
   <h1>描いた線が、<span class="accent">動き出す。</span></h1>
   <p class="lead">台所のカウンターでも、机の上でも。カメラに向かって指で描くと、線の形から命を判定して、色付きイラストになって画面の中を走り・飛び・泳ぎ出します。</p>
-  <div class="chips"><span>登録不要</span><span>無料</span><span>映像は端末内処理</span><span>スマホ対応</span></div>
+  <div class="chips"><span>登録不要</span><span>無料</span><span>カメラなしでも試せる</span><span>みんなで見る観覧リンク</span><span>映像は端末内処理</span></div>
 </section>
 
 <section class="stage-wrap" aria-label="カキウゴク体験画面">
   <div class="mode-tabs" role="tablist" aria-label="モード切替">
     <button id="tabLife" class="mode-tab sel" type="button">命モード</button>
     <button id="tabBoard" class="mode-tab" type="button">ホワイトボード</button>
+  </div>
+  <div class="view-banner" id="viewBanner" hidden></div>
+  <div class="demo-bar" id="demoBar">
+    <span id="demoText">カメラなし擬似体験を再生中 ― 画面をタップすると自分で描けます</span>
+    <button id="demoBtn" type="button">自分で描く</button>
   </div>
   <div class="stage" id="stage">
     <div class="demo-bg" id="demoBg" aria-hidden="true">
@@ -64,6 +69,27 @@
     <div class="verdict" id="verdict" hidden></div>
   </div>
 
+  <div class="watch-bar">
+    <div class="perm-row" role="group" aria-label="参加者の権限">
+      <span class="tool-label">参加者</span>
+      <button id="permDraw" type="button" class="perm-btn sel">✏️ みんなで書く</button>
+      <button id="permView" type="button" class="perm-btn">👀 観覧のみ</button>
+    </div>
+    <button id="watchBtn" class="watch-btn" type="button">みんなで見る／書くリンクを発行</button>
+    <div class="watch-box" id="watchBox" hidden>
+      <canvas id="watchQr" class="watch-qr" width="264" height="264" aria-label="観覧リンクのQRコード"></canvas>
+      <p class="watch-code" id="watchCode"></p>
+      <p class="watch-count" id="watchCount"></p>
+      <div class="watch-row">
+        <input id="watchUrl" type="text" readonly aria-label="観覧リンク">
+        <button id="watchCopy" type="button">コピー</button>
+        <button id="watchShare" type="button">共有</button>
+      </div>
+      <p class="hint">周りの人はQRを読むかリンクを開くだけで参加できます。「みんなで書く」なら全員が描き込めて全員に同期し、「観覧のみ」なら見るだけです。権限は発行後も上のボタンで切り替えられます。カメラ映像は送らず、線の座標だけを送ります。ルームは一時利用（約2時間で消えます）。</p>
+    </div>
+    <p class="hint" id="watchMsg" hidden></p>
+  </div>
+
   <div class="action-bar">
     <button id="mainBtn" class="main-btn" type="button">命を吹き込む</button>
     <div class="sub-btns">
@@ -86,6 +112,9 @@
         <button id="wbMarker" type="button" class="wb-tool">マーカー</button>
         <button id="wbEraser" type="button" class="wb-tool">消しゴム</button>
         <button id="wbGrid" type="button" class="wb-tool">方眼</button>
+      </div>
+      <div class="tool-row">
+        <button id="wbWatchBtn" type="button" class="wb-watch">✏️ みんなで書く／見る（リンク・QR発行）</button>
       </div>
       <div class="tool-row">
         <label class="wb-file">写真・資料を背景に<input id="wbFile" type="file" accept="image/*" hidden></label>
@@ -135,6 +164,8 @@
   <details><summary>カメラが起動しない場合は？</summary><p>ブラウザのカメラ許可を確認してください。アプリ内ブラウザでは許可できないことがあるため、ChromeやSafariで開き直すと起動しやすくなります。カメラなしでも、デモ背景の上をタッチ／マウスでなぞって遊べます。</p></details>
   <details><summary>指で描くコツは？</summary><p>人差し指だけを立て、他の指を曲げると描画モードになります。指を曲げるか手を下ろすと線が切れます。カメラから30〜60cmほど離し、明るい場所で描くと追跡が安定します。</p></details>
   <details><summary>生まれる命は決まっていますか？</summary><p>決まっていません。あなたの線そのものが体になり、色・模様・パーツ・名前・動きが毎回生成されます。「別の命に変える」で同じ線から無限に生まれ直せます。</p></details>
+  <details><summary>カメラなしでも見られますか？</summary><p>見られます。開いた瞬間にデモ背景の上で線が自動で描かれ、命が生まれて動く擬似体験をループ再生します。画面をタップすればその場で自分で描くモードに切り替わります。</p></details>
+  <details><summary>周りの人と一緒に見たり書いたりできますか？</summary><p>「みんなで見る／書くリンクを発行」を押すとQRコードとリンクが作られます。周りの人は読む／開くだけで参加でき、「みんなで書く」なら全員がホワイトボードにも命モードにも描き込めて、全員の線が全員に同期します。共同で描いた線から命も生まれます。「観覧のみ」に切り替えれば見るだけにもできます。参加者ごとに色が自動で割り当てられます。カメラ映像は送らず、線の座標だけを送ります。</p></details>
   <details><summary>料金はかかりますか？</summary><p>無料です。登録も不要です。運営は広告でまかないます。</p></details>
 </section>
 
@@ -157,7 +188,8 @@
   <p class="amazon-note">Amazonのアソシエイトとして、Straidは適格販売により収入を得ています。</p>
 </footer>
 <script src="/aff.js?v=20261230a" defer></script>
-<script src="/life.js?v=20261230c" defer></script>
-<script src="/app.js?v=20261230c" defer></script>
+<script src="/life.js?v=20261230d" defer></script>
+<script src="/qr.js?v=20261230d" defer></script>
+<script src="/app.js?v=20261230d" defer></script>
 </body>
 </html>

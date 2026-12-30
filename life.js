@@ -46,6 +46,7 @@ function analyzeFeatures(strokes){
 
 function generate(strokes,features,baseColor,seed){
   var f=features||analyzeFeatures(strokes);
+  if(f.minX==null||f.minY==null){var af=analyzeFeatures(strokes);f.minX=af.minX;f.minY=af.minY;f.maxX=af.maxX;f.maxY=af.maxY;}
   if(seed==null)seed=(Math.random()*0xFFFFFF)|0;
   var rnd=mulberry32(seed);
   function pick(arr){return arr[Math.floor(rnd()*arr.length)];}

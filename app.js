@@ -8,7 +8,7 @@ var mainBtn=document.getElementById('mainBtn'),camBtn=document.getElementById('c
 var undoBtn=document.getElementById('undoBtn'),clearBtn=document.getElementById('clearBtn');
 var changeBtn=document.getElementById('changeBtn'),shareBtn=document.getElementById('shareBtn');
 var widthRange=document.getElementById('widthRange'),swatchesEl=document.getElementById('swatches');
-var COLORS=['#e4572e','#173f5f','#1b998b','#f2b705','#7b4ba8','#e5488c','#222222'];
+var COLORS=['#e4572e','#1b998b','#7b4ba8','#f2b705','#e5488c','#173f5f','#2e9e4f','#d64541','#3a7bd5','#8a5a2b'];
 var color=COLORS[0],strokes=[],current=null,born=null,camStream=null,facing='environment',hands=null,handsBusy=false,fingerStroke=null;
 var stopAnim=null;
 var mode='life',wbStrokes=[],wbTool='pen',wbImgObj=null;
@@ -43,12 +43,12 @@ function makeStroke(pt){
     :{color:color,width:+widthRange.value,pts:pt?[pt]:[]};
 }
 function posFromEvent(e){var r=stage.getBoundingClientRect();return{x:Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y:Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))};}
-canvas.addEventListener('pointerdown',function(e){canvas.setPointerCapture(e.pointerId);current=makeStroke(posFromEvent(e));});
+canvas.addEventListener('pointerdown',function(e){if(isViewing&&roomPerm!=='draw')return;if(demoOn)stopDemo(true);canvas.setPointerCapture(e.pointerId);current=makeStroke(posFromEvent(e));});
 canvas.addEventListener('pointermove',function(e){if(!current)return;current.pts.push(posFromEvent(e));redraw();});
-function endPointer(){if(current&&current.pts.length>1){(mode==='board'?wbStrokes:strokes).push(current);hud.textContent=mode==='board'?'描けました。PNG保存・共有・コピーができます。':'描けました。「命を吹き込む」を押してみよう。';}current=null;redraw();}
+function endPointer(){if(current&&current.pts.length>1){(mode==='board'?wbStrokes:strokes).push(current);queueWatch({t:'stroke',mode:mode,stroke:slimStroke(current)});hud.textContent=mode==='board'?'描けました。PNG保存・共有・コピーができます。':'描けました。「命を吹き込む」を押してみよう。';}current=null;redraw();}
 canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);
-undoBtn.addEventListener('click',function(){(mode==='board'?wbStrokes:strokes).pop();redraw();toast('ひとつ戻しました');});
-clearBtn.addEventListener('click',function(){if(mode==='board'){wbStrokes=[];current=null;redraw();hud.textContent='全消ししました。';toast('全消ししました');return;}strokes=[];current=null;born=null;if(stopAnim)stopAnim();creatureEl.style.transform='';creatureEl.className='creature';creatureEl.innerHTML='';verdict.hidden=true;changeBtn.hidden=true;shareBtn.hidden=true;mainBtn.textContent='命を吹き込む';redraw();hud.textContent='消しました。もう一度描いてみよう。';});
+undoBtn.addEventListener('click',function(){(mode==='board'?wbStrokes:strokes).pop();queueWatch({t:'undo',mode:mode});redraw();toast('ひとつ戻しました');});
+clearBtn.addEventListener('click',function(){queueWatch({t:'clear',mode:mode});if(mode==='board'){wbStrokes=[];current=null;redraw();hud.textContent='全消ししました。';toast('全消ししました');return;}strokes=[];current=null;born=null;if(stopAnim)stopAnim();creatureEl.style.transform='';creatureEl.className='creature';creatureEl.innerHTML='';verdict.hidden=true;changeBtn.hidden=true;shareBtn.hidden=true;mainBtn.textContent='命を吹き込む';redraw();hud.textContent='消しました。もう一度描いてみよう。';});
 
 /* ---- 形状解析と命の判定（マトリクス） ---- */
 function analyze(){
@@ -85,7 +85,9 @@ mainBtn.addEventListener('click',function(){
   if(mode==='board'){saveBoard('download');return;}
   var f=analyze();
   if(!f){toast('まず線を描いてみよう');hud.textContent='まだ線がありません。画面をなぞるか、指で描いてください。';return;}
+  if(demoOn)stopDemo(false);
   var life=showLife();
+  queueWatch({t:'born',seed:life.seed,color:color,strokes:strokes.map(slimStroke)});
   verdict.hidden=false;
   verdict.innerHTML=verdictHTML(life,false);
   changeBtn.hidden=false;shareBtn.hidden=false;mainBtn.textContent='もう一度、命を吹き込む';
@@ -93,6 +95,7 @@ mainBtn.addEventListener('click',function(){
 });
 changeBtn.addEventListener('click',function(){
   if(!born)return;var life=showLife();
+  queueWatch({t:'born',seed:life.seed,color:color,strokes:strokes.map(slimStroke)});
   verdict.innerHTML=verdictHTML(life,true);
   toast('「'+life.name+'」に生まれ変わりました');
 });
@@ -163,7 +166,7 @@ function stopCamera(){
   camStream=null;video.classList.remove('on');if(mode==='board'){var wb=document.getElementById('wbBg');if(wb)wb.hidden=false;demoBg.style.display='none';}else demoBg.style.display='';camBtn.textContent='カメラ起動';flipBtn.hidden=true;ring.hidden=true;
   hud.textContent='デモ背景です。タッチ／マウスで描けます。';
 }
-camBtn.addEventListener('click',function(){camStream?stopCamera():startCamera();});
+camBtn.addEventListener('click',function(){if(demoOn)stopDemo(true);camStream?stopCamera():startCamera();});
 flipBtn.addEventListener('click',function(){facing=facing==='environment'?'user':'environment';startCamera();});
 async function startHands(){
   try{
@@ -187,7 +190,7 @@ async function startHands(){
 }
 function onHands(res){
   var lm=res.multiHandLandmarks&&res.multiHandLandmarks[0];
-  if(!lm){ring.hidden=true;if(fingerStroke){(mode==='board'?wbStrokes:strokes).push(fingerStroke);fingerStroke=null;current=null;redraw();}return;}
+  if(!lm){ring.hidden=true;if(fingerStroke){if(fingerStroke.pts.length>1){(mode==='board'?wbStrokes:strokes).push(fingerStroke);queueWatch({t:'stroke',mode:mode,stroke:slimStroke(fingerStroke)});}fingerStroke=null;current=null;redraw();}return;}
   var tip=lm[8],pip=lm[6],midTip=lm[12],midPip=lm[10],thumb=lm[4];
   var x=facing==='user'?1-tip.x:tip.x,y=tip.y;
   var indexUp=tip.y<pip.y-.02,middleDown=midTip.y>midPip.y-.01;
@@ -199,7 +202,7 @@ function onHands(res){
     if(!fingerStroke)fingerStroke=makeStroke(null);
     fingerStroke.pts.push({x:x,y:y});current=fingerStroke;redraw();
   }else if(fingerStroke){
-    if(fingerStroke.pts.length>1){(mode==='board'?wbStrokes:strokes).push(fingerStroke);hud.textContent=mode==='board'?'描けました。PNG保存できます。':'描けました。「命を吹き込む」を押してみよう。';}
+    if(fingerStroke.pts.length>1){(mode==='board'?wbStrokes:strokes).push(fingerStroke);queueWatch({t:'stroke',mode:mode,stroke:slimStroke(fingerStroke)});hud.textContent=mode==='board'?'描けました。PNG保存できます。':'描けました。「命を吹き込む」を押してみよう。';}
     fingerStroke=null;current=null;redraw();
   }
 }
@@ -207,7 +210,9 @@ function onHands(res){
 var tabLife=document.getElementById('tabLife'),tabBoard=document.getElementById('tabBoard');
 var wbBg=document.getElementById('wbBg'),wbImg=document.getElementById('wbImg'),wbTools=document.getElementById('wbTools');
 function setMode(m){
+  if(demoOn&&m==='board')stopDemo(true);
   mode=m;current=null;
+  queueWatch({t:'mode',mode:m});
   tabLife.classList.toggle('sel',m==='life');tabBoard.classList.toggle('sel',m==='board');
   wbTools.hidden=m!=='board';
   if(m==='board'){
@@ -235,6 +240,7 @@ tabBoard.addEventListener('click',function(){setMode('board');});
 });
 document.getElementById('wbGrid').addEventListener('click',function(){
   wbBg.classList.toggle('grid');this.classList.toggle('sel',wbBg.classList.contains('grid'));
+  queueWatch({t:'grid',on:wbBg.classList.contains('grid')});
   toast(wbBg.classList.contains('grid')?'方眼オン':'方眼オフ');
 });
 document.getElementById('wbFile').addEventListener('change',function(e){
@@ -294,5 +300,301 @@ document.getElementById('wbSave').addEventListener('click',function(){saveBoard(
 document.getElementById('wbShare').addEventListener('click',function(){saveBoard('share');});
 document.getElementById('wbCopy').addEventListener('click',function(){saveBoard('copy');});
 
+/* ---- カメラなし擬似体験（デモ再生） ---- */
+var demoOn=false,demoGen=0,demoTimer=null,demoIdx=0;
+var demoBar=document.getElementById('demoBar'),demoText=document.getElementById('demoText'),demoBtn=document.getElementById('demoBtn');
+function demoShapes(kind){
+  function line(pts){return pts;}
+  function arc(cx,cy,rx,ry,a0,a1,n){var o=[];for(var i=0;i<=n;i++){var a=a0+(a1-a0)*i/n;o.push({x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a)});}return o;}
+  function poly(pts,n){var o=[];for(var i=0;i<pts.length-1;i++){for(var j=0;j<n;j++){var t=j/n;o.push({x:pts[i][0]+(pts[i+1][0]-pts[i][0])*t,y:pts[i][1]+(pts[i+1][1]-pts[i][1])*t});}}o.push({x:pts[pts.length-1][0],y:pts[pts.length-1][1]});return o;}
+  if(kind===0)return[ // 車っぽい
+    poly([[.16,.62],[.2,.5],[.34,.48],[.42,.34],[.62,.34],[.72,.48],[.86,.52],[.88,.62],[.16,.62]],7),
+    arc(.32,.66,.07,.09,0,Math.PI*2,18),arc(.7,.66,.07,.09,0,Math.PI*2,18),
+    poly([[.46,.4],[.46,.48],[.6,.48]],5)];
+  if(kind===1)return[ // 魚っぽい
+    arc(.46,.5,.3,.17,0,Math.PI*2,36),
+    poly([[.74,.5],[.9,.34],[.88,.5],[.9,.66],[.74,.5]],6),
+    arc(.3,.46,.025,.035,0,Math.PI*2,10)];
+  if(kind===2)return[ // ロケットっぽい
+    poly([[.5,.14],[.62,.34],[.62,.66],[.38,.66],[.38,.34],[.5,.14]],8),
+    arc(.5,.42,.06,.08,0,Math.PI*2,16),
+    poly([[.38,.6],[.26,.78],[.4,.74]],6),poly([[.62,.6],[.74,.78],[.6,.74]],6)];
+  return[ // 鳥っぽい
+    arc(.44,.52,.24,.16,0,Math.PI*2,32),
+    poly([[.62,.42],[.8,.3],[.66,.5]],6),
+    poly([[.4,.44],[.24,.24],[.3,.5]],6),
+    arc(.56,.44,.02,.03,0,Math.PI*2,10)];
+}
+function demoClear(){
+  strokes=[];current=null;born=null;if(stopAnim)stopAnim();
+  creatureEl.style.transform='';creatureEl.className='creature';creatureEl.innerHTML='';
+  verdict.hidden=true;changeBtn.hidden=true;shareBtn.hidden=true;redraw();
+}
+function startDemo(){
+  if(isViewing||camStream||mode!=='life')return;
+  demoOn=true;var gen=++demoGen;
+  demoBar.classList.add('playing');
+  demoText.textContent='カメラなし擬似体験を再生中 ― 画面をタップすると自分で描けます';
+  demoBtn.textContent='自分で描く';
+  hud.textContent='デモ再生中：線が描かれて命が生まれます。タップで自分で描けます。';
+  (function cycle(){
+    if(!demoOn||gen!==demoGen)return;
+    demoClear();
+    color=COLORS[demoIdx%COLORS.length];
+    var shapes=demoShapes(demoIdx%4);demoIdx++;
+    var si=0,pi=0,cur=null;
+    (function step(){
+      if(!demoOn||gen!==demoGen)return;
+      if(si>=shapes.length){
+        var life=showLife();
+        verdict.hidden=false;verdict.innerHTML=verdictHTML(life,false);
+        changeBtn.hidden=false;shareBtn.hidden=false;mainBtn.textContent='もう一度、命を吹き込む';
+        hud.textContent='生まれました！画面をタップすると、あなたの線で描けます。';
+        demoTimer=setTimeout(cycle,4200);
+        return;
+      }
+      if(!cur){cur={color:color,width:7,pts:[]};strokes.push(cur);pi=0;}
+      for(var k=0;k<3&&pi<shapes[si].length;k++)cur.pts.push(shapes[si][pi++]);
+      redraw();
+      if(pi>=shapes[si].length){si++;cur=null;}
+      demoTimer=setTimeout(step,34);
+    })();
+  })();
+}
+function stopDemo(clear){
+  if(!demoOn)return;
+  demoOn=false;demoGen++;if(demoTimer)clearTimeout(demoTimer);
+  demoBar.classList.remove('playing');
+  demoText.textContent='カメラなしでも試せます（擬似体験）';
+  demoBtn.textContent='デモ再生';
+  if(clear){demoClear();mainBtn.textContent='命を吹き込む';
+    hud.textContent='どうぞ描いてみてください。タッチ／マウスで描けます。カメラ起動で指先描画もできます。';}
+}
+demoBtn.addEventListener('click',function(){demoOn?stopDemo(true):startDemo();});
+
+/* ---- みんなで見る（観覧モード） ---- */
+var params=new URLSearchParams(location.search);
+var viewRoom=(params.get('room')||'').toUpperCase();
+var isViewing=params.get('view')==='1'&&/^[A-Z0-9]{4,10}$/.test(viewRoom);
+var watchRoom=null,watchQueue=[],watchTimer=null,watchEventsSent=0,watchFailed=false;
+var myPid=(function(){try{var v=sessionStorage.getItem('kakiPid');if(!v){v='p'+Math.random().toString(36).slice(2,12);sessionStorage.setItem('kakiPid',v);}return v;}catch(e){return 'p'+Math.random().toString(36).slice(2,12);}})();
+var hostToken=null,isHost=false,roomPerm='draw',participantCount=0,eventCounter=0,syncSince='';
+var watchBtn=document.getElementById('watchBtn'),watchBox=document.getElementById('watchBox'),
+    watchUrl=document.getElementById('watchUrl'),watchCode=document.getElementById('watchCode'),
+    watchMsg=document.getElementById('watchMsg');
+function slimStroke(s){
+  var pts=s.pts,step=Math.max(1,Math.ceil(pts.length/240)),o=[];
+  for(var i=0;i<pts.length;i+=step)o.push({x:Math.round(pts[i].x*1000)/1000,y:Math.round(pts[i].y*1000)/1000});
+  var last=pts[pts.length-1];
+  if(o.length&&last)o.push({x:Math.round(last.x*1000)/1000,y:Math.round(last.y*1000)/1000});
+  return{color:s.color,width:s.width,tool:s.tool||undefined,pts:o};
+}
+function snapshotEvent(){
+  return{t:'snapshot',mode:mode,strokes:strokes.map(slimStroke),wbStrokes:wbStrokes.map(slimStroke),
+    grid:wbBg.classList.contains('grid'),
+    born:born?{seed:born.seed,color:color}:null};
+}
+function queueWatch(ev){
+  if(!watchRoom||watchFailed)return;
+  if(isViewing&&roomPerm!=='draw')return;
+  ev.pid=myPid;ev.id=myPid+'-'+(++eventCounter);
+  watchQueue.push(ev);watchEventsSent++;
+  if(isHost&&watchEventsSent%100===0){var snap=snapshotEvent();snap.pid=myPid;snap.id=myPid+'-snap'+eventCounter;watchQueue.push(snap);}
+  if(watchTimer)return;
+  watchTimer=setTimeout(flushWatch,600);
+}
+function flushWatch(){
+  watchTimer=null;
+  if(!watchRoom||!watchQueue.length)return;
+  var events=watchQueue.splice(0,watchQueue.length);
+  fetch('/api/room',{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({room:watchRoom,events:events,pid:myPid,hostToken:hostToken||undefined})})
+  .then(function(r){if(!r.ok)throw new Error(r.status);})
+  .catch(function(){watchUnavailable();});
+}
+function watchUnavailable(){
+  watchFailed=true;watchRoom=null;watchQueue=[];
+  watchBox.hidden=true;watchMsg.hidden=false;
+  watchMsg.textContent='観覧機能は準備中です（サーバー側のKV設定がまだのため）。描画やホワイトボード自体はそのまま使えます。';
+  watchBtn.textContent='👀 みんなで見る（準備中）';
+}
+function makeRoomCode(){
+  var A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',o='';
+  var buf=new Uint8Array(6);crypto.getRandomValues(buf);
+  for(var i=0;i<6;i++)o+=A[buf[i]%A.length];
+  return o;
+}
+function setPermUI(perm){
+  roomPerm=perm;
+  document.getElementById('permDraw').classList.toggle('sel',perm==='draw');
+  document.getElementById('permView').classList.toggle('sel',perm==='view');
+  document.body.classList.toggle('view-only',isViewing&&perm!=='draw');
+  updateRoomBanner();
+}
+function updateRoomBanner(){
+  var wc=document.getElementById('watchCount');
+  if(wc&&watchRoom)wc.textContent='参加中：'+participantCount+'人（あなた含む）／権限：'+(roomPerm==='draw'?'みんなで書く':'観覧のみ');
+  if(isViewing){
+    var banner=document.getElementById('viewBanner');
+    banner.innerHTML=(roomPerm==='draw'?'✏️ みんなで書く 参加中':'👀 みんなで見る 観覧中')+
+      '（ルーム <b>'+viewRoom+'</b>・参加'+participantCount+'人）― '+
+      (roomPerm==='draw'?'あなたの線も全員に同期します。色は自動割当です。':'描く人の画面がそのまま映ります。')+
+      ' <a href="/">自分だけでも描く</a>';
+  }
+}
+function joinRoom(room){
+  return fetch('/api/room',{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({room:room,action:'join',pid:myPid,hostToken:hostToken||undefined})})
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+  .then(function(d){
+    participantCount=d.count||participantCount;
+    if(d.color){color=d.color;
+      [].forEach.call(swatchesEl.children,function(x,i){x.classList.toggle('sel',COLORS[i]===color);});}
+    setPermUI(d.perm||roomPerm);
+    return d;
+  });
+}
+function createWatch(){
+  if(isViewing)return;
+  if(demoOn)stopDemo(false);
+  if(watchRoom){watchBox.hidden=false;watchBox.scrollIntoView({behavior:'smooth',block:'nearest'});return;}
+  watchBtn.disabled=true;watchBtn.textContent='リンクを発行中…';
+  var code=makeRoomCode();
+  hostToken='h'+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);
+  fetch('/api/room',{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({room:code,action:'create',perm:roomPerm,hostToken:hostToken})})
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+  .then(function(){
+    isHost=true;watchRoom=code;watchFailed=false;watchEventsSent=0;syncSince='';
+    var snap=snapshotEvent();snap.pid=myPid;snap.id=myPid+'-snap0';
+    return fetch('/api/room',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({room:code,events:[snap],pid:myPid,hostToken:hostToken})})
+    .then(function(r){if(!r.ok)throw new Error(r.status);})
+    .then(function(){return joinRoom(code);})
+    .then(function(){
+      var url=location.origin+'/?room='+code+'&view=1';
+      watchUrl.value=url;
+      watchCode.textContent='ルームコード：'+code+'（周りの人はQRを読むか、リンクを開くだけ）';
+      if(window.KakiQR)window.KakiQR.draw(document.getElementById('watchQr'),url);
+      watchBox.hidden=false;watchMsg.hidden=true;
+      watchBtn.disabled=false;watchBtn.textContent='✏️ みんなで書く／見る中（ルーム '+code+'）';
+      updateRoomBanner();
+      toast('リンクを発行しました。QRを見せてください');
+      watchBox.scrollIntoView({behavior:'smooth',block:'nearest'});
+      startRoomSync();
+    });
+  })
+  .catch(function(){watchBtn.disabled=false;isHost=false;hostToken=null;watchUnavailable();});
+}
+[['permDraw','draw'],['permView','view']].forEach(function(pair){
+  document.getElementById(pair[0]).addEventListener('click',function(){
+    if(isViewing){toast('権限はルーム作成者が切り替えます');return;}
+    setPermUI(pair[1]);
+    toast(pair[1]==='draw'?'参加者はみんなで書けます':'参加者は観覧のみになります');
+    if(watchRoom&&isHost){
+      fetch('/api/room',{method:'POST',headers:{'content-type':'application/json'},
+        body:JSON.stringify({room:watchRoom,action:'perm',perm:pair[1],hostToken:hostToken})})
+      .catch(function(){toast('権限切替に失敗しました');});
+    }
+  });
+});
+watchBtn.addEventListener('click',createWatch);
+var wbWatchBtn=document.getElementById('wbWatchBtn');
+if(wbWatchBtn)wbWatchBtn.addEventListener('click',createWatch);
+document.getElementById('watchCopy').addEventListener('click',function(){
+  watchUrl.select();
+  if(navigator.clipboard)navigator.clipboard.writeText(watchUrl.value).then(function(){toast('観覧リンクをコピーしました');});
+  else{document.execCommand('copy');toast('観覧リンクをコピーしました');}
+});
+document.getElementById('watchShare').addEventListener('click',function(){
+  if(navigator.share)navigator.share({title:'カキウゴク みんなで見る',text:'描いてるところを一緒に見よう',url:watchUrl.value}).catch(function(){});
+  else toast('共有シートが使えません。コピーしてください');
+});
+
+/* 観覧側：ポーリングで差分を受け取る */
+function applyWatchEvent(ev){
+  if(ev.pid&&ev.pid===myPid)return;
+  if(ev.t==='snapshot'){
+    strokes=ev.strokes||[];wbStrokes=ev.wbStrokes||[];
+    wbBg.classList.toggle('grid',!!ev.grid);
+    if(ev.mode&&ev.mode!==mode)setMode(ev.mode);
+    if(ev.born&&strokes.length){color=ev.born.color||color;var l=showLife(ev.born.seed);
+      verdict.hidden=false;verdict.innerHTML=verdictHTML(l,false);}
+    redraw();
+  }else if(ev.t==='mode'){
+    if(ev.mode!==mode)setMode(ev.mode);
+  }else if(ev.t==='stroke'){
+    (ev.mode==='board'?wbStrokes:strokes).push(ev.stroke);redraw();
+    hud.textContent='観覧中：描いています…';
+  }else if(ev.t==='undo'){
+    (ev.mode==='board'?wbStrokes:strokes).pop();redraw();
+  }else if(ev.t==='clear'){
+    if(ev.mode==='board'){wbStrokes=[];}
+    else{strokes=[];born=null;if(stopAnim)stopAnim();creatureEl.className='creature';creatureEl.innerHTML='';verdict.hidden=true;}
+    redraw();hud.textContent='観覧中：消しました。次が始まります。';
+  }else if(ev.t==='grid'){
+    wbBg.classList.toggle('grid',!!ev.on);
+  }else if(ev.t==='born'){
+    strokes=ev.strokes||strokes;color=ev.color||color;
+    if(mode!=='life')setMode('life');
+    var life=showLife(ev.seed);
+    verdict.hidden=false;verdict.innerHTML=verdictHTML(life,false);
+    hud.textContent='観覧中：命が生まれました！';
+    redraw();
+  }
+}
+function startRoomSync(){
+  var misses=0;
+  (function poll(){
+    var room=isViewing?viewRoom:watchRoom;
+    if(!room)return;
+    fetch('/api/room?room='+encodeURIComponent(room)+'&since='+encodeURIComponent(syncSince),{cache:'no-store'})
+    .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+    .then(function(d){
+      misses=0;
+      (d.events||[]).forEach(applyWatchEvent);
+      if(typeof d.seq==='string')syncSince=d.seq;
+      if(typeof d.count==='number')participantCount=d.count;
+      if(d.perm&&d.perm!==roomPerm){
+        setPermUI(d.perm);
+        if(isViewing)toast(d.perm==='draw'?'みんなで書けるようになりました':'観覧のみになりました');
+      }
+      updateRoomBanner();
+      setTimeout(poll,1000);
+    })
+    .catch(function(){
+      misses++;
+      if(isViewing)hud.textContent=misses>3?'ルームが終了しているか、観覧機能は準備中です。':'ルームに接続中…';
+      setTimeout(poll,2000);
+    });
+  })();
+  setInterval(function(){
+    var room=isViewing?viewRoom:watchRoom;
+    if(!room)return;
+    fetch('/api/room',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({room:room,action:'heartbeat',pid:myPid,hostToken:hostToken||undefined})})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(d){if(d&&typeof d.count==='number'){participantCount=d.count;updateRoomBanner();}})
+    .catch(function(){});
+  },30000);
+}
+function startViewing(){
+  document.body.classList.add('viewing');
+  demoBar.hidden=true;
+  watchRoom=viewRoom;
+  var banner=document.getElementById('viewBanner');
+  banner.hidden=false;
+  hud.textContent='ルームに接続中…';
+  joinRoom(viewRoom)
+  .then(function(){
+    hud.textContent=roomPerm==='draw'?'みんなで書けます。描いてみよう。':'観覧中：描く人の線がここに映ります。';
+  })
+  .catch(function(){hud.textContent='ルームが終了しているか、観覧機能は準備中です。';});
+  startRoomSync();
+}
+
 resize();
+if(isViewing)startViewing();
+else if(params.get('demo')!=='0'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)startDemo();
+
 })();
