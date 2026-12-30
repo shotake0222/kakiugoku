@@ -275,3 +275,11 @@ body.business-mode.display-mode .attract-main{color:#16324a}
 body.business-mode .correct-btn{border:1px solid #16324a;border-radius:6px;min-height:46px}
 body.business-mode .correct-btn.sel{background:#16324a;border-color:#16324a;color:#fff}
 body.display-mode .correct-row{display:none}
+
+/* ロゴ統一（ファビコンロゴ）2026-12-30 */
+.logo-img{width:40px;height:40px;display:block;border-radius:9px;flex:none}
+.hero-logo{display:flex;align-items:center;gap:12px;margin:0 0 14px;font-weight:900;font-size:26px;color:var(--ink)}
+.hero-logo img{width:64px;height:64px;border-radius:14px;display:block;box-shadow:0 6px 16px rgba(20,33,61,.15)}
+.foot-logo{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 12px;font-weight:900;font-size:20px;color:var(--ink);text-decoration:none}
+.foot-logo img{width:44px;height:44px;border-radius:10px;display:block}
+@media(max-width:480px){.hero-logo{font-size:22px}.hero-logo img{width:52px;height:52px}}
