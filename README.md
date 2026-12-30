@@ -6,7 +6,7 @@
 - 静的サイト（HTML/CSS/JSのみ、ビルド不要）
 - デプロイ先：Cloudflare Pages（shotake0222アカウント）プロジェクト名 `kakiugoku`
 - GitHub：shotake0222/kakiugoku（main pushでPages自動デプロイ想定）
-- 運営：Straid（屋号）info@straid.jp
+- 運営：Straid（屋号）s-takebayashi@straid.jp
 
 ## みんなで見る／書く（観覧・共同描画）のKV設定
 
