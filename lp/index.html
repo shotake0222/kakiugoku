@@ -36,6 +36,12 @@ a{color:var(--ink)}
 .site-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0;border-bottom:1px solid var(--line)}
 .logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:22px;text-decoration:none;color:var(--ink);letter-spacing:.02em;white-space:nowrap;flex:none}
 .logo svg{width:40px;height:40px;display:block}
+.logo-img{width:40px;height:40px;display:block;border-radius:9px;flex:none}
+.hero-logo{display:flex;align-items:center;gap:12px;margin:0 0 16px;font-weight:900;font-size:28px;color:var(--ink)}
+.hero-logo img{width:68px;height:68px;border-radius:15px;display:block;box-shadow:0 8px 20px rgba(20,33,61,.18)}
+.foot-logo{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-weight:900;font-size:21px;color:var(--ink);text-decoration:none}
+.foot-logo img{width:46px;height:46px;border-radius:10px;display:block}
+@media(max-width:480px){.hero-logo{font-size:23px}.hero-logo img{width:54px;height:54px}.logo-img{width:34px;height:34px}}
 .site-head nav{display:flex;gap:18px;font-size:14px;white-space:nowrap}
 .site-head nav a{text-decoration:none;font-weight:700}
 .site-head nav a:hover{color:var(--accent)}
@@ -282,13 +288,14 @@ html,body{overflow-x:hidden}img,svg{max-width:100%}
 <div class="progress" id="progress" aria-hidden="true"></div><div class="rainbow-bar" aria-hidden="true"></div>
 <div class="wrap">
 <header class="site-head">
-  <a class="logo" href="../"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 34c8-14 14-20 20-20 5 0 7 4 12 4" fill="none" stroke="#e4572e" stroke-width="5" stroke-linecap="round"/><circle cx="14" cy="38" r="5" fill="#173f5f"/><circle cx="36" cy="38" r="5" fill="#173f5f"/><circle cx="41" cy="12" r="4" fill="#f2b705"/></svg>カキウゴク</a>
+  <a class="logo" href="../"><img class="logo-img" src="/logo.svg" alt="" width="40" height="40">カキウゴク</a>
   <nav><a href="#steps">遊び方</a><a href="#zukan">図鑑・対戦</a><a href="#pro">Proスタジオ</a><a href="#pricing">料金</a><a href="/business/">法人の方へ</a><a href="#faq">FAQ</a></nav>
 </header>
 
 <main>
 <!-- 編集：ヒーローの訴求文とCTA -->
 <section class="hero">
+  <p class="hero-logo"><img src="/logo.svg" alt="カキウゴクのロゴ" width="68" height="68">カキウゴク</p>
   <span class="kicker">カメラお絵かき</span>
   <h1>指で描いたモノが、<span class="accent">動き出す。</span><br>生まれるキャラは<span class="u">無限</span>。</h1>
   <p class="lead">指で描いた線そのものが体になって、キャラが生まれる。色も名前も動きも、毎回ちがう。</p>
@@ -504,6 +511,7 @@ html,body{overflow-x:hidden}img,svg{max-width:100%}
 
 <!-- 編集：フッター -->
 <footer>
+  <a class="foot-logo" href="../"><img src="/logo.svg" alt="" width="46" height="46">カキウゴク</a>
   <nav>
     <a href="../">カキウゴク本体</a>
     <a href="../guide/">使い方ガイド</a>
