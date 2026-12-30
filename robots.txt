@@ -3,3 +3,4 @@ Allow: /
 Disallow: /admin/
 Disallow: /embed/
 Sitemap: https://kakiugoku.pages.dev/sitemap.xml
+Disallow: /checkout/

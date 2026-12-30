@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="/style.css?v=20261230g">
 <link rel="stylesheet" href="/zukan.css?v=20261230a">
 <link rel="stylesheet" href="/pro.css?v=20261230a">
+<link rel="stylesheet" href="/billing.css?v=20261230a">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"カキウゴク","url":"https://kakiugoku.pages.dev/","applicationCategory":"EntertainmentApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"カメラ映像の上に指で描いた線に命を吹き込み、色付きイラストになって動き出す無料Webサービス。"}
 </script>
@@ -148,6 +149,8 @@
       <button id="clearBtn" type="button">消す</button>
       <button id="changeBtn" type="button" hidden>別の命に変える</button>
       <button id="shareBtn" type="button" hidden>証拠写真をXに晒す</button>
+      <button id="videoBtn" type="button" hidden>🎬 動画で残す</button>
+      <button id="hiresBtn" type="button" hidden>高解像度静止画</button>
       <button id="printBtn" type="button">🖨 印刷・シート出力</button>
     </div>
     <div class="tool-row">
@@ -248,7 +251,7 @@
   <details><summary>周りの人と一緒に見たり書いたりできますか？</summary><p>「みんなで見る／書くリンクを発行」を押すとQRコードとリンクが作られます。周りの人は読む／開くだけで参加でき、「みんなで書く」なら全員がホワイトボードにも命モードにも描き込めて、全員の線が全員に同期します。共同で描いた線から命も生まれます。「観覧のみ」に切り替えれば見るだけにもできます。参加者ごとに色が自動で割り当てられます。カメラ映像は送らず、線の座標だけを送ります。</p></details>
   <details><summary>街中や店舗のディスプレイで使えますか？</summary><p>使えます。<a href="/?display=1">ディスプレイモード（?display=1）</a>を開くと全画面表示になり、画面の前に立つ人の指先をインカメラや外付けカメラで追跡して、そのディスプレイ上に線が描けます。人がいない間はデモ再生で誘導し、無操作が続くと自動で次の人向けにリセットします。QRコードも常時表示され、来場者は自分のスマホで続きを描いたり、みんなで書くルームに参加したりできます。カメラ映像は表示しない初期設定で、線だけが画面に出ます。</p></details>
   <details><summary>描いた命を印刷できますか？</summary><p>できます。「印刷・シート出力」から、名前・種別・色パレット入りのデザインシート（A4）、パーツ一覧と再現用シードのキッティングシート、大判ポスター用の高解像度PNG（長辺3600px）、A4分割タイル印刷（貼り合わせ用ガイド線・番号付き）が出力できます。壁や外壁へのプリント貼付、店舗装飾、イベント配布に使えます。</p></details>
-  <details><summary>料金はかかりますか？</summary><p>無料です。登録も不要です。運営は広告でまかないます。</p></details>
+  <details><summary>料金はかかりますか？</summary><p>描画・命吹き込み・図鑑・対戦・Proスタジオは無料です。透かしなし動画書き出しと高解像度静止画は有料（単発300円／24時間、月額480円、年額4,800円。最初の動画1本は無料体験）。詳しくは<a href="/lp/#pricing">料金</a>と<a href="/terms/#tokushoho">特定商取引法に基づく表示</a>へ。</p></details>
 </section>
 
 <section class="card">
@@ -279,6 +282,7 @@
 <script src="/collection.js?v=20261230a" defer></script>
 <script src="/metrics.js?v=20261230a" defer></script>
 <script src="/pro.js?v=20261230a" defer></script>
+<script src="/billing.js?v=20261230a" defer></script>
 <script>window.addEventListener('DOMContentLoaded',function(){if(window.KakiZukan)window.KakiZukan.mount(document.getElementById('zukan'));});</script>
 </body>
 </html>

@@ -35,3 +35,11 @@
 - QRコード常時表示（みんなで書くルーム。KV未設定時はサイトURLにフォールバック）
 - 全画面は最初のタップ／設定パネルのボタンで（ブラウザ仕様上、自動では全画面に入れない）
 - 印刷・シート出力：デザインシート（A4印刷/PDF）／キッティングシート（パーツ・色・再現手順）／大判ポスターPNG（長辺3600px）／A4分割タイル印刷（2×2・3×3、ガイド線・番号付き）。ホワイトボード書き込みもデザインシート出力可
+
+## Stripe決済（個人・法人）
+
+- 個人：単発300円/24h・月額480円・年額4,800円。購入で透かしなし動画書き出し・高解像度静止画を解放（初回1本無料）。
+- 法人：サイネージ月額19,800円・初期設定29,800円・イベント短期49,800円、店舗9,800円/月、イベント29,800円/日、ホワイトボード980/2,980/9,800円。法人LPからCheckout、請求書払いは相談フォームへ分岐。
+- 実装：`functions/api/checkout.js` / `stripe-webhook.js` / `entitlement.js`、共通 `functions/_lib/stripe.js`、クライアント `billing.js`、完了画面 `/checkout/success/`。
+- 必要なsecret：`STRIPE_SECRET_KEY`、`STRIPE_WEBHOOK_SECRET`（任意 `TOKEN_SECRET`、`RESEND_API_KEY`、`MAIL_FROM`）。KVは `ROOM_KV` 流用。Webhook URLは `https://kakiugoku.pages.dev/api/stripe-webhook`。
+- テスト：`node tests/stripe.test.mjs`
