@@ -41,7 +41,7 @@ a{color:var(--ink)}
 .site-head nav a:hover{color:var(--accent)}
 
 /* --- ヒーロー：線が描かれて命が生まれるステージ --- */
-.hero{position:relative;text-align:left;padding:52px 0 44px}
+.hero{position:relative;text-align:left;padding:34px 0 26px}
 .hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,#ffe3b3 3px,transparent 3.5px),radial-gradient(circle,#cdeef5 3px,transparent 3.5px),radial-gradient(circle,#ffd6e0 3px,transparent 3.5px);background-size:120px 120px,160px 160px,200px 200px;background-position:0 0,60px 80px,30px 140px;opacity:.55;pointer-events:none}
 .hero>*{position:relative}
 .hero .kicker{display:inline-block;background:var(--ink);color:#fff;font-weight:900;font-size:13px;letter-spacing:.14em;border-radius:999px;padding:5px 16px}
@@ -80,7 +80,7 @@ a{color:var(--ink)}
 @keyframes twinkle{from{opacity:.25;transform:scale(.8) rotate(0)}to{opacity:1;transform:scale(1.25) rotate(20deg)}}
 
 /* --- セクション共通 --- */
-.card{border-top:1px solid var(--line);padding:56px 0;margin:0}
+.card{border-top:1px solid var(--line);padding:34px 0;margin:0}
 .card h2{color:var(--ink);margin:0 0 10px;font-size:clamp(25px,5vw,36px);line-height:1.45;font-weight:900}
 .card h2 .hl{box-shadow:inset 0 -.34em 0 #ffe9a8}
 .card .sub{color:var(--muted);font-size:15px;margin:0 0 8px;max-width:720px}
@@ -262,6 +262,19 @@ details[open] summary::before{content:"Q"}
 @media(max-width:700px){.sticky-cta{display:flex}body{padding-bottom:0}footer{padding-bottom:104px}}
 .final{background:radial-gradient(circle at 15% 20%,#ffe9a8 0,transparent 42%),radial-gradient(circle at 88% 30%,#ffd6e0 0,transparent 40%);border-radius:28px;padding-left:22px;padding-right:22px}
 @media(prefers-reduced-motion:reduce){.rainbow-bar,.hero h1 .accent,.cta::after,.scroll-cue .arr,.parade-track{animation:none}.sticky-cta{transition:none}.confetti{display:none}}
+/* 文字量削減に合わせた圧縮（390pxでスクロール量を抑える） */
+@media(max-width:700px){
+ .steps{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+ .step{padding:12px 8px;border-radius:14px}.step svg{width:100%;height:auto}.step h3{font-size:14px}.step p{font-size:12px;line-height:1.55}
+ .gallery{gap:10px;margin-top:16px}.life-card{padding:10px}.life-card .art{height:76px}.life-card .art svg{max-height:76px}
+ .price-grid{grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+ .biz-grid{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
+ .price,.biz{padding:14px 10px}.amount{font-size:24px}.price ul{font-size:12px}
+ .stage{min-height:230px;margin-top:24px}
+ .board-visual{padding:14px;margin-top:18px}
+ .card{padding:28px 0}
+}
+html,body{overflow-x:hidden}img,svg{max-width:100%}
 </style>
 </head>
 <body>
@@ -269,7 +282,7 @@ details[open] summary::before{content:"Q"}
 <div class="wrap">
 <header class="site-head">
   <a class="logo" href="../"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 34c8-14 14-20 20-20 5 0 7 4 12 4" fill="none" stroke="#e4572e" stroke-width="5" stroke-linecap="round"/><circle cx="14" cy="38" r="5" fill="#173f5f"/><circle cx="36" cy="38" r="5" fill="#173f5f"/><circle cx="41" cy="12" r="4" fill="#f2b705"/></svg>カキウゴク</a>
-  <nav><a href="#steps">遊び方</a><a href="#gallery">生まれる命</a><a href="#pricing">料金</a><a href="#faq">FAQ</a></nav>
+  <nav><a href="#steps">遊び方</a><a href="#gallery">生まれる命</a><a href="#pricing">料金</a><a href="/business/">法人の方へ</a><a href="#faq">FAQ</a></nav>
 </header>
 
 <main>
@@ -277,7 +290,7 @@ details[open] summary::before{content:"Q"}
 <section class="hero">
   <span class="kicker">カメラお絵かき</span>
   <h1>指で描いたモノが、<span class="accent">動き出す。</span><br>生まれる命は<span class="u">無限</span>。</h1>
-  <p class="lead">台所のカウンターでも、机の上でも。カメラに向かって指で描くと、あなたの線そのものが体になって命が生まれます。色・模様・パーツ・名前・動きは毎回ちがう。今日はどんな命に会えるでしょう。</p>
+  <p class="lead">指で描いた線そのものが体になって、命が生まれる。色も名前も動きも、毎回ちがう。</p>
   <div class="chips"><span>登録不要</span><span>無料</span><span>映像は端末内処理</span><span>スマホ対応</span></div>
   <a class="cta" href="../" data-toast="本体へ移動します。指で描いてみよう">今すぐ描いてみる</a>
   <span class="cta-note">インストール不要。ブラウザですぐ遊べます。</span>
@@ -304,7 +317,7 @@ details[open] summary::before{content:"Q"}
     <button class="mini-btn" id="mini-start" type="button">ここで描いてみる</button>
     <button class="mini-btn primary" id="mini-born" type="button" hidden>命を吹き込む</button>
     <button class="mini-btn" id="mini-clear" type="button" hidden>消す</button>
-    <span class="mini-hint" id="mini-hint">LPの中でそのまま試せます。本体ではカメラの前で指で描けます。</span>
+    <span class="mini-hint" id="mini-hint">ここでそのまま試せます。</span>
   </div>
   <div class="scroll-cue"><span class="arr" aria-hidden="true">↓</span>生まれる命を見てみる</div>
 </section>
@@ -321,19 +334,19 @@ details[open] summary::before{content:"Q"}
       <span class="step-num">1</span>
       <svg viewBox="0 0 96 72" aria-hidden="true"><rect x="10" y="18" width="58" height="40" rx="8" fill="#173f5f"/><circle cx="39" cy="38" r="13" fill="#bfe3ea"/><circle cx="39" cy="38" r="6" fill="#173f5f"/><path d="M68 30 L88 20 L88 56 L68 46 Z" fill="#e4572e"/></svg>
       <h3>カメラを向ける</h3>
-      <p>台所でも机の上でも、描きたい場所にカメラを向けます。カメラが使えないときはデモ背景でも遊べます。</p>
+      <p>机の上でも台所でも。カメラなしでもOK。</p>
     </div>
     <div class="step">
       <span class="step-num">2</span>
       <svg viewBox="0 0 96 72" aria-hidden="true"><path d="M12 56 C30 20 48 14 62 30 C74 44 82 40 88 34" fill="none" stroke="#e4572e" stroke-width="6" stroke-linecap="round"/><circle cx="88" cy="34" r="8" fill="#f2b705" stroke="#173f5f" stroke-width="3"/></svg>
       <h3>指で描く</h3>
-      <p>人差し指を立てると線が引けます。曲げると線が切れるので、離して描き直せます。画面タッチ・マウスでも描けます。</p>
+      <p>指を立てて描く。タッチ・マウスでも。</p>
     </div>
     <div class="step">
       <span class="step-num">3</span>
       <svg viewBox="0 0 96 72" aria-hidden="true"><path d="M48 8 L56 30 L79 30 L61 44 L68 66 L48 52 L28 66 L35 44 L17 30 L40 30 Z" fill="#f2b705" stroke="#173f5f" stroke-width="3" stroke-linejoin="round"/></svg>
       <h3>命を吹き込む</h3>
-      <p>ボタンを押すと、あなたの線が体になって命が生まれ、動き出します。名前と生まれた理由も表示されます。</p>
+      <p>線が命になって、動き出す。</p>
     </div>
   </div>
 </section>
@@ -342,33 +355,19 @@ details[open] summary::before{content:"Q"}
 <section class="card reveal" id="gallery">
   <span class="sec-kicker" style="background:var(--pink)">INFINITE LIVES</span>
   <h2>生まれる命は<span class="hl">無限</span></h2>
-  <p class="sub">下の命は、このページを開くたびに実際に生成されています。あなたの線そのものが体になり、色・模様・パーツ・名前・動きまで毎回生成。カードをタップすると、その命が生まれ直します。</p>
+  <p class="sub">このページで実際に生成中。タップで生まれ直します。</p>
   <div class="gallery-head">
     <span class="chips" style="margin:0"><span>色も無限</span><span>名前も無限</span><span>動きも無限</span></span>
     <button class="regen-btn" id="regen-all" type="button">全部生まれ直す</button>
   </div>
   <div class="gallery" id="gallery-grid" aria-live="polite"></div>
-  <p class="gallery-note">よく生まれる命の例：車・飛行機・魚・鳥・家・花・ロケット。ただし上限ではありません。同じ線から「別の命に変える」で無限に生まれ直せます。</p>
-  <div class="motif-strip" aria-hidden="true"><span>車輪型</span><span>翼型</span><span>ひれ型</span><span>触角型</span><span>角型</span><span>葉型</span><span>回転翼型</span><span>棘型</span></div>
-</section>
-
-<!-- 編集：使い方詳細 -->
-<section class="card reveal">
-  <span class="sec-kicker" style="background:var(--teal)">TIPS</span>
-  <h2><span class="hl">楽しむコツ</span></h2>
-  <ul class="howto">
-    <li><span class="dot">色</span><b>色は7色から変更</b><span class="tx">命が生まれたあとでも塗り替えられます。線の太さも調整できます。</span></li>
-    <li><span class="dot">戻</span><b>ひとつ戻す・消す</b><span class="tx">描き直し自由。失敗してもすぐやり直せます。</span></li>
-    <li><span class="dot">写</span><b>証拠写真をXに投稿</b><span class="tx">描いた線と生まれた命、名前入りの画像が生成されます。</span></li>
-    <li><span class="dot">前</span><b>前後カメラ切替</b><span class="tx">自分の手元でも、目の前の景色でも描けます。</span></li>
-  </ul>
 </section>
 
 <!-- 編集：ホワイトボード訴求 -->
 <section class="card reveal" id="board">
   <span class="sec-kicker" style="background:var(--violet)">FOR WORK</span>
   <h2>仕事では、<span class="hl">どこでもホワイトボード</span></h2>
-  <p class="sub">カメラなしでも使えます。会議では資料の写真に直接書き込み、現場では実物を撮って丸付け・指示書き込み。その場でPNG保存して共有できます。</p>
+  <p class="sub">資料写真に書き込み、PNG保存・共有。QRで全員参加。</p>
   <div class="board-visual" aria-label="資料写真に書き込むホワイトボードの図解">
     <svg viewBox="0 0 640 240" aria-hidden="true">
       <rect x="30" y="30" width="270" height="180" rx="14" fill="#f6f8fa" stroke="#d7e3ee" stroke-width="2"/>
@@ -399,169 +398,72 @@ details[open] summary::before{content:"Q"}
     <div class="price">
       <div class="plan">無料</div>
       <div class="amount">0<small>円</small></div>
-      <ul>
-        <li>描画・命吹き込み無制限</li>
-        <li>静止画保存（透かし入り）</li>
-        <li>X共有</li>
-        <li>動画書き出しは最初の1本だけ無料体験</li>
-      </ul>
+      <ul><li>描画・命吹き込み無制限</li><li>静止画保存・X共有</li></ul>
     </div>
     <div class="price">
       <div class="plan">単発パス</div>
       <!-- 編集：単発パスの価格（案） -->
       <div class="amount">300<small>円／24時間</small></div>
-      <ul>
-        <li>24時間、動画書き出し放題</li>
-        <li>透かしなし静止画</li>
-        <li>登録不要、その日だけ</li>
-      </ul>
+      <ul><li>動画書き出し放題</li><li>透かしなし</li></ul>
     </div>
     <div class="price reco">
       <span class="badge">おすすめ</span>
       <div class="plan">月額プラン</div>
       <!-- 編集：月額プランの価格（案） -->
       <div class="amount">480<small>円／月</small></div>
-      <ul>
-        <li>透かしなし動画書き出し放題</li>
-        <li>透かしなし高画質静止画</li>
-        <li>モチーフパック利用</li>
-        <li>いつでも解約OK</li>
-      </ul>
+      <ul><li>透かしなし動画・高画質静止画</li><li>モチーフパック利用</li></ul>
     </div>
     <div class="price">
       <div class="plan">年額プラン</div>
       <!-- 編集：年額プランの価格（案） -->
       <div class="amount">4,800<small>円／年</small></div>
-      <ul>
-        <li>月額プランと同内容</li>
-        <li>月換算400円、2か月分お得</li>
-      </ul>
+      <ul><li>月額プランと同内容</li><li>2か月分お得</li></ul>
     </div>
   </div>
   <!-- 編集：モチーフパックの価格（案） -->
-  <p class="price-note">恐竜・宇宙・季節イベントなどのモチーフパックは1種300〜500円の買い切りでも追加できます。価格はすべて税込の案です。</p>
+  <p class="price-note">モチーフパック 300〜500円買い切り。価格は税込の案です。</p>
 
-  <h2 style="margin-top:34px">店舗・イベントで使いたい方へ</h2>
-  <p class="sub">来場者が描いたモノが、その場で動き出す体験を貸し出します。</p>
+  <!-- 編集：法人向けは /business/ に分離。ここは概要＋導線のみ。
+     サイネージ独立プラン（案）：月額19,800円／1台、初期設定29,800円、イベント短期49,800円／1日・1台 -->
+  <h2 style="margin-top:34px">法人の方へ</h2>
+  <p class="sub">集客・サイネージ・ホワイトボード・印刷は法人専用ページへ。</p>
   <div class="biz-grid">
     <div class="biz">
-      <div class="plan">イベントプラン</div>
-      <!-- 編集：イベントプランの価格（案） -->
-      <div class="amount">29,800<small>円／1日・1会場</small></div>
-      <p>商業施設イベント・子ども向け催事に。店舗ロゴ入りフレーム、限定モチーフ、来場者向けQR導線、利用レポート付き。</p>
+      <div class="plan">店舗・イベント</div>
+      <div class="amount">9,800<small>円／月〜（案）</small></div>
+      <p>イベント 29,800円／1日</p>
     </div>
     <div class="biz">
-      <div class="plan">店舗プラン</div>
-      <!-- 編集：店舗プランの価格（案） -->
-      <div class="amount">9,800<small>円／月・1店舗</small></div>
-      <p>常設の集客・滞在体験に。タブレットに開くだけのキオスクモードで、管理画面なしで使えます。街中・店舗ディスプレイ用のサイネージモードも含まれます。</p>
+      <div class="plan">サイネージプラン</div>
+      <!-- 編集：サイネージ価格（案） -->
+      <div class="amount">19,800<small>円／月・1台（案）</small></div>
+      <p>初期設定29,800円／短期49,800円・1日</p>
     </div>
     <div class="biz">
-      <div class="plan">複数店舗・商業施設</div>
-      <div class="amount">要相談</div>
-      <p>店舗数・期間に応じてお見積りします。施設全体の回遊施策にも対応します。</p>
+      <div class="plan">会議・現場ホワイトボード</div>
+      <div class="amount">980<small>円／月〜（案）</small></div>
+      <p>QRで全員が書き込める</p>
     </div>
   </div>
-  <!-- 編集：ディスプレイ（サイネージ）訴求。店舗・イベントプランに含む -->
-  <h2 style="margin-top:34px">街中のディスプレイが、お絵かき画面になる</h2>
-  <p class="sub">ディスプレイモード（サイネージ）では、画面の前に立つ人の指先をインカメラや外付けカメラで追跡し、そのディスプレイ上に直接線が描けます。描いた線に命が吹き込まれて動き出すので、通行人が足を止める体験になります。</p>
-  <div class="biz-grid">
-    <div class="biz">
-      <div class="plan">アトラクト＆自動リセット</div>
-      <p>人がいない間はデモ再生で「指をかざして描いてみよう」と誘導。指が検出されたら即描画へ、無操作が続くと自動で次の人向けにリセットします。スタッフの操作は不要です。</p>
-    </div>
-    <div class="biz">
-      <div class="plan">QRでスマホへつなぐ</div>
-      <p>画面にQRコードを常時表示。来場者は自分のスマホで続きを描いたり、みんなで書くルームに参加したりできます。証拠写真の共有で店舗の宣伝にもつながります。</p>
-    </div>
-    <div class="biz">
-      <div class="plan">映像は映さない初期設定</div>
-      <p>カメラ映像は表示せず、線だけが画面に出るのが初期設定です（表示への切替も可）。映像は端末内処理で送信されません。カメラはインカメラ・外付けUSBカメラなど接続カメラから選べます。</p>
-    </div>
-  </div>
-  <div class="biz-grid">
-    <div class="biz">
-      <div class="plan">印刷・シート出力</div>
-      <p>生まれた命をデザインシート（A4）やキッティングシート（パーツ・色・再現手順）で印刷、大判ポスターPNG（長辺3600px）やA4分割タイル印刷で壁・外壁に貼れます。店舗装飾、イベント配布、来場者のお土産に。</p>
-    </div>
-  </div>
-  <p class="price-note">サイネージ利用は店舗プラン（9,800円／月・1店舗）・イベントプラン（29,800円／1日・1会場）に含まれます。価格は案です。まずは<a href="/?display=1">ディスプレイモード</a>を開いて試せます。</p>
-  <h2 style="margin-top:34px">会議・現場のホワイトボードとして使う</h2>
-  <p class="sub">どこでもホワイトボード。会議では資料の写真に直接書き込み、現場では実物を撮って丸付け・指示書き込み。その場でPNG保存して共有できます。カメラがあれば指先でも描けます。</p>
-  <div class="biz-grid">
-    <div class="biz">
-      <div class="plan">チームプラン</div>
-      <!-- 編集：ホワイトボード チームプランの価格（案） -->
-      <div class="amount">980<small>円／月・1チーム</small></div>
-      <p>会議メモと資料への書き込みに。クラウド保存・共有リンク・複数ページ対応（予定）。</p>
-    </div>
-    <div class="biz">
-      <div class="plan">現場プラン</div>
-      <!-- 編集：ホワイトボード 現場プランの価格（案） -->
-      <div class="amount">2,980<small>円／月・1現場</small></div>
-      <p>実物写真への丸付け・作業指示、点検テンプレート、報告書用PNG書き出し。</p>
-    </div>
-    <div class="biz">
-      <div class="plan">全社プラン</div>
-      <!-- 編集：ホワイトボード 全社プランの価格（案） -->
-      <div class="amount">9,800<small>円／月</small></div>
-      <p>全社利用・複数拠点・管理者機能付き。店舗プランとのセット相談もできます。</p>
-    </div>
-  </div>
-  <!-- 編集：法人問い合わせフォーム（Formspree） -->
-  <form class="contact-form" id="contact" action="https://formspree.io/f/xgaydgwb" method="POST">
-    <h3>店舗・イベント利用を相談する</h3>
-    <label>会社名・団体名<input type="text" name="company" autocomplete="organization" placeholder="例：○○商店街振興組合"></label>
-    <label>担当者名<span class="req">必須</span><input type="text" name="name" autocomplete="name" required placeholder="お名前"></label>
-    <label>メールアドレス<span class="req">必須</span><input type="email" name="email" autocomplete="email" required placeholder="you@example.com"></label>
-    <label>相談内容<span class="req">必須</span>
-      <select name="category" required>
-        <option value="">選択してください</option>
-        <option value="イベント利用">イベント利用</option>
-        <option value="店舗利用">店舗利用</option>
-        <option value="複数店舗・商業施設">複数店舗・商業施設</option>
-        <option value="サイネージ・ディスプレイ利用">サイネージ・ディスプレイ利用</option>
-        <option value="印刷・シート出力（装飾・配布）">印刷・シート出力（装飾・配布）</option>
-        <option value="会議・現場ホワイトボード">会議・現場ホワイトボード</option>
-        <option value="その他">その他</option>
-      </select>
-    </label>
-    <label class="wide">メッセージ<textarea name="message" placeholder="会場・時期・規模など、決まっていない段階でも大丈夫です"></textarea></label>
-    <input type="hidden" name="_subject" value="カキウゴク 店舗・イベント利用の相談">
-    <button type="submit">相談を送る</button>
-    <p class="form-note" id="form-note">内容を確認して、メールでお返事します。お見積り・請求書払い対応。</p>
-  </form>
+  <p class="price-note"><a href="/business/">法人向けページを見る →</a></p>
 </section>
 
-<!-- 編集：FAQ（事実に反する主張はしない） -->
+<!-- 編集：FAQ（短く。詳細はガイドへ） -->
 <section class="card reveal" id="faq">
   <span class="sec-kicker" style="background:var(--sky)">FAQ</span>
   <h2>よくある質問</h2>
-  <details>
-    <summary>カメラ映像はどこかに送信されますか？</summary>
-    <p>送信されません。指先の追跡も描画も、すべてお使いの端末の中だけで処理します。</p>
-  </details>
-  <details>
-    <summary>登録やインストールは必要ですか？</summary>
-    <p>不要です。ブラウザで開いて、そのまま無料で遊べます。</p>
-  </details>
-  <details>
-    <summary>カメラが使えない環境でも遊べますか？</summary>
-    <p>遊べます。デモ背景の上で、画面タッチやマウスで描いて命を吹き込めます。ホワイトボードモードなら白キャンバスや写真の上にも描けます。</p>
-  </details>
-  <details>
-    <summary>思ったモノと違う命が生まれました。</summary>
-    <p>命は線の形（縦横比・丸み・閉じ具合など）と乱数シードから生成されるため、同じ線でも毎回違います。「別の命に変える」で無限に生まれ直せます。</p>
-  </details>
+  <details><summary>映像は送信されますか？</summary><p>されません。端末内だけで処理します。</p></details>
+  <details><summary>カメラなしでも遊べますか？</summary><p>遊べます。タッチ・マウスで描けます。</p></details>
+  <details><summary>登録は必要ですか？</summary><p>不要です。無料でそのまま遊べます。詳しくは<a href="../guide/">使い方ガイド</a>へ。</p></details>
 </section>
 
 <!-- 編集：まとめCTA -->
 <section class="card final reveal">
   <h2>あなたの指先から、命が生まれる。</h2>
-  <p>まずは車を1台、台所の上に走らせてみてください。次に生まれる命は、誰にも分かりません。</p>
+  <p>次に生まれる命は、誰にも分かりません。</p>
   <a class="cta big" href="../" data-toast="本体へ移動します。指で描いてみよう">今すぐ描いてみる</a>
   <span class="cta-note">登録不要・無料</span>
-  <p class="dev-note">開発者メモ：指先追跡は端末内の姿勢推定（MediaPipe Hands）で行い、映像は外部送信しません。命は線画の形状特徴（縦横比・下辺の平らさ・上部張り出し・閉じ具合・線数・丸み）と乱数シードからプロシージャル生成されます。このLPの命ギャラリーも同じ生成エンジンで描画しています。</p>
+  
 </section>
 </main>
 </div>
