@@ -18,6 +18,7 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/style.css?v=20261230g">
+<link rel="stylesheet" href="/zukan.css?v=20261230a">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"カキウゴク","url":"https://kakiugoku.pages.dev/","applicationCategory":"EntertainmentApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"カメラ映像の上に指で描いた線に命を吹き込み、色付きイラストになって動き出す無料Webサービス。"}
 </script>
@@ -25,7 +26,7 @@
 <body>
 <header class="site-head">
   <a class="logo" href="/"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M6 34c8-14 14-20 20-20 5 0 7 4 12 4" fill="none" stroke="#e4572e" stroke-width="5" stroke-linecap="round"/><circle cx="14" cy="38" r="5" fill="#173f5f"/><circle cx="36" cy="38" r="5" fill="#173f5f"/><circle cx="41" cy="12" r="4" fill="#f2b705"/></svg></span>カキウゴク</a>
-  <nav><a href="/guide/">使い方</a><a href="#motifs">生まれる命</a><a href="/business/">法人の方へ</a><a href="/about/">運営者</a></nav>
+  <nav><a href="/guide/">使い方</a><a href="#zukan">命の図鑑</a><a href="/business/">法人の方へ</a><a href="/developers/">開発者向け</a></nav>
 </header>
 
 <main>
@@ -200,6 +201,12 @@
   </div>
 </section>
 
+<section class="card" id="zukan-card">
+  <h2>命の図鑑 ― 集めて、育てて、対戦・合体</h2>
+  <p>生まれた命はこの端末の図鑑に集まります。育てると進化し、2体で対戦や合体もできます。季節で称号も変わります。</p>
+  <div id="zukan"></div>
+</section>
+
 <div class="aff-slot" data-ad-slot="result-below" data-ad-program="pending"><span class="pr">PR</span><span class="aff-note">広告枠（準備中）</span></div>
 
 <section class="card">
@@ -257,16 +264,19 @@
 </main>
 
 <footer>
-  <nav><a href="/guide/">使い方</a><a href="/business/">法人向け</a><a href="/about/">運営者情報</a><a href="/privacy/">プライバシーポリシー</a><a href="/terms/">利用規約</a></nav>
+  <nav><a href="/guide/">使い方</a><a href="#zukan-card">命の図鑑</a><a href="/business/">法人向け</a><a href="/developers/">開発者向けAPI・SDK</a><a href="/admin/">サイネージ管理</a><a href="/about/">運営者情報</a><a href="/privacy/">プライバシーポリシー</a><a href="/terms/">利用規約</a></nav>
   <p>カキウゴク（KAKIUGOKU）／運営：Straid（屋号）／<a href="mailto:info@straid.jp">info@straid.jp</a></p>
   <p class="amazon-note">Amazonのアソシエイトとして、Straidは適格販売により収入を得ています。</p>
 </footer>
 <script src="/aff.js?v=20261230a" defer></script>
-<script src="/life.js?v=20261230d" defer></script>
+<script src="/life.js?v=20261230e" defer></script>
 <script src="/qr.js?v=20261230d" defer></script>
 <script src="/correct.js?v=20261230a" defer></script>
-<script src="/app.js?v=20261230g" defer></script>
-<script src="/display.js?v=20261230f" defer></script>
+<script src="/app.js?v=20261230h" defer></script>
+<script src="/display.js?v=20261230g" defer></script>
 <script src="/print.js?v=20261230e" defer></script>
+<script src="/collection.js?v=20261230a" defer></script>
+<script src="/metrics.js?v=20261230a" defer></script>
+<script>window.addEventListener('DOMContentLoaded',function(){if(window.KakiZukan)window.KakiZukan.mount(document.getElementById('zukan'));});</script>
 </body>
 </html>

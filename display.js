@@ -43,6 +43,110 @@ var personPresent=false;
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 
+/* ---- サイネージCMS設定（/api/cms） ----
+   ディスプレイIDは ?displayId= か localStorage 'kakiDisplayId'（無ければ default）。
+   誘導文・サブ文・テーマ色・ロゴ文字・稼働時間を適用し、5分ごとに再取得して
+   管理画面からの「一括配信」を再読み込みなしで反映する。
+   取得失敗・未設定時は現行動作のまま（何も変えない）。 */
+var cmsDisplayId='default';
+(function(){
+  var q=params.get('displayId');
+  if(q&&/^[A-Za-z0-9_-]{1,40}$/.test(q)){cmsDisplayId=q;lsSet('kakiDisplayId',q);}
+  else{
+    var saved=lsGet('kakiDisplayId');
+    if(saved&&/^[A-Za-z0-9_-]{1,40}$/.test(saved))cmsDisplayId=saved;
+  }
+})();
+var cmsCfg=null;
+var cmsClosed=false;
+function cmsInHours(cfg){
+  if(!cfg||cfg.enabled===false)return false;
+  var open=cfg.openTime||'',close=cfg.closeTime||'';
+  if(!open||!close||open===close)return true; /* 未設定・同時刻は終日稼働 */
+  var now=new Date();
+  var cur=('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2);
+  if(open<close)return cur>=open&&cur<close;
+  return cur>=open||cur<close; /* 深夜跨ぎ（例 18:00〜02:00） */
+}
+function cmsApplyTexts(){
+  var am=document.querySelector('.attract-main'),as=document.querySelector('.attract-sub');
+  if(cmsClosed){
+    if(am)am.textContent='本日の受付は終了しました';
+    if(as)as.textContent='またのお越しをお待ちしております';
+  }else if(cmsCfg){
+    if(am&&cmsCfg.attractMain)am.textContent=cmsCfg.attractMain;
+    if(as&&cmsCfg.attractSub)as.textContent=cmsCfg.attractSub;
+  }
+}
+function cmsCheckClosed(){
+  if(!cmsCfg)return;
+  var closed=!cmsInHours(cmsCfg);
+  if(closed!==cmsClosed){
+    cmsClosed=closed;
+    cmsApplyTexts();
+    var qrCard=document.getElementById('displayQrCard');
+    if(qrCard)qrCard.style.display=cmsClosed?'none':'';
+    if(cmsClosed){
+      attract.hidden=false;
+      if(app.isDemoOn())app.stopDemo(true);
+    }else if(!personPresent){
+      startAttract();
+    }
+  }else if(cmsClosed){
+    attract.hidden=false; /* 終了中は誘導表示を出し続ける */
+    if(app.isDemoOn())app.stopDemo(true);
+  }
+}
+function cmsApply(cfg){
+  /* CMS未保存（全体設定なし・このディスプレイ未登録）なら現行表示を維持 */
+  if(!cfg||(!cfg.found&&!cfg.updatedAt))return;
+  cmsCfg=cfg;
+  if(cfg.themeColor&&/^#[0-9a-fA-F]{6}$/.test(cfg.themeColor)){
+    document.documentElement.style.setProperty('--accent',cfg.themeColor);
+    document.documentElement.style.setProperty('--kaki-theme',cfg.themeColor);
+    attract.style.background=cfg.themeColor;
+  }
+  if(cfg.logoText){
+    var badge=document.getElementById('cmsLogo');
+    if(!badge){
+      badge=document.createElement('div');
+      badge.id='cmsLogo';
+      badge.style.cssText='font-size:clamp(14px,2vw,22px);font-weight:900;letter-spacing:.12em;opacity:.92;margin-bottom:6px';
+      attract.insertBefore(badge,attract.firstChild);
+    }
+    badge.textContent=cfg.logoText;
+    var logo=document.querySelector('.logo');
+    if(logo){
+      for(var i=0;i<logo.childNodes.length;i++){
+        if(logo.childNodes[i].nodeType===3){logo.childNodes[i].nodeValue=cfg.logoText;break;}
+      }
+    }
+  }
+  cmsClosed=!cmsInHours(cfg);
+  cmsApplyTexts();
+  var qrCard=document.getElementById('displayQrCard');
+  if(qrCard)qrCard.style.display=cmsClosed?'none':'';
+  if(cmsClosed){
+    attract.hidden=false;
+    if(app.isDemoOn())app.stopDemo(true);
+  }
+}
+function cmsRefresh(){
+  return fetch('/api/cms?display='+encodeURIComponent(cmsDisplayId),{cache:'no-store'})
+    .then(function(r){return r.ok?r.json():null;})
+    .then(function(cfg){if(cfg&&cfg.ok)cmsApply(cfg);})
+    .catch(function(){/* 取得失敗時は現行動作 */});
+}
+cmsRefresh();
+setInterval(cmsRefresh,5*60*1000); /* 一括配信の反映 */
+setInterval(cmsCheckClosed,10000); /* 稼働時間の開始・終了を検知 */
+window.KakiDisplayCms={
+  displayId:cmsDisplayId,
+  refresh:cmsRefresh,
+  getConfig:function(){return cmsCfg;},
+  isClosed:function(){return cmsClosed;}
+};
+
 /* ---- 初期設定：映像なし（プライバシー配慮）・鏡像オン ---- */
 var savedVideo=lsGet('kakiDisplayVideo');
 videoToggle.checked=savedVideo==='1';
@@ -100,6 +204,7 @@ app.onFinger(function(present){
   },{passive:true});
 });
 setInterval(function(){
+  if(cmsClosed)return; /* CMS稼働時間外は終了表示のまま */
   if(settings.hidden===false)return; /* 設定中はリセットしない */
   var idleFor=(Date.now()-lastActivity)/1000;
   if(idleFor>=idleSec){

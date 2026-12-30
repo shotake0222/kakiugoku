@@ -30,6 +30,7 @@ COLORS.forEach(function(c,i){
   b.addEventListener('click',function(){color=c;[].forEach.call(swatchesEl.children,function(x){x.classList.remove('sel')});b.classList.add('sel');toast('色を変えました');if(born)showLife(born.seed);});
   swatchesEl.appendChild(b);
 });
+function emitKaki(type,detail){try{document.dispatchEvent(new CustomEvent(type,{detail:detail||{}}));}catch(e){}}
 function toast(msg){var t=document.createElement('div');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove()},2200);}
 function resize(){var r=stage.getBoundingClientRect(),d=window.devicePixelRatio||1;canvas.width=Math.round(r.width*d);canvas.height=Math.round(r.height*d);redraw();}
 window.addEventListener('resize',resize);
@@ -86,7 +87,7 @@ function finishStroke(s){
   list.push(s);queueWatch({t:'stroke',mode:mode,stroke:slimStroke(s)});
   return null;
 }
-function endPointer(){if(current&&current.pts.length>1){var label=finishStroke(current);hud.textContent=(label?'AI補正：'+label+'。ひとつ戻すで補正前に戻せます。':(mode==='board'?'描けました。PNG保存・共有・コピーができます。':'描けました。「命を吹き込む」を押してみよう。'));}current=null;redraw();}
+function endPointer(){if(current&&current.pts.length>1){var label=finishStroke(current);emitKaki('kaki:stroke',{mode:mode});hud.textContent=(label?'AI補正：'+label+'。ひとつ戻すで補正前に戻せます。':(mode==='board'?'描けました。PNG保存・共有・コピーができます。':'描けました。「命を吹き込む」を押してみよう。'));}current=null;redraw();}
 canvas.addEventListener('pointerup',endPointer);canvas.addEventListener('pointercancel',endPointer);
 undoBtn.addEventListener('click',function(){
   var list=mode==='board'?wbStrokes:strokes,last=list[list.length-1];
@@ -166,6 +167,7 @@ mainBtn.addEventListener('click',function(){noteActivity('main');
   var seedParam=parseInt(new URLSearchParams(location.search).get('seed')||'',16);
   var life=showLife(isNaN(seedParam)?undefined:seedParam);
   queueWatch({t:'born',seed:life.seed,color:color,strokes:strokes.map(slimStroke)});
+  emitKaki('kaki:born',{life:{seed:life.seed,name:life.name,title:life.title,species:life.species},strokes:strokes.map(slimStroke),color:color});
   verdict.hidden=false;
   verdict.innerHTML=verdictHTML(life,false);
   changeBtn.hidden=false;shareBtn.hidden=false;mainBtn.textContent='もう一度、命を吹き込む';
@@ -174,6 +176,7 @@ mainBtn.addEventListener('click',function(){noteActivity('main');
 changeBtn.addEventListener('click',function(){
   if(!born)return;var life=showLife();
   queueWatch({t:'born',seed:life.seed,color:color,strokes:strokes.map(slimStroke)});
+  emitKaki('kaki:born',{life:{seed:life.seed,name:life.name,title:life.title,species:life.species},strokes:strokes.map(slimStroke),color:color,again:true});
   verdict.innerHTML=verdictHTML(life,true);
   toast('「'+life.name+'」に生まれ変わりました');
 });
@@ -561,6 +564,7 @@ function joinRoom(room){
     if(d.color){color=d.color;
       [].forEach.call(swatchesEl.children,function(x,i){x.classList.toggle('sel',COLORS[i]===color);});}
     setPermUI(d.perm||roomPerm);
+    emitKaki('kaki:qrjoin',{room:room,count:d.count});
     return d;
   });
 }

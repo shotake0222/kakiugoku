@@ -44,7 +44,9 @@ function analyzeFeatures(strokes){
     roundness:Math.min(1,(w*h)/Math.max(.01,length*length/12))};
 }
 
-function generate(strokes,features,baseColor,seed){
+function generate(strokes,features,baseColor,seed,opts){
+  /* 進化段階 0..3（省略時0＝従来と完全互換。名前・称号・配色・動きは段階で変えない） */
+  var evolution=opts&&opts.evolution!=null?Math.max(0,Math.min(3,opts.evolution|0)):0;
   var f=features||analyzeFeatures(strokes);
   if(f.minX==null||f.minY==null){var af=analyzeFeatures(strokes);f.minX=af.minX;f.minY=af.minY;f.maxX=af.maxX;f.maxY=af.maxY;}
   if(seed==null)seed=(Math.random()*0xFFFFFF)|0;
@@ -181,6 +183,39 @@ function generate(strokes,features,baseColor,seed){
   else face+='<path d="M'+(mx-10).toFixed(0)+' '+my.toFixed(0)+' H'+(mx+10).toFixed(0)+'" stroke="'+cDark+'" stroke-width="4" stroke-linecap="round"/>';
   if(chance(.65))face+='<circle cx="'+(faceX-eyeR*2.6).toFixed(0)+'" cy="'+(faceY+eyeR*1.7).toFixed(0)+'" r="'+(eyeR*.85).toFixed(0)+'" fill="#e5488c" opacity=".45"/><circle cx="'+(faceX+eyeR*2.6).toFixed(0)+'" cy="'+(faceY+eyeR*1.7).toFixed(0)+'" r="'+(eyeR*.85).toFixed(0)+'" fill="#e5488c" opacity=".45"/>';
 
+  /* --- 進化：別シードの乱数で追加するので、進化しても個体（名前・色・基本パーツ）は変わらない ---
+     段階ごとに パーツ+1・目+1・模様/きらめき増。2で後光、3で王冠。 */
+  var evoBehind='',evoFront='',evoFace='',evoAura='',evoParts=[];
+  if(evolution>0){
+    rnd=mulberry32(((seed|0)^Math.imul(evolution,0x9E3779B9))|0);
+    var rest=partKeys.filter(function(k){return parts.indexOf(k)<0;});
+    for(var ei=0;ei<evolution&&rest.length;ei++){
+      var ek=pickWeighted(rest,weights,rnd);evoParts.push(ek);rest.splice(rest.indexOf(ek),1);
+    }
+    evoBehind=evoParts.filter(function(k){return k==='wing'||k==='tail'||k==='fin';}).map(partSVG).join('');
+    evoFront=evoParts.filter(function(k){return k!=='wing'&&k!=='tail'&&k!=='fin';}).map(partSVG).join('');
+    /* 追加の目：顔の上に弧状に並ぶ */
+    for(var ee=0;ee<evolution;ee++){
+      var exx=faceX+(ee-(evolution-1)/2)*eyeR*2.7,eyy=faceY-eyeR*(2.7+Math.abs(ee-(evolution-1)/2)*.35);
+      evoFace+='<circle cx="'+exx.toFixed(0)+'" cy="'+eyy.toFixed(0)+'" r="'+(eyeR*.8).toFixed(1)+'" fill="#fff" stroke="'+cDark+'" stroke-width="2.5"/><circle cx="'+(exx+eyeR*.2).toFixed(0)+'" cy="'+eyy.toFixed(0)+'" r="'+(eyeR*.36).toFixed(1)+'" fill="'+cDark+'"/>';
+    }
+    /* 無地だった個体は進化で水玉模様を得る */
+    if(pattern==='none'){
+      pattern='dots';
+      patDef='<pattern id="'+patId+'" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="'+(3+evolution).toFixed(0)+'" fill="'+cAcc+'" opacity=".6"/><circle cx="18" cy="18" r="2.5" fill="#ffffff" opacity=".55"/></pattern>';
+    }
+    /* きらめき（模様の密度アップとして体の周囲に） */
+    for(var es=0;es<evolution*5;es++){
+      var sx3=bx+range(-14,bodyW+14),sy3=by+range(-16,bodyH+10),sr=range(3.5,7+evolution);
+      evoAura+='<path d="M'+sx3.toFixed(0)+' '+(sy3-sr).toFixed(0)+' L'+(sx3+sr*.32).toFixed(0)+' '+(sy3-sr*.32).toFixed(0)+' L'+(sx3+sr).toFixed(0)+' '+sy3.toFixed(0)+' L'+(sx3+sr*.32).toFixed(0)+' '+(sy3+sr*.32).toFixed(0)+' L'+sx3.toFixed(0)+' '+(sy3+sr).toFixed(0)+' L'+(sx3-sr*.32).toFixed(0)+' '+(sy3+sr*.32).toFixed(0)+' L'+(sx3-sr).toFixed(0)+' '+sy3.toFixed(0)+' L'+(sx3-sr*.32).toFixed(0)+' '+(sy3-sr*.32).toFixed(0)+'Z" fill="'+cAcc+'" opacity=".8"/>';
+    }
+    if(evolution>=2)evoAura+='<ellipse cx="'+cx.toFixed(0)+'" cy="'+(by-26).toFixed(0)+'" rx="'+Math.max(26,bodyW*.3).toFixed(0)+'" ry="9" fill="none" stroke="'+cAcc+'" stroke-width="5" opacity=".85"/>';
+    if(evolution>=3){
+      var kw=Math.max(38,bodyW*.42),kx=cx-kw/2,ky=by-38;
+      evoFront+='<path d="M'+kx.toFixed(0)+' '+ky.toFixed(0)+' L'+(kx+kw*.14).toFixed(0)+' '+(ky-22).toFixed(0)+' L'+(kx+kw*.36).toFixed(0)+' '+(ky-8).toFixed(0)+' L'+(kx+kw*.5).toFixed(0)+' '+(ky-28).toFixed(0)+' L'+(kx+kw*.64).toFixed(0)+' '+(ky-8).toFixed(0)+' L'+(kx+kw*.86).toFixed(0)+' '+(ky-22).toFixed(0)+' L'+(kx+kw).toFixed(0)+' '+ky.toFixed(0)+'Z" fill="#f4c542" stroke="'+cDark+'" stroke-width="3" stroke-linejoin="round"/><circle cx="'+cx.toFixed(0)+'" cy="'+(ky-6).toFixed(0)+'" r="4.5" fill="#e5488c"/>';
+    }
+  }
+
   /* --- SVG組み立て：線画が体 --- */
   var defs='<defs><linearGradient id="'+gradId+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+cMain+'"/><stop offset="1" stop-color="'+cSub+'"/></linearGradient>'+patDef+'</defs>';
   var under=paths.map(function(d){return '<path d="'+d+' Z" fill="url(#'+gradId+')" opacity=".88"/>';}).join('');
@@ -189,17 +224,20 @@ function generate(strokes,features,baseColor,seed){
   var outline=paths.map(function(d){return '<path d="'+d+'" fill="none" stroke="'+cDark+'" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>';}).join('');
   var behind=parts.filter(function(k){return k==='wing'||k==='tail'||k==='fin';}).map(partSVG).join('');
   var front=parts.filter(function(k){return k!=='wing'&&k!=='tail'&&k!=='fin';}).map(partSVG).join('');
-  var svg='<svg viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg">'+defs+behind+under+pat+thick+outline+front+face+'</svg>';
+  var svg='<svg viewBox="0 0 300 190" xmlns="http://www.w3.org/2000/svg">'+defs+evoAura+behind+evoBehind+under+pat+thick+outline+front+evoFront+face+evoFace+'</svg>';
+  if(evoParts.length)parts=parts.concat(evoParts);
 
   /* --- 理由：形状特徴→生成パラメータ --- */
   var reasons=[];
   reasons.push('縦横比'+f.aspect.toFixed(2)+'（'+SHAPE_WORD(f)+'）→'+PART_WORD[loco]+'・'+MOVE_WORD[move]);
   reasons.push('線'+f.nStrokes+'本・閉じ具合'+Math.round(f.closedRatio*100)+'%→模様「'+({dots:'水玉',stripes:'縞',stars:'星',spots:'まだら',rings:'輪',none:'無地'})[pattern]+'」');
   reasons.push('下辺の平らさ'+Math.round(f.bottomRatio*100)+'%・上部張り出し'+Math.round(f.topRatio*100)+'%→パーツ'+parts.map(function(k){return PART_WORD[k];}).join('＋'));
-  reasons.push('配色「'+scheme+'」・目'+eyeN+'個・速度×'+motion.speed.toFixed(1));
+  reasons.push('配色「'+scheme+'」・目'+(eyeN+evolution)+'個・速度×'+motion.speed.toFixed(1));
+  if(evolution>0)reasons.push('進化段階'+evolution+'（'+['','進化','覚醒','最終進化'][evolution]+'）：パーツ＋'+evoParts.length+'・目＋'+evolution+(evolution>=2?'・後光':'')+(evolution>=3?'・王冠':''));
 
   return{seed:seed,name:name,title:title,species:species,svg:svg,motion:motion,
-    parts:parts,pattern:pattern,scheme:scheme,reasons:reasons,features:f,
+    parts:parts,pattern:pattern,scheme:scheme,reasons:reasons,features:f,evolution:evolution,
+    colors:{main:cMain,sub:cSub,acc:cAcc,dark:cDark,light:cLight},eyes:eyeN+evolution,
     verb:MOVE_WORD[move].replace('種','')+'し始めました'};
 }
 
@@ -224,5 +262,7 @@ function animate(el,life){
   return function(){stopped=true;cancelAnimationFrame(raf);};
 }
 
-window.KakiLife={generate:generate,animate:animate,analyze:analyzeFeatures};
+var KakiLife={generate:generate,animate:animate,analyze:analyzeFeatures};
+if(typeof window!=='undefined')window.KakiLife=KakiLife;
+if(typeof module!=='undefined'&&module.exports)module.exports=KakiLife;
 })();
