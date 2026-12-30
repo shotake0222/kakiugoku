@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="pop">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>カキウゴク 埋め込み</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!-- カキウゴク埋め込み画面（sdk.js / iframe 用）。?theme=pop|calm &color=%23e4572e
+     postMessage: 受信 kaki:clear / kaki:blow{seed?,color?} / kaki:theme{theme}
+                  送信 kaki:ready{theme} / kaki:born{life:{name,title,species,seed},color} -->
+<style>
+:root{
+  --ink:#14202b;--bg:#fffaf0;--stage:#fffdf7;--accent:#e4572e;--accent-ink:#fff;
+  --sub:#5b6b7a;--line:#14202b;--btn:#fff;--radius:16px;--border-w:2px;
+  --shadow:3px 3px 0 var(--ink);
+}
+html[data-theme="calm"]{
+  --ink:#22303c;--bg:#f4f6f8;--stage:#ffffff;--accent:#16324a;--accent-ink:#fff;
+  --sub:#6b7a88;--line:#d7dee5;--btn:#fff;--radius:12px;--border-w:1px;
+  --shadow:0 6px 18px rgba(22,50,74,.10);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;
+  display:flex;flex-direction:column;overflow:hidden;
+  -webkit-text-size-adjust:100%;
+}
+header{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 14px;flex:0 0 auto;
+}
+.brand{font-weight:900;font-size:15px;letter-spacing:.04em;display:flex;align-items:center;gap:8px;min-width:0}
+.brand .mark{
+  width:26px;height:26px;border-radius:8px;flex:0 0 auto;display:grid;place-items:center;
+  background:var(--accent);color:var(--accent-ink);font-size:14px;font-weight:900;
+}
+html[data-theme="pop"] .brand .mark{border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.brand small{font-weight:700;color:var(--sub);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header a{color:var(--sub);font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
+header a:hover{color:var(--accent);text-decoration:underline}
+
+#stage{
+  position:relative;flex:1 1 auto;min-height:180px;margin:0 12px;
+  background:var(--stage);border:var(--border-w) solid var(--line);
+  border-radius:var(--radius);overflow:hidden;touch-action:none;
+}
+html[data-theme="pop"] #stage{
+  background-image:radial-gradient(rgba(20,32,43,.09) 1.4px,transparent 1.5px);
+  background-size:24px 24px;box-shadow:var(--shadow);
+}
+#draw{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+#creature{position:absolute;left:0;top:0;width:46%;max-width:320px;pointer-events:none;will-change:transform}
+#creature svg{width:100%;height:auto;display:block}
+#hint{
+  position:absolute;inset:0;display:grid;place-items:center;text-align:center;
+  padding:20px;color:var(--sub);font-weight:800;font-size:15px;line-height:1.8;pointer-events:none;
+}
+#hint[hidden]{display:none}
+#hint.shake{animation:shake .35s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#verdict{
+  position:absolute;left:10px;right:10px;bottom:10px;text-align:center;pointer-events:none;
+  font-weight:900;font-size:16px;line-height:1.5;
+  text-shadow:0 1px 0 var(--stage),0 -1px 0 var(--stage),1px 0 0 var(--stage),-1px 0 0 var(--stage);
+}
+#verdict small{display:block;font-size:12px;font-weight:700;color:var(--sub)}
+#verdict[hidden]{display:none}
+
+.toolbar{
+  flex:0 0 auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.swatch{
+  width:32px;height:32px;border-radius:50%;border:var(--border-w) solid var(--line);
+  padding:0;cursor:pointer;flex:0 0 auto;
+}
+.swatch.sel{outline:3px solid var(--accent);outline-offset:2px}
+button{font-family:inherit}
+.btn{
+  min-height:44px;padding:10px 18px;border-radius:999px;cursor:pointer;
+  border:var(--border-w) solid var(--line);background:var(--btn);color:var(--ink);
+  font-weight:900;font-size:14px;
+}
+html[data-theme="pop"] .btn{box-shadow:var(--shadow)}
+.btn:active{transform:translate(1px,1px)}
+.btn-main{
+  margin-left:auto;background:var(--accent);color:var(--accent-ink);
+  padding:10px 24px;font-size:15px;
+}
+html[data-theme="calm"] .btn-main{box-shadow:var(--shadow)}
+
+/* life.js 生成SVGのパーツアニメーション（style.css と同じ定義） */
+.kl-spin{transform-box:fill-box;transform-origin:center;animation:klSpin 1.1s linear infinite}
+.kl-flap{transform-box:fill-box;transform-origin:80% 20%;animation:klFlap .55s ease-in-out infinite alternate}
+.kl-wag{transform-box:fill-box;transform-origin:0% 100%;animation:klWag .7s ease-in-out infinite alternate}
+.kl-leg{transform-box:fill-box;transform-origin:50% 0%;animation:klLeg .45s ease-in-out infinite alternate}
+@keyframes klSpin{to{transform:rotate(360deg)}}
+@keyframes klFlap{from{transform:rotate(-9deg)}to{transform:rotate(13deg)}}
+@keyframes klWag{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+@keyframes klLeg{from{transform:rotate(-13deg)}to{transform:rotate(13deg)}}
+@media(prefers-reduced-motion:reduce){
+  .kl-spin,.kl-flap,.kl-wag,.kl-leg{animation:none}
+  #hint.shake{animation:none}
+}
+@media(max-width:420px){
+  .brand small{display:none}
+  .btn{padding:10px 14px}
+  .btn-main{padding:10px 18px}
+  #verdict{font-size:15px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark">描</span>カキウゴク<small>描いた線に、命が宿る</small></div>
+  <a href="https://kakiugoku.pages.dev/" target="_blank" rel="noopener">カキウゴクを開く</a>
+</header>
+
+<div id="stage">
+  <canvas id="draw" aria-label="お絵かきキャンバス"></canvas>
+  <div id="creature" aria-hidden="true"></div>
+  <p id="hint">ここに好きな線を描いてみよう<br>描けたら「命を吹き込む」を押してね</p>
+  <div id="verdict" hidden></div>
+</div>
+
+<div class="toolbar">
+  <div class="swatches" id="swatches" role="group" aria-label="ペンの色"></div>
+  <button type="button" class="btn" id="undoBtn">ひとつ戻す</button>
+  <button type="button" class="btn" id="clearBtn">消す</button>
+  <button type="button" class="btn btn-main" id="blowBtn">命を吹き込む</button>
+</div>
+
+<script src="../life.js"></script>
+<script>
+(function () {
+  "use strict";
+  var params = new URLSearchParams(location.search);
+  var COLORS = ["#e4572e", "#1b998b", "#7b4ba8", "#f2b705", "#e5488c", "#173f5f"];
+  var stage = document.getElementById("stage");
+  var canvas = document.getElementById("draw");
+  var ctx = canvas.getContext("2d");
+  var creatureEl = document.getElementById("creature");
+  var hint = document.getElementById("hint");
+  var verdict = document.getElementById("verdict");
+  var blowBtn = document.getElementById("blowBtn");
+
+  var strokes = [], current = null, born = null, stopAnim = null;
+  var color = COLORS[0];
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function validTheme(t) { return t === "calm" ? "calm" : "pop"; }
+  function validColor(c) {
+    return typeof c === "string" && /^#[0-9a-fA-F]{6}$/.test(c) ? c.toLowerCase() : null;
+  }
+  function setTheme(t) {
+    document.documentElement.setAttribute("data-theme", validTheme(t));
+  }
+  setTheme(params.get("theme"));
+  var initColor = validColor(params.get("color"));
+  if (initColor) color = initColor;
+
+  /* 親への通知。埋め込み先オリジンは不明なため "*" で送る（送るのは命の名前等の非機密情報のみ） */
+  function postToParent(msg) {
+    if (window.parent && window.parent !== window) {
+      try { window.parent.postMessage(msg, "*"); } catch (e) { /* noop */ }
+    }
+  }
+
+  /* --- 色スウォッチ --- */
+  var swatchesEl = document.getElementById("swatches");
+  function renderSwatches() {
+    swatchesEl.innerHTML = "";
+    COLORS.forEach(function (c) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "swatch" + (c === color ? " sel" : "");
+      b.style.background = c;
+      b.setAttribute("aria-label", "色 " + c);
+      b.addEventListener("click", function () {
+        color = c;
+        renderSwatches();
+        if (born) showLife(born.seed); // 色を変えると同じシードで配色が変わる
+      });
+      swatchesEl.appendChild(b);
+    });
+  }
+  renderSwatches();
+
+  /* --- 描画 --- */
+  function resize() {
+    var r = stage.getBoundingClientRect();
+    var d = window.devicePixelRatio || 1;
+    canvas.width = Math.max(1, Math.round(r.width * d));
+    canvas.height = Math.max(1, Math.round(r.height * d));
+    redraw();
+  }
+  function redraw() {
+    var W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    var all = current ? strokes.concat([current]) : strokes;
+    all.forEach(function (s) {
+      if (s.pts.length < 2) return;
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = Math.max(3, W * 0.012);
+      ctx.beginPath();
+      s.pts.forEach(function (p, i) {
+        if (i) ctx.lineTo(p.x * W, p.y * H); else ctx.moveTo(p.x * W, p.y * H);
+      });
+      ctx.stroke();
+    });
+    hint.hidden = strokes.length > 0 || !!current || !!born;
+  }
+  function posOf(ev) {
+    var r = stage.getBoundingClientRect();
+    return {
+      x: Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)),
+      y: Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)),
+    };
+  }
+  canvas.addEventListener("pointerdown", function (ev) {
+    ev.preventDefault();
+    try { canvas.setPointerCapture(ev.pointerId); } catch (e) { /* noop */ }
+    current = { color: color, pts: [posOf(ev)] };
+    redraw();
+  });
+  canvas.addEventListener("pointermove", function (ev) {
+    if (!current) return;
+    var p = posOf(ev);
+    var last = current.pts[current.pts.length - 1];
+    if (Math.hypot(p.x - last.x, p.y - last.y) < 0.004) return;
+    current.pts.push(p);
+    redraw();
+  });
+  function endStroke() {
+    if (!current) return;
+    if (current.pts.length > 1) strokes.push(current);
+    current = null;
+    redraw();
+  }
+  canvas.addEventListener("pointerup", endStroke);
+  canvas.addEventListener("pointercancel", endStroke);
+  window.addEventListener("resize", resize);
+
+  /* --- 命を吹き込む --- */
+  function showLife(seed) {
+    born = window.KakiLife.generate(strokes, null, color, seed);
+    creatureEl.innerHTML = born.svg;
+    if (stopAnim) stopAnim();
+    stopAnim = null;
+    if (!reduced) {
+      stopAnim = window.KakiLife.animate(creatureEl, born);
+    } else {
+      creatureEl.style.transform = "translate(55%, 30%)";
+    }
+    verdict.hidden = false;
+    verdict.innerHTML = "";
+    var main = document.createElement("span");
+    main.textContent = born.title + "「" + born.name + "」";
+    var sub = document.createElement("small");
+    sub.textContent = born.species + " ／ シード " + born.seed;
+    verdict.appendChild(main);
+    verdict.appendChild(sub);
+    blowBtn.textContent = "もう一度吹き込む";
+    hint.hidden = true;
+    return born;
+  }
+  function blow(seed, blowColor) {
+    var c = validColor(blowColor);
+    if (c && c !== color) { color = c; renderSwatches(); }
+    if (!strokes.length) {
+      hint.hidden = false;
+      hint.classList.remove("shake");
+      void hint.offsetWidth; // アニメーション再始動
+      hint.classList.add("shake");
+      return null;
+    }
+    var life = showLife(seed == null ? undefined : seed);
+    postToParent({
+      type: "kaki:born",
+      life: { name: life.name, title: life.title, species: life.species, seed: life.seed },
+      color: color,
+    });
+    return life;
+  }
+  function clearAll() {
+    strokes = [];
+    current = null;
+    born = null;
+    if (stopAnim) stopAnim();
+    stopAnim = null;
+    creatureEl.innerHTML = "";
+    creatureEl.style.transform = "";
+    verdict.hidden = true;
+    blowBtn.textContent = "命を吹き込む";
+    redraw();
+  }
+
+  blowBtn.addEventListener("click", function () { blow(); });
+  document.getElementById("clearBtn").addEventListener("click", clearAll);
+  document.getElementById("undoBtn").addEventListener("click", function () {
+    strokes.pop();
+    redraw();
+  });
+
+  /* --- 親からの操作（originは緩やかに、typeのみ確認） --- */
+  window.addEventListener("message", function (ev) {
+    var d = ev.data;
+    if (!d || typeof d.type !== "string") return;
+    if (d.type === "kaki:clear") clearAll();
+    else if (d.type === "kaki:blow") blow(d.seed, d.color);
+    else if (d.type === "kaki:theme") setTheme(d.theme);
+  });
+
+  resize();
+  postToParent({ type: "kaki:ready", theme: document.documentElement.getAttribute("data-theme") });
+})();
+</script>
+</body>
+</html>
