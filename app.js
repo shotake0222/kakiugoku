@@ -142,8 +142,8 @@ function updateMainBtn(){
   if(!mainBtn)return;
   var st,text;
   if(mode==='board'){st='board';text='PNGで保存';}
-  else if(hasLifeLine()){st=born?'again':'ready';text=born?'✨ もう一度キャラ誕生！':'✨ キャラ誕生！';}
-  else{st='waiting';text='線を描いたらキャラ誕生！';}
+  else if(hasLifeLine()){st=born?'again':'ready';text=born?'✨ もう一度誕生！':'✨ キャラ誕生！';}
+  else{st='waiting';text='線を描いたら誕生！';}
   if(st===mainBtnState)return;
   mainBtnState=st;
   mainBtn.textContent=text;
@@ -439,7 +439,7 @@ async function startCamera(opts){
     if(currentDeviceId){try{localStorage.setItem('kakiCamDeviceId',currentDeviceId);}catch(e){}}
     video.srcObject=camStream;video.classList.add('on');video.classList.toggle('mirror',isMirrored());
     applyVideoVisibility();
-    demoBg.style.display='none';var wb=document.getElementById('wbBg');if(wb)wb.hidden=true;camBtn.textContent='カメラ停止';flipBtn.hidden=false;var sc=document.getElementById('spaceCta');if(sc)sc.hidden=true;
+    demoBg.style.display='none';var wb=document.getElementById('wbBg');if(wb)wb.hidden=true;camBtn.textContent='⏹ カメラ停止';flipBtn.hidden=false;var sc=document.getElementById('spaceCta');if(sc)sc.hidden=true;
     hud.textContent='指先追跡を準備中… カメラに人差し指をかざしてください';
     await startHands();
   }catch(e){
@@ -453,7 +453,7 @@ async function startCamera(opts){
 }
 function stopCamera(){
   if(camStream)camStream.getTracks().forEach(function(t){t.stop()});
-  camStream=null;video.classList.remove('on');if(mode==='board'){var wb=document.getElementById('wbBg');if(wb)wb.hidden=false;demoBg.style.display='none';}else demoBg.style.display='';camBtn.textContent='📷 カメラで空間に指描き';flipBtn.hidden=true;ring.hidden=true;var sc=document.getElementById('spaceCta');if(sc&&mode==='life')sc.hidden=false;
+  camStream=null;video.classList.remove('on');if(mode==='board'){var wb=document.getElementById('wbBg');if(wb)wb.hidden=false;demoBg.style.display='none';}else demoBg.style.display='';camBtn.textContent='📷 カメラで空間に描く';flipBtn.hidden=true;ring.hidden=true;var sc=document.getElementById('spaceCta');if(sc&&mode==='life')sc.hidden=false;
   hud.textContent='📷 カメラを起動して、空間に指をかざして描こう';
 }
 camBtn.addEventListener('click',function(){if(demoOn)stopDemo(true);camStream?stopCamera():startCamera();});
@@ -737,8 +737,8 @@ function startDemo(force){
   demoOn=true;var gen=++demoGen;updateMainBtn();
   demoBar.classList.add('playing');
   var scd=document.getElementById('spaceCta');if(scd)scd.hidden=true;
-  demoText.textContent='デモ再生中';
-  demoBtn.textContent='自分で描く';
+  demoText.textContent='▶ デモ';
+  demoBtn.textContent='✋ 自分で描く';
   hud.textContent='デモ再生中。画面タップで自分で描けます。';
   (function cycle(){
     if(!demoOn||gen!==demoGen)return;
@@ -768,8 +768,8 @@ function stopDemo(clear){
   demoOn=false;demoGen++;if(demoTimer)clearTimeout(demoTimer);
   demoBar.classList.remove('playing');
   var scd2=document.getElementById('spaceCta');if(scd2&&!camStream&&mode==='life')scd2.hidden=false;
-  demoText.textContent='デモ';
-  demoBtn.textContent='デモ再生';
+  demoText.textContent='▶ デモ';
+  demoBtn.textContent='▶ 再生';
   if(clear){demoClear();setBornState(false);updateMainBtn();
     hud.textContent='どうぞ描いてみてください。タッチ／マウスで描けます。カメラ起動で指先描画もできます。';}
 }
