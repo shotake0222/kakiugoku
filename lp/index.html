@@ -4,29 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- ============================================================
-  カキウゴク LP（1ファイル完結。CSS/JSはこのファイル内＋命生成は ../life.js を流用）
+  カキウゴク LP（1ファイル完結。CSS/JSはこのファイル内＋キャラ生成は ../life.js を流用）
   ★編集箇所の目印：各セクション冒頭のコメント「編集：〜」を検索
   ★料金セクションの価格は「案」です（設計書 docs/monetization.md）。確定したら数字を差し替え
-  ★デザイン：snap-card.org参考の白地・左寄せ・広い余白を骨格に、動く命と色で楽しさを前面に
+  ★デザイン：snap-card.org参考の白地・左寄せ・広い余白を骨格に、動くキャラと色で楽しさを前面に
   ============================================================ -->
 <!-- 編集：title / meta description -->
 <title>カキウゴク｜指で描いたモノが、動き出す。カメラお絵かき</title>
-<meta name="description" content="指で描いた線が命になって動き出す。命の図鑑・育成・進化・対戦、空間上のProcreate級Proスタジオ、AI補正、QRでみんなで描く。登録不要・無料、映像は端末内処理。">
+<meta name="description" content="指で描いた線がキャラになって動き出す。キャラ図鑑・育成・進化・対戦、空間上のProcreate級Proスタジオ、AI補正、QRでみんなで描く。登録不要・無料、映像は端末内処理。">
 <link rel="canonical" href="https://kakiugoku.pages.dev/lp/">
 <meta property="og:title" content="カキウゴク｜指で描いたモノが、動き出す">
-<meta property="og:description" content="指で描いた線に命を吹き込もう。生まれる命は無限。登録不要・無料。">
+<meta property="og:description" content="指で描いた線からキャラを誕生させよう。生まれるキャラは無限。登録不要・無料。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kakiugoku.pages.dev/lp/">
 <meta property="og:image" content="https://kakiugoku.pages.dev/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="カキウゴク｜指で描いたモノが、動き出す">
-<meta name="twitter:description" content="指で描いた線に命を吹き込むカメラお絵かき。生まれる命は無限。登録不要・無料。">
+<meta name="twitter:description" content="指で描いた線からキャラを誕生させるカメラお絵かき。生まれるキャラは無限。登録不要・無料。">
 <meta name="twitter:image" content="https://kakiugoku.pages.dev/og.png">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <style>
 /* 編集：デザイン骨格は snap-card.org LP 参考（白地・大きな見出し・余白広め）。
-   その上に、動く命・カラフルなアクセント・図解カードで「楽しそう」を前面に出す */
+   その上に、動くキャラ・カラフルなアクセント・図解カードで「楽しそう」を前面に出す */
 :root{--ink:#14213d;--paper:#ffffff;--accent:#e4572e;--sun:#f2b705;--teal:#1b998b;--pink:#ef476f;--sky:#118ab2;--violet:#7b5ea7;--card:#fff;--muted:#5b6b7a;--line:#e3e8ee;--soft:#f6f8fa}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
@@ -40,7 +40,7 @@ a{color:var(--ink)}
 .site-head nav a{text-decoration:none;font-weight:700}
 .site-head nav a:hover{color:var(--accent)}
 
-/* --- ヒーロー：線が描かれて命が生まれるステージ --- */
+/* --- ヒーロー：線が描かれてキャラが生まれるステージ --- */
 .hero{position:relative;text-align:left;padding:34px 0 26px}
 .hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,#ffe3b3 3px,transparent 3.5px),radial-gradient(circle,#cdeef5 3px,transparent 3.5px),radial-gradient(circle,#ffd6e0 3px,transparent 3.5px);background-size:120px 120px,160px 160px,200px 200px;background-position:0 0,60px 80px,30px 140px;opacity:.55;pointer-events:none}
 .hero>*{position:relative}
@@ -102,7 +102,7 @@ a{color:var(--ink)}
 .step h3{margin:6px 0;color:var(--ink);font-size:18px}
 .step p{margin:0;font-size:14px;color:#43566a}
 
-/* 命ギャラリー（life.js実生成） */
+/* キャラギャラリー（life.js実生成） */
 .gallery-head{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:8px}
 .regen-btn{background:var(--ink);color:#fff;border:0;font:inherit;font-size:15px;font-weight:900;border-radius:999px;padding:12px 28px;cursor:pointer;box-shadow:0 8px 18px rgba(20,33,61,.25);transition:transform .15s}
 .regen-btn:hover{transform:translateY(-2px) rotate(-1deg)}
@@ -277,7 +277,7 @@ details[open] summary::before{content:"Q"}
 }
 html,body{overflow-x:hidden}img,svg{max-width:100%}
 </style>
-<link rel="stylesheet" href="../billing.css?v=20261230a"></head>
+<link rel="stylesheet" href="../billing.css?v=20261230a"><script src="/analytics-config.js?v=20261230a"></script><script src="/analytics.js?v=20261230a"></script></head>
 <body>
 <div class="progress" id="progress" aria-hidden="true"></div><div class="rainbow-bar" aria-hidden="true"></div>
 <div class="wrap">
@@ -290,14 +290,14 @@ html,body{overflow-x:hidden}img,svg{max-width:100%}
 <!-- 編集：ヒーローの訴求文とCTA -->
 <section class="hero">
   <span class="kicker">カメラお絵かき</span>
-  <h1>指で描いたモノが、<span class="accent">動き出す。</span><br>生まれる命は<span class="u">無限</span>。</h1>
-  <p class="lead">指で描いた線そのものが体になって、命が生まれる。色も名前も動きも、毎回ちがう。</p>
-  <div class="chips"><span>登録不要</span><span>無料</span><span>命の図鑑・対戦</span><span>Proスタジオ</span><span>映像は端末内処理</span><span>特許取得済みのカメラ重畳技術</span></div>
+  <h1>指で描いたモノが、<span class="accent">動き出す。</span><br>生まれるキャラは<span class="u">無限</span>。</h1>
+  <p class="lead">指で描いた線そのものが体になって、キャラが生まれる。色も名前も動きも、毎回ちがう。</p>
+  <div class="chips"><span>登録不要</span><span>無料</span><span>キャラ図鑑・対戦</span><span>Proスタジオ</span><span>映像は端末内処理</span><span>特許取得済みのカメラ重畳技術</span></div>
   <a class="cta" href="../" data-toast="本体へ移動します。指で描いてみよう">今すぐ描いてみる</a>
   <span class="cta-note">インストール不要。ブラウザですぐ遊べます。</span>
 
-  <!-- 編集：ヒーローのアニメーションステージ（線描画→命誕生。命はlife.jsで実生成） -->
-  <div class="stage" id="stage" aria-label="指で描いた線から命が生まれるアニメーション">
+  <!-- 編集：ヒーローのアニメーションステージ（線描画→キャラ誕生。キャラはlife.jsで実生成） -->
+  <div class="stage" id="stage" aria-label="指で描いた線からキャラが生まれるアニメーション">
     <span class="stage-label">指で描くと…</span>
     <span class="born-name" id="born-name"></span>
     <div class="ground" aria-hidden="true"></div>
@@ -313,16 +313,16 @@ html,body{overflow-x:hidden}img,svg{max-width:100%}
     <span class="sparkle" style="right:12%;top:34%;font-size:19px;animation-delay:1s" aria-hidden="true">✦</span>
     <canvas class="mini-draw" id="mini-draw" aria-label="ここで実際に描けるミニ体験キャンバス"></canvas>
   </div>
-  <!-- 編集：ヒーロー内ミニ体験（タッチ/マウスで描く→命誕生） -->
+  <!-- 編集：ヒーロー内ミニ体験（タッチ/マウスで描く→キャラ誕生） -->
   <div class="mini-bar">
     <button class="mini-btn" id="mini-start" type="button">ここで描いてみる</button>
-    <button class="mini-btn primary" id="mini-born" type="button" hidden>命を吹き込む</button>
+    <button class="mini-btn primary" id="mini-born" type="button" hidden>誕生！</button>
     <button class="mini-btn" id="mini-clear" type="button" hidden>消す</button>
     <span class="mini-hint" id="mini-hint">ここでそのまま試せます。</span>
   </div>
-  <div class="scroll-cue"><span class="arr" aria-hidden="true">↓</span>生まれる命を見てみる</div>
+  <div class="scroll-cue"><span class="arr" aria-hidden="true">↓</span>生まれるキャラを見てみる</div>
 </section>
-<!-- 編集：命のパレード（life.js実生成が横切る演出） -->
+<!-- 編集：キャラのパレード（life.js実生成が横切る演出） -->
 <div class="parade" aria-hidden="true"><div class="parade-track" id="parade-track"></div></div>
 
 <!-- 編集：遊び方ステップ -->
@@ -346,16 +346,16 @@ html,body{overflow-x:hidden}img,svg{max-width:100%}
     <div class="step">
       <span class="step-num">3</span>
       <svg viewBox="0 0 96 72" aria-hidden="true"><path d="M48 8 L56 30 L79 30 L61 44 L68 66 L48 52 L28 66 L35 44 L17 30 L40 30 Z" fill="#f2b705" stroke="#173f5f" stroke-width="3" stroke-linejoin="round"/></svg>
-      <h3>命を吹き込む</h3>
-      <p>線が命になって、動き出す。</p>
+      <h3>キャラ誕生！</h3>
+      <p>線がキャラになって、動き出す。</p>
     </div>
   </div>
 </section>
 
-<!-- 編集：命ギャラリー（life.jsで実際にランダム生成。再生成ボタン／カードタップで入れ替え） -->
+<!-- 編集：キャラギャラリー（life.jsで実際にランダム生成。再生成ボタン／カードタップで入れ替え） -->
 <section class="card reveal" id="gallery">
   <span class="sec-kicker" style="background:var(--pink)">INFINITE LIVES</span>
-  <h2>生まれる命は<span class="hl">無限</span></h2>
+  <h2>生まれるキャラは<span class="hl">無限</span></h2>
   <p class="sub">このページで実際に生成中。タップで生まれ直します。</p>
   <div class="gallery-head">
     <span class="chips" style="margin:0"><span>色も無限</span><span>名前も無限</span><span>動きも無限</span><span>AI補正で円も線もきれいに</span><span>空間上のProcreate級Proスタジオ</span></span>
@@ -365,18 +365,18 @@ html,body{overflow-x:hidden}img,svg{max-width:100%}
 </section>
 
 
-<!-- 編集：命の図鑑・育成・進化・対戦・合体・季節イベント -->
+<!-- 編集：キャラ図鑑・育成・進化・対戦・合体・季節イベント -->
 <section class="card reveal" id="zukan">
   <span class="sec-kicker" style="background:var(--teal)">COLLECT &amp; BATTLE</span>
   <h2>集めて、育てて、<span class="hl">戦わせる</span></h2>
-  <p class="sub">生まれた命は図鑑に残ります。世界に1匹、あなたの命。</p>
+  <p class="sub">生まれたキャラは図鑑に残ります。世界に1匹、あなたのキャラ。</p>
   <ul class="howto">
-    <li><span class="dot">図鑑</span><b>命の図鑑に集まる</b><span class="tx">名前・種別・命の種まで自動記録。</span></li>
+    <li><span class="dot">図鑑</span><b>キャラ図鑑に集まる</b><span class="tx">名前・種別・キャラの種まで自動記録。</span></li>
     <li><span class="dot">進化</span><b>育てて進化</b><span class="tx">幼体から最終進化体へ。姿が変わる。</span></li>
     <li><span class="dot">対戦</span><b>対戦・合体</b><span class="tx">速さ・力・愛嬌でバトル。2体を合体も。</span></li>
     <li><span class="dot">季節</span><b>季節イベント</b><span class="tx">正月・夏・ハロウィンで称号と背景が変化。</span></li>
   </ul>
-  <p class="gallery-note"><a href="/#zukan-card">命の図鑑を開く →</a></p>
+  <p class="gallery-note"><a href="/#zukan-card">キャラ図鑑を開く →</a></p>
 </section>
 
 <!-- 編集：ホワイトボード訴求 -->
@@ -428,7 +428,7 @@ html,body{overflow-x:hidden}img,svg{max-width:100%}
     <div class="price">
       <div class="plan">無料</div>
       <div class="amount">0<small>円</small></div>
-      <ul><li>描画・命吹き込み無制限</li><li>静止画保存・X共有</li></ul>
+      <ul><li>描画・キャラ誕生無制限</li><li>静止画保存・X共有</li></ul>
     </div>
     <div class="price">
       <div class="plan">単発パス</div>
@@ -487,14 +487,14 @@ html,body{overflow-x:hidden}img,svg{max-width:100%}
   <h2>よくある質問</h2>
   <details><summary>映像は送信されますか？</summary><p>されません。端末内だけで処理します。</p></details>
   <details><summary>カメラなしでも遊べますか？</summary><p>遊べます。タッチ・マウスで描けます。</p></details>
-  <details><summary>命は残りますか？</summary><p>図鑑に自動で集まります。育成・進化・対戦・合体ができます。</p></details>
+  <details><summary>キャラは残りますか？</summary><p>図鑑に自動で集まります。育成・進化・対戦・合体ができます。</p></details>
   <details><summary>登録は必要ですか？</summary><p>不要です。無料でそのまま遊べます。詳しくは<a href="../guide/">使い方ガイド</a>へ。</p></details>
 </section>
 
 <!-- 編集：まとめCTA -->
 <section class="card final reveal">
-  <h2>あなたの指先から、命が生まれる。</h2>
-  <p>次に生まれる命は、誰にも分かりません。</p>
+  <h2>あなたの指先から、キャラが生まれる。</h2>
+  <p>次に生まれるキャラは、誰にも分かりません。</p>
   <a class="cta big" href="../" data-toast="本体へ移動します。指で描いてみよう">今すぐ描いてみる</a>
   <span class="cta-note">登録不要・無料</span>
   
@@ -515,7 +515,7 @@ html,body{overflow-x:hidden}img,svg{max-width:100%}
   <p>運営：Straid（屋号）／ <a href="mailto:s-takebayashi@straid.jp">s-takebayashi@straid.jp</a></p>
 </footer>
 
-<div class="sticky-cta" id="sticky-cta"><span class="tx">指で描くと命が生まれる<br>登録不要・無料</span><a href="../">今すぐ描く</a></div>
+<div class="sticky-cta" id="sticky-cta"><span class="tx">指で描くとキャラが生まれる<br>登録不要・無料</span><a href="../">今すぐ描く</a></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="../life.js"></script>
 <script>
@@ -545,7 +545,7 @@ document.querySelectorAll(".reveal").forEach(function(el){
   if(io)io.observe(el);else el.classList.add("in");
 });
 
-/* --- サンプル線画（命のタネ）。形を変えると生まれる命も変わる --- */
+/* --- サンプル線画（キャラのタネ）。形を変えると生まれるキャラも変わる --- */
 function pts(list){return{pts:list.map(function(p){return{x:p[0],y:p[1]};})};}
 function ellipse(cx,cy,rx,ry,n){var a=[];for(var i=0;i<=n;i++){var t=i/n*Math.PI*2;a.push([cx+Math.cos(t)*rx,cy+Math.sin(t)*ry]);}return pts(a);}
 function blob(seed){var a=[],n=26;for(var i=0;i<=n;i++){var t=i/n*Math.PI*2;var r=70+Math.sin(t*3+seed)*22+Math.cos(t*5+seed*2)*12;a.push([150+Math.cos(t)*r*1.25,105+Math.sin(t)*r*.8]);}return pts(a);}
@@ -571,7 +571,7 @@ function makeLife(i){
   return window.KakiLife.generate(shape,null,color);
 }
 
-/* --- 命ギャラリー --- */
+/* --- キャラギャラリー --- */
 var grid=document.getElementById("gallery-grid");
 var N=8;
 function renderCard(i,life){
@@ -582,7 +582,7 @@ function renderCard(i,life){
   b.innerHTML='<span class="art">'+life.svg+'</span>'+
     '<span class="nm">'+life.title+" "+life.name+'</span>'+
     '<span class="sp">'+life.species+'</span>'+
-    '<span class="seed">命の種 #'+life.seed.toString(16)+'</span>';
+    '<span class="seed">キャラの種 #'+life.seed.toString(16)+'</span>';
   b.addEventListener("click",function(){
     var nl=makeLife(i+Math.floor(Math.random()*SEED_SHAPES.length));
     var nb=renderCard(i,nl);
@@ -599,10 +599,10 @@ function renderGallery(){
 renderGallery();
 var regen=document.getElementById("regen-all");
 if(regen)regen.addEventListener("click",function(){
-  renderGallery();toast("新しい命たちが生まれました");
+  renderGallery();toast("新しいキャラたちが生まれました");
 });
 
-/* --- ヒーロー：線が描かれて命が生まれるループ --- */
+/* --- ヒーロー：線が描かれてキャラが生まれるループ --- */
 var stage=document.getElementById("stage");
 var path=document.getElementById("draw-path");
 var dot=document.getElementById("finger-dot");
@@ -641,7 +641,7 @@ function heroCycle(){
     var pt=path.getPointAtLength(len*p);
     dot.setAttribute("cx",pt.x);dot.setAttribute("cy",pt.y);
     if(p<1){requestAnimationFrame(drawStep);return;}
-    /* 2) 命が誕生して動き出す */
+    /* 2) キャラが誕生して動き出す */
     dot.style.opacity="0";
     creature.style.transition="opacity .45s";
     creature.style.opacity="1";
@@ -696,7 +696,7 @@ function confetti(host){
     (function(el){setTimeout(function(){el.remove();},2300);})(c);
   }
 }
-/* パレード：実生成の命が横切る（2周分並べてループ） */
+/* パレード：実生成のキャラが横切る（2周分並べてループ） */
 var track=document.getElementById("parade-track");
 if(track&&window.KakiLife){
   var html="";
@@ -706,7 +706,7 @@ if(track&&window.KakiLife){
   }
   track.innerHTML=html;
 }
-/* ミニ体験：ステージ上で描く→命誕生 */
+/* ミニ体験：ステージ上で描く→キャラ誕生 */
 var mini=document.getElementById("mini-draw");
 var miniStart=document.getElementById("mini-start");
 var miniBorn=document.getElementById("mini-born");
@@ -730,7 +730,7 @@ if(mini&&miniStart){
   miniStart.addEventListener("click",function(){
     stage.classList.add("drawing");miniResize();miniRedraw();
     miniStart.hidden=true;miniBorn.hidden=false;miniClear.hidden=false;
-    miniHint.textContent="ステージの中で描いてみよう。描けたら「命を吹き込む」。";
+    miniHint.textContent="ステージの中で描いてみよう。描けたら「誕生！」。";
     toast("描いてみよう");
   });
   mini.addEventListener("pointerdown",function(e){drawing=true;cur={pts:[miniPos(e)]};strokes.push(cur);mini.setPointerCapture(e.pointerId);miniRedraw();});
