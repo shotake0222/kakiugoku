@@ -31,6 +31,14 @@ header{position:sticky;top:0;z-index:50;background:rgba(255,250,240,.94);backdro
 .head-in{max-width:1160px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
 .logo{color:var(--ink);text-decoration:none;font-weight:900;font-size:20px;display:flex;align-items:center;gap:10px}
 .logo-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--red),var(--gold));display:grid;place-items:center;color:#fff;font-size:17px;font-weight:900;box-shadow:3px 3px 0 var(--ink)}
+.logo-img{width:40px;height:40px;display:block;border-radius:9px;flex:none;box-shadow:3px 3px 0 var(--ink)}
+.hero-logo{display:flex;align-items:center;gap:12px;margin:0 0 18px;font-weight:900;font-size:26px;color:var(--ink)}
+.hero-logo img{width:64px;height:64px;border-radius:14px;display:block;box-shadow:4px 4px 0 var(--ink)}
+.hero-logo small{display:block;font-size:11px;font-weight:800;color:var(--red);letter-spacing:.24em}
+.foot-logo{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-weight:900;font-size:20px;color:#fff;text-decoration:none}
+.foot-logo img{width:44px;height:44px;border-radius:10px;display:block}
+.foot-logo small{display:block;font-size:10px;font-weight:800;color:var(--gold);letter-spacing:.24em}
+@media(max-width:480px){.hero-logo{font-size:22px}.hero-logo img{width:52px;height:52px}}
 .logo small{display:block;font-size:10px;font-weight:800;color:var(--red);letter-spacing:.24em}
 header nav{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;align-items:center}
 header nav a{color:var(--ink);text-decoration:none;font-weight:700}
@@ -164,7 +172,7 @@ footer a{color:#fff;font-weight:700}
 <body>
 <header>
   <div class="head-in">
-    <a class="logo" href="/business/"><span class="logo-mark">描</span><span>カキウゴク<small>FOR BUSINESS</small></span></a>
+    <a class="logo" href="/business/"><img class="logo-img" src="/logo.svg" alt="" width="40" height="40"><span>カキウゴク<small>FOR BUSINESS</small></span></a>
     <nav>
       <a href="#usecases">活用場面</a>
       <a href="#cms">CMS・計測・SDK</a>
@@ -181,6 +189,7 @@ footer a{color:#fff;font-weight:700}
   <div class="hero">
     <div class="hero-in">
       <div>
+        <p class="hero-logo"><img src="/logo.svg" alt="カキウゴクのロゴ" width="64" height="64"><span>カキウゴク<small>FOR BUSINESS</small></span></p>
         <p class="kicker">法人向けプラン</p>
         <h1>描く体験を、<span class="gold">集客と業務</span>の現場へ。</h1>
         <p class="lead">集客体験・サイネージ・ホワイトボード・印刷出力を、ブラウザで開くだけで。CMSで複数台を管理し、効果は数字で確認できます。</p>
@@ -452,6 +461,7 @@ footer a{color:#fff;font-weight:700}
 
 <footer>
   <div class="foot-in">
+    <a class="foot-logo" href="/business/"><img src="/logo.svg" alt="" width="44" height="44"><span>カキウゴク<small>FOR BUSINESS</small></span></a>
     <span>カメラ重畳技術：特許第7416500号／第7503872号<br>カキウゴク（KAKIUGOKU）法人向け／運営：Straid（屋号）／<a href="mailto:s-takebayashi@straid.jp">s-takebayashi@straid.jp</a></span>
     <span><a href="/">個人向けトップ</a>　<a href="/lp/">個人向けLP</a>　<a href="/privacy/">プライバシーポリシー</a>　<a href="/terms/">利用規約</a></span>
   </div>
