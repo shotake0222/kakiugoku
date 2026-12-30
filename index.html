@@ -17,9 +17,8 @@
 <meta name="twitter:image" content="https://kakiugoku.pages.dev/og.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css?v=20261230c">
+<link rel="stylesheet" href="/style.css?v=20261230d">
 <link rel="stylesheet" href="/zukan.css?v=20261230a">
-<link rel="stylesheet" href="/pro.css?v=20261230a">
 <link rel="stylesheet" href="/billing.css?v=20261230a">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"カキウゴク","url":"https://kakiugoku.pages.dev/","applicationCategory":"EntertainmentApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"カメラ映像の上に指で描いた線からキャラを誕生させ、色付きイラストになって動き出す無料Webサービス。"}
@@ -27,8 +26,8 @@
 <script src="/analytics-config.js?v=20261230a"></script><script src="/analytics.js?v=20261230a"></script><meta name="google-site-verification" content="zG5eIRFqbqII1zuxJyGBaZlLoILbCbIsNQlqdzFOaLI"></head>
 <body>
 <header class="site-head">
-  <a class="logo" href="/"><img class="logo-img" src="/logo.svg" alt="" width="40" height="40">カキウゴク</a>
-  <nav><a href="/guide/">使い方</a><a href="#zukan">キャラ図鑑</a><a href="/business/">法人の方へ</a><a href="/developers/">開発者向け</a></nav>
+  <a class="logo" href="/"><img class="logo-img" src="/logo.svg" alt="" width="30" height="30">カキウゴク</a>
+  <nav><a href="/guide/">使い方</a><a href="#zukan-card">図鑑</a><a href="/business/">法人</a></nav>
 </header>
 
 <main>
@@ -36,12 +35,7 @@
   <div><strong>カキウゴク 法人モード</strong><span>ホワイトボード／ディスプレイ／みんなで書く・見る／印刷・シート出力</span></div>
   <nav><a href="/?display=1&amp;business=1">ディスプレイ</a><a href="/business/">法人プラン</a><a href="/">個人向けへ</a></nav>
 </div>
-<section class="hero">
-  <p class="hero-logo"><img src="/logo.svg" alt="カキウゴクのロゴ" width="64" height="64">カキウゴク</p>
-  <h1>描いた線が、<span class="accent">動き出す。</span></h1>
-  <p class="lead">台所のカウンターでも、机の上でも。カメラに向かって指で描くと、線の形からキャラを判定して、色付きイラストになって画面の中を走り・飛び・泳ぎ出します。</p>
-  <div class="chips"><span>登録不要</span><span>無料</span><span>カメラなしでも試せる</span><span>みんなで見る観覧リンク</span><span>映像は端末内処理</span><span>AI補正で円も線もきれいに</span><span>空間上のProcreate級Proスタジオ</span><span>近似キャラ変換2615種</span></div>
-</section>
+<h1 class="sr-only">カキウゴク｜指で描いた線からキャラが生まれて動き出すカメラお絵かき</h1>
 
 <section class="stage-wrap" aria-label="カキウゴク体験画面">
   <div class="mode-tabs" role="tablist" aria-label="モード切替">
@@ -51,8 +45,8 @@
   </div>
   <div class="view-banner" id="viewBanner" hidden></div>
   <div class="demo-bar" id="demoBar">
-    <span id="demoText">まずはカメラで空間に指描き。デモはそのまま見られます</span>
-    <button id="demoBtn" type="button">自分で描く</button>
+    <span id="demoText">デモ</span>
+    <button id="demoBtn" type="button">デモ再生</button>
   </div>
   <div class="stage" id="stage">
     <div class="demo-bg" id="demoBg" aria-hidden="true">
@@ -76,11 +70,10 @@
     <div class="finger-ring" id="fingerRing" hidden></div>
     <div class="hud" id="hud">📷 カメラを起動して、空間に指をかざして描こう</div>
     <div class="space-cta" id="spaceCta">
-      <p class="space-cta-title">空間に、指で描く。</p>
       <p class="space-cta-guide">人差し指を伸ばす＝描く／曲げる＝止める</p>
-      <button id="spaceCamBtn" class="space-cam-btn" type="button">📷 カメラで空間に指描きを始める</button>
-      <p class="space-cta-note" id="spaceCtaNote">カメラ映像は端末内処理で送信されません</p>
-      <button id="touchDrawBtn" class="touch-draw-btn" type="button">カメラなしで画面をなぞって描く</button>
+      <button id="spaceCamBtn" class="space-cam-btn" type="button">📷 カメラで空間に指描き</button>
+      <p class="space-cta-note" id="spaceCtaNote" hidden></p>
+      <button id="touchDrawBtn" class="touch-draw-btn" type="button">画面をなぞって描く</button>
     </div>
     <div class="verdict" id="verdict" hidden></div>
     <div class="similar-box" id="similarBox" hidden></div>
@@ -129,37 +122,17 @@
   </div>
 
   <div class="action-bar">
-    <button id="mainBtn" class="main-btn" type="button">誕生！</button>
-    <div class="next-bar" id="nextBar" hidden>
-      <button id="nextDraw" type="button">✏️ もう一度描く</button>
-      <button id="nextChange" type="button">🔀 別のキャラ</button>
-      <button id="nextShare" type="button">📸 証拠写真</button>
-      <a href="#zukan-card">📖 図鑑</a>
-    </div>
-    <div class="sub-btns">
-      <button id="camBtn" type="button">📷 カメラで空間に指描き</button>
-      <button id="flipBtn" type="button" hidden>カメラ切替</button>
-      <button id="undoBtn" type="button">ひとつ戻す</button>
-      <button id="clearBtn" type="button">消す</button>
-      <button id="changeBtn" type="button" hidden>別のキャラに変える</button>
-      <button id="shareBtn" type="button" hidden>証拠写真をXに晒す</button>
-      <button id="videoBtn" type="button" hidden>🎬 動画で残す</button>
-      <button id="hiresBtn" type="button" hidden>高解像度静止画</button>
-      <button id="printBtn" type="button">🖨 印刷・シート出力</button>
-    </div>
-    <div class="tool-row">
-      <span class="tool-label">色</span>
-      <div class="swatches" id="swatches"></div>
-      <label class="tool-label" for="widthRange">太さ</label>
-      <input id="widthRange" type="range" min="3" max="18" value="7">
-    </div>
-    <div class="tool-row correct-row" role="group" aria-label="AI補正">
-      <span class="tool-label">AI補正</span>
-      <button type="button" class="correct-btn" data-correct="off">オフ</button>
-      <button type="button" class="correct-btn" data-correct="weak">弱</button>
-      <button type="button" class="correct-btn sel" data-correct="strong">強</button>
-      <button type="button" class="correct-btn" id="symBtn" aria-pressed="false">左右対称</button>
-      <span class="correct-note" id="correctNote">円は正円、線はまっすぐに整えます</span>
+    <div class="palette-bar">
+      <div class="palette" id="swatches" role="group" aria-label="色パレット"></div>
+      <div class="palette-side">
+        <div class="width-presets" role="group" aria-label="線の太さ">
+          <button type="button" class="width-btn" data-w="3" aria-label="細い線"><span style="width:5px;height:5px"></span></button>
+          <button type="button" class="width-btn sel" data-w="7" aria-label="ふつうの線"><span style="width:10px;height:10px"></span></button>
+          <button type="button" class="width-btn" data-w="12" aria-label="太い線"><span style="width:16px;height:16px"></span></button>
+          <button type="button" class="width-btn" data-w="18" aria-label="極太の線"><span style="width:23px;height:23px"></span></button>
+        </div>
+        <button id="eraserBtn" class="eraser-btn" type="button" aria-pressed="false">⌫ 消しゴム</button>
+      </div>
     </div>
     <div class="wb-tools" id="wbTools" hidden>
       <div class="tool-row">
@@ -178,7 +151,62 @@
         <button id="wbShare" type="button">共有</button>
         <button id="wbCopy" type="button">コピー</button>
       </div>
-      <p class="hint">どこでもホワイトボード：会議では資料の写真に直接書き込み、現場では実物を撮って丸付け。カメラを起動すれば指先でも描けます。保存はPNG書き出し・共有・コピー対応。</p>
+    </div>
+    <div class="util-row">
+      <button id="undoBtn" type="button">↩ 戻す</button>
+      <button id="clearBtn" type="button">🗑 消す</button>
+      <button id="menuBtn" type="button" aria-expanded="false" aria-controls="menuSheet">⋯ メニュー</button>
+    </div>
+    <button id="mainBtn" class="main-btn is-waiting" type="button">線を描いたらキャラ誕生！</button>
+    <div class="next-bar" id="nextBar" hidden>
+      <button id="nextDraw" type="button">✏️ もう一度描く</button>
+      <button id="nextChange" type="button">🔀 別のキャラ</button>
+      <button id="nextShare" type="button">📸 証拠写真</button>
+      <a href="#zukan-card">📖 図鑑</a>
+    </div>
+    <div class="menu-sheet" id="menuSheet" hidden>
+      <div class="sub-btns">
+        <button id="camBtn" type="button">📷 カメラで空間に指描き</button>
+        <button id="flipBtn" type="button" hidden>カメラ切替</button>
+        <button id="changeBtn" type="button" hidden>🔀 別のキャラに変える</button>
+        <button id="shareBtn" type="button" hidden>📸 証拠写真をXに晒す</button>
+        <button id="videoBtn" type="button" hidden>🎬 動画で残す</button>
+        <button id="hiresBtn" type="button" hidden>高解像度静止画</button>
+        <button id="printBtn" type="button">🖨 印刷・シート出力</button>
+      </div>
+      <div class="tool-row">
+        <label class="tool-label" for="widthRange">太さ（微調整）</label>
+        <input id="widthRange" type="range" min="3" max="18" value="7">
+      </div>
+      <div class="tool-row correct-row" role="group" aria-label="AI補正">
+        <span class="tool-label">AI補正</span>
+        <button type="button" class="correct-btn" data-correct="off">オフ</button>
+        <button type="button" class="correct-btn" data-correct="weak">弱</button>
+        <button type="button" class="correct-btn sel" data-correct="strong">強</button>
+        <button type="button" class="correct-btn" id="symBtn" aria-pressed="false">左右対称</button>
+        <span class="correct-note" id="correctNote">円は正円、線はまっすぐに整えます</span>
+      </div>
+      <div class="watch-bar">
+        <div class="perm-row" role="group" aria-label="参加者の権限">
+          <span class="tool-label">参加者</span>
+          <button id="permDraw" type="button" class="perm-btn sel">✏️ みんなで書く</button>
+          <button id="permView" type="button" class="perm-btn">👀 観覧のみ</button>
+        </div>
+        <button id="watchBtn" class="watch-btn" type="button">みんなで見る／書くリンクを発行</button>
+        <div class="watch-box" id="watchBox" hidden>
+          <canvas id="watchQr" class="watch-qr" width="264" height="264" aria-label="観覧リンクのQRコード"></canvas>
+          <p class="watch-code" id="watchCode"></p>
+          <p class="watch-count" id="watchCount"></p>
+          <div class="watch-row">
+            <input id="watchUrl" type="text" readonly aria-label="観覧リンク">
+            <button id="watchCopy" type="button">コピー</button>
+            <button id="watchShare" type="button">共有</button>
+          </div>
+          <p class="hint">周りの人はQRを読むかリンクを開くだけで参加できます。権限は発行後も上のボタンで切り替えられます。カメラ映像は送らず、線の座標だけを送ります。ルームは一時利用（約2時間で消えます）。</p>
+        </div>
+        <p class="hint" id="watchMsg" hidden></p>
+      </div>
+      <p class="hint" id="hint">描き方：カメラに向かって人差し指を伸ばして空間をなぞると線が描けます。指を曲げると止まります。画面をなぞる描き方もできます。カメラ映像は端末内処理で送信されません。</p>
     </div>
     <div class="print-panel" id="printPanel" hidden>
       <h2>印刷・シート出力</h2>
@@ -196,29 +224,7 @@
       </div>
       <button id="printClose" type="button" class="print-close">閉じる</button>
     </div>
-    <p class="hint" id="hint">描き方：カメラに向かって人差し指を伸ばして空間をなぞると線が描けます。指を曲げると止まります。画面をなぞる描き方は補助です。</p>
   </div>
-  <div class="watch-bar">
-    <div class="perm-row" role="group" aria-label="参加者の権限">
-      <span class="tool-label">参加者</span>
-      <button id="permDraw" type="button" class="perm-btn sel">✏️ みんなで書く</button>
-      <button id="permView" type="button" class="perm-btn">👀 観覧のみ</button>
-    </div>
-    <button id="watchBtn" class="watch-btn" type="button">みんなで見る／書くリンクを発行</button>
-    <div class="watch-box" id="watchBox" hidden>
-      <canvas id="watchQr" class="watch-qr" width="264" height="264" aria-label="観覧リンクのQRコード"></canvas>
-      <p class="watch-code" id="watchCode"></p>
-      <p class="watch-count" id="watchCount"></p>
-      <div class="watch-row">
-        <input id="watchUrl" type="text" readonly aria-label="観覧リンク">
-        <button id="watchCopy" type="button">コピー</button>
-        <button id="watchShare" type="button">共有</button>
-      </div>
-      <p class="hint">周りの人はQRを読むかリンクを開くだけで参加できます。「みんなで書く」なら全員が描き込めて全員に同期し、「観覧のみ」なら見るだけです。権限は発行後も上のボタンで切り替えられます。カメラ映像は送らず、線の座標だけを送ります。ルームは一時利用（約2時間で消えます）。</p>
-    </div>
-    <p class="hint" id="watchMsg" hidden></p>
-  </div>
-
 </section>
 
 <section class="card" id="zukan-card">
@@ -268,7 +274,7 @@
   <details><summary>周りの人と一緒に見たり書いたりできますか？</summary><p>「みんなで見る／書くリンクを発行」を押すとQRコードとリンクが作られます。周りの人は読む／開くだけで参加でき、「みんなで書く」なら全員がホワイトボードにもキャラモードにも描き込めて、全員の線が全員に同期します。共同で描いた線からキャラも生まれます。「観覧のみ」に切り替えれば見るだけにもできます。参加者ごとに色が自動で割り当てられます。カメラ映像は送らず、線の座標だけを送ります。</p></details>
   <details><summary>街中や店舗のディスプレイで使えますか？</summary><p>使えます。<a href="/?display=1">ディスプレイモード（?display=1）</a>を開くと全画面表示になり、画面の前に立つ人の指先をインカメラや外付けカメラで追跡して、そのディスプレイ上に線が描けます。人がいない間はデモ再生で誘導し、無操作が続くと自動で次の人向けにリセットします。QRコードも常時表示され、来場者は自分のスマホで続きを描いたり、みんなで書くルームに参加したりできます。カメラ映像は表示しない初期設定で、線だけが画面に出ます。</p></details>
   <details><summary>描いたキャラを印刷できますか？</summary><p>できます。「印刷・シート出力」から、名前・種別・色パレット入りのデザインシート（A4）、パーツ一覧と再現用シードのキッティングシート、大判ポスター用の高解像度PNG（長辺3600px）、A4分割タイル印刷（貼り合わせ用ガイド線・番号付き）が出力できます。壁や外壁へのプリント貼付、店舗装飾、イベント配布に使えます。</p></details>
-  <details><summary>料金はかかりますか？</summary><p>描画・キャラ誕生・図鑑・対戦・Proスタジオは無料です。透かしなし動画書き出しと高解像度静止画は有料（単発300円／24時間、月額480円、年額4,800円。最初の動画1本は無料体験）。詳しくは<a href="/lp/#pricing">料金</a>と<a href="/terms/#tokushoho">特定商取引法に基づく表示</a>へ。</p></details>
+  <details><summary>料金はかかりますか？</summary><p>描画・キャラ誕生・図鑑・対戦は無料です。透かしなし動画書き出しと高解像度静止画は有料（単発300円／24時間、月額480円、年額4,800円。最初の動画1本は無料体験）。詳しくは<a href="/lp/#pricing">料金</a>と<a href="/terms/#tokushoho">特定商取引法に基づく表示</a>へ。</p></details>
 </section>
 
 <section class="card">
@@ -285,7 +291,6 @@
 </main>
 
 <footer>
-  <a class="foot-logo" href="/"><img src="/logo.svg" alt="" width="44" height="44">カキウゴク</a>
   <nav><a href="/guide/">使い方</a><a href="#zukan-card">キャラ図鑑</a><a href="/business/">法人向け</a><a href="/developers/">開発者向けAPI・SDK</a><a href="/admin/">サイネージ管理</a><a href="/about/">運営者情報</a><a href="/privacy/">プライバシーポリシー</a><a href="/terms/">利用規約</a></nav>
   <p>カメラ重畳の仕組みは特許第7416500号・第7503872号で守られています。</p>
   <p>カキウゴク（KAKIUGOKU）／運営：Straid（屋号）／<a href="mailto:s-takebayashi@straid.jp">s-takebayashi@straid.jp</a></p>
@@ -296,12 +301,11 @@
 <script src="/qr.js?v=20261230d" defer></script>
 <script src="/correct.js?v=20261230b" defer></script>
 <script src="/similar.js?v=20261230a" defer></script>
-<script src="/app.js?v=20261230k" defer></script>
+<script src="/app.js?v=20261230l" defer></script>
 <script src="/display.js?v=20261230g" defer></script>
 <script src="/print.js?v=20261230e" defer></script>
 <script src="/collection.js?v=20261230a" defer></script>
 <script src="/metrics.js?v=20261230a" defer></script>
-<script src="/pro.js?v=20261230a" defer></script>
 <script src="/billing.js?v=20261230a" defer></script>
 <script>window.addEventListener('DOMContentLoaded',function(){if(window.KakiZukan)window.KakiZukan.mount(document.getElementById('zukan'));});</script>
 </body>
