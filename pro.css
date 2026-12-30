@@ -1,0 +1,52 @@
+/* カキウゴク Proスタジオ：空間上のProcreate級プロ描画UI */
+.pro-toggle{margin-top:10px;width:100%;padding:13px;border:0;border-radius:999px;cursor:pointer;
+  background:linear-gradient(90deg,#7b4ba8,#e5488c,#e4572e);color:#fff;font-weight:800;font-size:16px;
+  box-shadow:0 6px 18px rgba(123,75,168,.35)}
+.pro-toggle.on{background:linear-gradient(90deg,#173f5f,#1b998b)}
+body.business-mode .pro-toggle{background:#173f5f;box-shadow:none}
+.stage.pro-on #draw{visibility:hidden}
+.pro-stack{position:absolute;inset:0;overflow:hidden;touch-action:none;z-index:5}
+.pro-view{position:absolute;inset:0;transform-origin:50% 50%}
+.pro-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pro-guide{pointer-events:none}
+.pro-ui{position:absolute;inset:0;z-index:6;pointer-events:none;font-size:12px}
+.pro-ui button{pointer-events:auto;cursor:pointer;border:1px solid rgba(23,63,95,.25);background:rgba(255,255,255,.94);
+  color:#173f5f;border-radius:10px;padding:7px 8px;font-weight:700;line-height:1.15}
+.pro-ui button.sel{background:#173f5f;color:#fff;border-color:#173f5f}
+body.business-mode .pro-ui button.sel{background:#24425e}
+.pro-tools{position:absolute;left:6px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;
+  max-height:96%;overflow-y:auto;scrollbar-width:none;padding:4px;background:rgba(255,248,236,.82);border-radius:14px;backdrop-filter:blur(4px)}
+.pro-tools button{min-width:52px}
+.pro-tools .ico{display:block;font-size:17px}
+.pro-sliders{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;
+  padding:10px 6px;background:rgba(255,248,236,.82);border-radius:14px;backdrop-filter:blur(4px);pointer-events:auto}
+.pro-sliders label{display:flex;flex-direction:column;align-items:center;gap:4px;color:#173f5f;font-weight:700}
+.pro-sliders input[type=range]{writing-mode:vertical-lr;direction:rtl;width:22px;height:92px;accent-color:#e4572e}
+.pro-top{position:absolute;top:6px;left:50%;transform:translateX(-50%);display:flex;gap:4px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 130px)}
+.pro-panel{position:absolute;left:70px;right:56px;bottom:8px;max-height:62%;overflow:auto;pointer-events:auto;
+  background:rgba(255,255,255,.97);border:2px solid #173f5f;border-radius:16px;padding:12px;color:#173f5f;
+  box-shadow:0 12px 32px rgba(23,63,95,.28)}
+.pro-panel h3{margin:0 0 8px;font-size:15px}
+.pro-panel .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.pro-panel select,.pro-panel input[type=text]{padding:7px;border:1px solid #b9c9d6;border-radius:8px;max-width:100%}
+.pro-layer{display:flex;gap:5px;align-items:center;padding:6px;border:1px solid #d7e2ec;border-radius:10px;margin:5px 0;background:#f7fafc}
+.pro-layer.sel{border-color:#e4572e;background:#fff3ec}
+.pro-layer .nm{flex:1;font-weight:800;min-width:70px}
+.pro-layer input[type=range]{width:74px;accent-color:#e4572e}
+.pro-swatches{display:flex;gap:5px;flex-wrap:wrap}
+.pro-sw{width:30px;height:30px;border-radius:50%!important;padding:0!important;border:2px solid #fff!important;box-shadow:0 0 0 1px #b9c9d6}
+.pro-wheel{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pro-wheel canvas{border-radius:12px;touch-action:none;pointer-events:auto}
+.pro-note{color:#5a7186;font-size:11px;line-height:1.5}
+.pro-badge{position:absolute;left:70px;bottom:8px;background:rgba(23,63,95,.88);color:#fff;border-radius:999px;padding:5px 11px;font-weight:800;pointer-events:none}
+@media(max-width:560px){
+  .pro-tools{left:4px;top:auto;bottom:4px;transform:none;flex-direction:row;max-width:calc(100% - 64px);overflow-x:auto;overflow-y:hidden}
+  .pro-tools button{min-width:46px;padding:5px 4px;font-size:10px}
+  .pro-tools .ico{font-size:15px}
+  .pro-sliders{right:4px;padding:7px 3px;gap:6px}
+  .pro-sliders input[type=range]{height:62px}
+  .pro-top{max-width:calc(100% - 16px);top:4px}
+  .pro-top button{padding:6px 6px;font-size:11px}
+  .pro-panel{left:6px;right:6px;bottom:58px;max-height:70%}
+  .pro-badge{left:6px;bottom:58px;font-size:11px}
+}

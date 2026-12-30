@@ -20,7 +20,7 @@ try{
   if(savedCorrect==='off'||savedCorrect==='weak'||savedCorrect==='strong')correctLevel=savedCorrect;
   symmetryOn=localStorage.getItem('kakiSymmetry')==='1';
 }catch(e){}
-var fingerCb=null,activityCb=null,mirrorOverride=null,videoVisible=true,currentDeviceId=null;
+var fingerCb=null,fingerPointCb=null,activityCb=null,mirrorOverride=null,videoVisible=true,currentDeviceId=null;
 function noteActivity(kind){if(activityCb)activityCb(kind);}
 function isMirrored(){return mirrorOverride!==null?mirrorOverride:facing==='user';}
 
@@ -309,6 +309,7 @@ function onHands(res){
   var drawing=(indexUp&&middleDown)||pinch;
   ring.hidden=false;ring.style.left=(x*100)+'%';ring.style.top=(y*100)+'%';
   ring.classList.toggle('drawing',drawing);
+  if(fingerPointCb)fingerPointCb({x:x,y:y,drawing:drawing,pinch:pinch,spread:Math.hypot(tip.x-thumb.x,tip.y-thumb.y)});
   if(drawing){
     if(!fingerStroke)fingerStroke=makeStroke(null);
     fingerStroke.pts.push({x:x,y:y});current=fingerStroke;redraw();
@@ -731,6 +732,16 @@ window.KakiApp={
   setMirror:function(v){mirrorOverride=(v===null||v===undefined)?null:!!v;video.classList.toggle('mirror',isMirrored());},
   isMirrored:isMirrored,
   onFinger:function(cb){fingerCb=cb;},
+  onFingerPoint:function(cb){fingerPointCb=cb;},
+  getMode:function(){return mode;},
+  toast:toast,
+  setExternalStrokes:function(list){
+    var clean=(list||[]).filter(function(s){return s&&s.pts&&s.pts.length>1;}).map(function(s){
+      return{color:s.color||color,width:s.width||7,tool:s.tool,pts:s.pts};});
+    if(mode==='board')wbStrokes=clean;else strokes=clean;
+    clean.forEach(function(s){queueWatch({t:'stroke',mode:mode,stroke:slimStroke(s)});});
+    redraw();return clean.length;
+  },
   onActivity:function(cb){activityCb=cb;},
   setCorrectLevel:setCorrectLevel,getCorrectLevel:function(){return correctLevel;},
   getPrintState:function(){return{mode:mode,born:born,strokes:strokes,wbStrokes:wbStrokes,color:color};}
