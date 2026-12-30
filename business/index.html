@@ -159,7 +159,7 @@ footer a{color:#fff;font-weight:700}
  .sticky-cta.hide{display:none}
 }
 </style>
-</head>
+<link rel="stylesheet" href="../billing.css?v=20261230a"></head>
 <body>
 <header>
   <div class="head-in">
@@ -310,7 +310,7 @@ footer a{color:#fff;font-weight:700}
         <!-- 編集：サイネージ月額の価格（案） -->
         <div class="amount">19,800<small>円／月・1台</small></div>
         <p>常設向け。アトラクト・自動リセット・QR参加・ロゴ・CMS一括配信・計測レポート込み。</p>
-        <a class="btn btn-gold" href="#contact">このプランを相談する</a>
+        <button type="button" class="buy-btn" data-checkout-plan="biz_signage_monthly">カードで申し込む</button> <a class="btn btn-gold" href="#contact">請求書払いを相談する</a>
       </div>
       <div class="card plan">
         <div class="plan-name">初期設定</div>
@@ -333,7 +333,7 @@ footer a{color:#fff;font-weight:700}
         <a class="btn btn-navy" href="#contact">相談する</a>
       </div>
     </div>
-    <p class="note">提供内容：ディスプレイモード／アトラクト／自動リセット／QR参加／ロゴ表示／利用レポート。カメラはインカメラ・外付けUSB等から選択可。価格は税別の案です。<a href="/?display=1&amp;business=1">ディスプレイモードを開く</a></p>
+    <p class="note">提供内容：ディスプレイモード／アトラクト／自動リセット／QR参加／ロゴ表示／利用レポート。カメラはインカメラ・外付けUSB等から選択可。価格は税込です。<a href="/?display=1&amp;business=1">ディスプレイモードを開く</a></p>
   </section>
 
   <section id="pricing" class="reveal">
@@ -360,6 +360,27 @@ footer a{color:#fff;font-weight:700}
     <p class="note">お支払いは請求書払い（カード／銀行振込）に対応します。印刷・シート出力は各プランに含まれます。サイネージは<a href="/admin/">管理画面（CMS＋計測）</a>付き。自社サイト・アプリへの組み込みは<a href="/developers/">開発者向けAPI・SDK</a>へ。</p>
   </section>
 
+
+  <section id="checkout" class="reveal">
+    <div class="sec-head">
+      <p class="sec-kicker">CHECKOUT</p>
+      <h2>カードで申し込む</h2>
+      <p class="sub">Stripe決済ですぐ開始。請求書払い・複数台・複数店舗は<a href="#contact">相談フォーム</a>へ。</p>
+    </div>
+    <div class="grid">
+      <div class="card plan"><div class="plan-name">サイネージ月額</div><div class="amount">19,800<small>円／月・1台</small></div><button type="button" class="buy-btn" data-checkout-plan="biz_signage_monthly">申し込む</button></div>
+      <div class="card plan"><div class="plan-name">サイネージ初期設定</div><div class="amount">29,800<small>円／1台</small></div><button type="button" class="buy-btn" data-checkout-plan="biz_signage_setup">申し込む</button></div>
+      <div class="card plan"><div class="plan-name">サイネージ イベント短期</div><div class="amount">49,800<small>円／1日・1台</small></div><button type="button" class="buy-btn" data-checkout-plan="biz_signage_event">申し込む</button></div>
+      <div class="card plan"><div class="plan-name">店舗プラン</div><div class="amount">9,800<small>円／月・1店舗</small></div><button type="button" class="buy-btn" data-checkout-plan="biz_store_monthly">申し込む</button></div>
+      <div class="card plan"><div class="plan-name">イベントプラン</div><div class="amount">29,800<small>円／1日・1会場</small></div><button type="button" class="buy-btn" data-checkout-plan="biz_event_day">申し込む</button></div>
+      <div class="card plan"><div class="plan-name">ホワイトボード チーム</div><div class="amount">980<small>円／月</small></div><button type="button" class="buy-btn" data-checkout-plan="biz_wb_team">申し込む</button></div>
+      <div class="card plan"><div class="plan-name">ホワイトボード 現場</div><div class="amount">2,980<small>円／月</small></div><button type="button" class="buy-btn" data-checkout-plan="biz_wb_site">申し込む</button></div>
+      <div class="card plan"><div class="plan-name">ホワイトボード 全社</div><div class="amount">9,800<small>円／月</small></div><button type="button" class="buy-btn" data-checkout-plan="biz_wb_company">申し込む</button></div>
+    </div>
+    <p class="note" data-billing-status></p>
+    <p class="note">価格は税込。継続課金プランはいつでも解約でき、解約後は当該期間末まで利用できます。<a href="/terms/#tokushoho">特定商取引法に基づく表示・返金について</a></p>
+  </section>
+
   <section class="reveal">
     <div class="sec-head">
       <p class="sec-kicker">FLOW</p>
@@ -383,7 +404,7 @@ footer a{color:#fff;font-weight:700}
     <details><summary>カメラ映像は外部に送信されますか？</summary><p>送信されません。端末内処理で、サイネージは映像なし（線だけ）が初期設定です。</p></details>
     <details><summary>法人画面では何ができますか？</summary><p><a href="/?business=1">法人モード画面</a>は業務機能だけを表示します。ホワイトボード・ディスプレイ・共同描画・印刷出力に絞っています。</p></details>
     <details><summary>複数台のサイネージはどう管理しますか？</summary><p><a href="/admin/">管理画面（CMS）</a>から誘導文・テーマ・稼働時間を一括配信でき、描画・QR参加などの計測レポートも確認できます。</p></details>
-    <details><summary>支払い方法は？</summary><p>請求書払いに対応します。カード／銀行振込のいずれも可能です。</p></details>
+    <details><summary>支払い方法は？</summary><p>Stripeのカード決済でそのまま申し込めます。請求書払い（銀行振込）をご希望の場合は相談フォームからお申し込みください。</p></details>
   </section>
 
   <section class="reveal">
@@ -444,5 +465,5 @@ footer a{color:#fff;font-weight:700}
   }
 })();
 </script>
-</body>
+<script src="../billing.js?v=20261230a" defer></script></body>
 </html>
