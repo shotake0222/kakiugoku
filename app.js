@@ -12,6 +12,7 @@ var COLORS=['#e4572e','#1b998b','#7b4ba8','#f2b705','#e5488c','#173f5f','#2e9e4f
 var color=COLORS[0],strokes=[],current=null,born=null,camStream=null,facing='environment',hands=null,handsBusy=false,fingerStroke=null;
 var stopAnim=null;
 var mode='life',wbStrokes=[],wbTool='pen',wbImgObj=null;
+var BUSINESS=new URLSearchParams(location.search).get('business')==='1';
 var fingerCb=null,activityCb=null,mirrorOverride=null,videoVisible=true,currentDeviceId=null;
 function noteActivity(kind){if(activityCb)activityCb(kind);}
 function isMirrored(){return mirrorOverride!==null?mirrorOverride:facing==='user';}
@@ -244,6 +245,7 @@ function onHands(res){
 var tabLife=document.getElementById('tabLife'),tabBoard=document.getElementById('tabBoard');
 var wbBg=document.getElementById('wbBg'),wbImg=document.getElementById('wbImg'),wbTools=document.getElementById('wbTools');
 function setMode(m){
+  if(BUSINESS)m='board'; /* 法人モードはホワイトボード固定（命生成の遊び要素を出さない） */
   if(demoOn&&m==='board')stopDemo(true);
   mode=m;current=null;
   queueWatch({t:'mode',mode:m});
@@ -653,7 +655,14 @@ window.KakiApp={
   getPrintState:function(){return{mode:mode,born:born,strokes:strokes,wbStrokes:wbStrokes,color:color};}
 };
 resize();
+if(BUSINESS){
+  document.body.classList.add('business-mode');
+  var bb=document.getElementById('businessBar');if(bb)bb.hidden=false;
+  demoBar.hidden=true;
+  setMode('board');
+  hud.textContent='法人モード：ホワイトボードに描けます。QR発行で参加者と共有、印刷・シート出力も使えます。';
+}
 if(isViewing)startViewing();
-else if(params.get('demo')!=='0'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)startDemo();
+else if(!BUSINESS&&params.get('demo')!=='0'&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)startDemo();
 
 })();

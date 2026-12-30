@@ -246,3 +246,22 @@ body.display-mode .hud{display:none}
   .attract-sub{font-size:14px}
   .attract{width:calc(100% - 96px);left:12px;transform:none}
 }
+
+/* ===== 法人モード（?business=1）：業務用に絞り、遊び要素を出さない ===== */
+.business-bar{display:none}
+body.business-mode{background:#eef1f4}
+body.business-mode .business-bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:#16324a;color:#fff;border-radius:8px;padding:14px 18px;margin:14px 0}
+body.business-mode .business-bar strong{font-size:17px;display:block}
+body.business-mode .business-bar span{font-size:12px;color:#b9cbda}
+body.business-mode .business-bar nav{display:flex;gap:14px;flex-wrap:wrap}
+body.business-mode .business-bar a{color:#dce8f2;font-weight:700;font-size:14px;text-decoration:none}
+body.business-mode .hero,body.business-mode .card,body.business-mode .aff-slot,body.business-mode #demoBar,
+body.business-mode #tabLife,body.business-mode #changeBtn,body.business-mode #shareBtn,
+body.business-mode .creature,body.business-mode #verdict,body.business-mode .demo-bg{display:none!important}
+body.business-mode .stage{border:2px solid #16324a;border-radius:10px;box-shadow:none;background:#fff}
+body.business-mode .hud{background:rgba(22,50,74,.92);border-radius:6px}
+body.business-mode .mode-tab{border-radius:6px;min-height:52px;font-size:15px}
+body.business-mode .main-btn{background:#16324a;box-shadow:none;border-radius:8px;min-height:64px}
+body.business-mode .sub-btns button{border:1px solid #16324a;border-radius:6px;min-height:52px}
+body.business-mode .watch-btn{border-radius:8px;min-height:56px}
+body.business-mode.display-mode .attract-main{color:#16324a}

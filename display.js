@@ -14,6 +14,12 @@ var app=window.KakiApp;
 if(!app)return;
 
 document.body.classList.add('display-mode');
+if(params.get('business')==='1'){
+  document.body.classList.add('business-mode');
+  var am=document.querySelector('.attract-main'),as=document.querySelector('.attract-sub');
+  if(am)am.textContent='指をかざして描いてみてください';
+  if(as)as.textContent='描いた線がこの画面に表示されます';
+}
 var ui=document.getElementById('displayUI');
 var attract=document.getElementById('attract');
 var qrCanvas=document.getElementById('displayQr');
