@@ -622,6 +622,21 @@ function ftGainMap(x,y,gain){
   return{x:ftClamp01(.5+(x-.5)*g),y:ftClamp01(.5+(y-.5)*g)};
 }
 function ftMapStage(x,y,va,sa,gain){var m=ftMapCover(x,y,va,sa);return ftGainMap(m.x,m.y,gain);}
+/* 理想距離（2026-12-30実機指摘「カメラから何センチ離すのが理想？明記して」）:
+   スマホから30〜50cmが目安。近すぎると手が画面からはみ出して検出が切れ、
+   遠すぎると指先ランドマークが小さくなってブレる。手首(0)→中指付け根(9)の
+   見かけの大きさ（約9cm）から距離を推定する（手の大きさ・画角で前後する目安）。 */
+function ftHandSpan(lm,va){
+  if(!lm||!lm[0]||!lm[9])return 0;
+  var a=va>0?va:4/3;
+  return Math.hypot((lm[9].x-lm[0].x)*a,lm[9].y-lm[0].y);
+}
+function ftDistanceHint(lm,va){
+  var span=ftHandSpan(lm,va);
+  if(!span)return null;
+  var cm=Math.round(8.65/span);
+  return{state:span>.32?'near':span<.15?'far':'ok',cm:cm,span:span};
+}
 /* 複数指同時描画（2026-12-30「複数指判定で一気に描けるとかはいれてもいい」）:
    人差し指・中指・薬指・小指の指先がそれぞれ独立した線になる。
    親指は手のひらを向けると自然に開いて誤描画しやすいため対象外。 */
@@ -879,6 +894,24 @@ function finishAllFingerStrokes(){
   ftState.fingers.forEach(function(fs){if(finishFingerStroke(fs))done=true;});
   return done;
 }
+/* 距離バッジ: 手の大きさから推定し、近すぎ/遠すぎの時だけ出す（EMA＋ヒステリシスでチラつき防止） */
+var distHintEl=document.getElementById('distHint'),distSpanEma=0,distState='ok';
+function updateDistHint(lm,va){
+  if(!distHintEl)return;
+  if(!lm){distHintEl.hidden=true;distSpanEma=0;distState='ok';return;}
+  var d=ftDistanceHint(lm,va);if(!d)return;
+  distSpanEma=distSpanEma?distSpanEma*.8+d.span*.2:d.span;
+  var span=distSpanEma,cm=Math.round(8.65/span);
+  if(distState==='near'&&span<.30)distState='ok';
+  else if(distState==='far'&&span>.16)distState='ok';
+  else if(span>.33)distState='near';
+  else if(span<.145)distState='far';
+  if(distState==='ok'){distHintEl.hidden=true;return;}
+  distHintEl.hidden=false;
+  distHintEl.textContent=distState==='near'
+    ?'📏 近すぎかも（約'+cm+'cm）。スマホから30〜50cmまで離してね'
+    :'📏 遠すぎかも（約'+cm+'cm）。スマホから30〜50cmまで近づけてね';
+}
 function onHands(res){
   var lm=res.multiHandLandmarks&&res.multiHandLandmarks[0];
   var now=performance.now();
@@ -903,7 +936,7 @@ function onHands(res){
       if(appended)redraw();
       return;
     }
-    hideFingerRings();
+    hideFingerRings();updateDistHint(null);
     var finished=finishAllFingerStrokes();
     resetFingerStates(true);
     if(camStream&&!finished)hud.textContent='✋ 手のひらをカメラに向けて指を伸ばしてね';
@@ -922,6 +955,7 @@ function onHands(res){
   }
   var va=video.videoWidth/Math.max(1,video.videoHeight),
       sa=stage.clientWidth/Math.max(1,stage.clientHeight);
+  updateDistHint(lm,va);
   ftState.fingers.forEach(function(fs,idx){
     var tip=lm[fs.tipIdx];
     var rawX=isMirrored()?1-tip.x:tip.x,rawY=tip.y;

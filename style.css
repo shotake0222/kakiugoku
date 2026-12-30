@@ -48,6 +48,7 @@ main{max-width:880px;margin:0 auto;padding:0 16px 24px}
 .finger-ring.drawing{background:radial-gradient(circle,#fff 0 18%,#e4572e 42%,rgba(228,87,46,0) 74%);box-shadow:0 0 28px 12px rgba(228,87,46,.8)}
 .finger-ring-sub{width:30px;height:30px;border-width:3px;opacity:.92}
 body.display-mode .finger-ring-sub{width:42px;height:42px}
+.dist-hint{position:absolute;left:50%;transform:translateX(-50%);top:52px;z-index:7;max-width:92%;background:rgba(228,87,46,.95);color:#fff;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;line-height:1.4;text-align:center;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .hud{position:absolute;left:10px;right:10px;top:10px;background:rgba(23,63,95,.88);color:#fff;border-radius:12px;padding:7px 12px;font-size:13px;font-weight:700;pointer-events:none}
 .verdict{position:absolute;left:10px;right:10px;bottom:10px;background:rgba(255,248,236,.96);border:3px solid var(--accent);border-radius:14px;padding:9px 13px;font-size:14px;pointer-events:none}
 .verdict b{color:var(--accent);font-size:17px}
