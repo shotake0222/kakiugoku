@@ -95,7 +95,7 @@ a{color:var(--ink);font-weight:800}
   <h2>2. 全体設定（全ディスプレイ共通）</h2>
   <p class="hint">ディスプレイ側で空欄の項目は、この全体設定が使われます。</p>
   <label>誘導文（大きく表示）<input type="text" id="g-attractMain" maxlength="80" placeholder="👆 指をかざして描いてみよう"></label>
-  <label>サブ文<input type="text" id="g-attractSub" maxlength="120" placeholder="描いた線に命が吹き込まれて、動き出します"></label>
+  <label>サブ文<input type="text" id="g-attractSub" maxlength="120" placeholder="描いた線からキャラが生まれて、動き出します"></label>
   <div class="grid">
     <label>テーマ色<br><input type="color" id="g-themeColor" value="#173f5f"></label>
     <label>ロゴ文字<input type="text" id="g-logoText" maxlength="30" placeholder="カキウゴク"></label>
@@ -115,7 +115,7 @@ a{color:var(--ink);font-weight:800}
 
 <section class="card" aria-label="計測ダッシュボード">
   <h2>4. 計測ダッシュボード（直近7日）</h2>
-  <p class="hint">描画回数・命の誕生・QR参加・滞在時間の合計です。個人情報は収集していません。</p>
+  <p class="hint">描画回数・キャラの誕生・QR参加・滞在時間の合計です。個人情報は収集していません。</p>
   <div class="row" style="margin-top:4px"><button class="btn teal" id="metricsBtn" type="button">計測を更新</button></div>
   <div class="totals" id="totals"></div>
   <div class="chart" id="chart" aria-label="日別棒グラフ"></div>
@@ -302,7 +302,7 @@ function loadMetrics(){
     if(!j.ok)throw new Error(j.error||"error");
     var t=j.totals;
     $("totals").innerHTML=[
-      ["描画",t.draw],["命の誕生",t.born],["QR参加",t.qr],["セッション",t.session],["滞在合計",fmtSeconds(t.seconds)]
+      ["描画",t.draw],["キャラの誕生",t.born],["QR参加",t.qr],["セッション",t.session],["滞在合計",fmtSeconds(t.seconds)]
     ].map(function(x){return '<div class="total"><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span></div>';}).join("");
     var max=1;
     j.dates.forEach(function(d){max=Math.max(max,d.total.draw,d.total.born,d.total.qr);});
