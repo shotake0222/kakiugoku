@@ -1,3 +1,6 @@
 name = "kakiugoku"
 pages_build_output_dir = "."
 compatibility_date = "2025-01-01"
+[[kv_namespaces]]
+binding = "ROOM_KV"
+id = "1dca8d45f8704a1f864518de4dd39505"
