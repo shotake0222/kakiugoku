@@ -152,3 +152,7 @@
   .kz-pop,.kz-lunge-r,.kz-lunge-l,.kz-hit{animation:none;}
   .kz-bar-fill,.kz-hp-fill{transition:none;}
 }
+
+.kz-detail,.kz-arena{position:relative;padding-right:56px}
+.kz-msg{position:relative;padding-right:56px}
+.kz-close{top:6px;right:6px}

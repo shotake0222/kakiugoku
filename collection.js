@@ -376,7 +376,7 @@ function detailHTML(e){
   var trainLeft=trainRemaining(e);
   var nextEvo=nextEvolutionLevel(e.level);
   var born=e.bornAt?new Date(e.bornAt):null;
-  return'<section class="kz-detail'+(ui.popId===e.id?' kz-pop':'')+'" aria-label="詳細">'+
+  return'<section class="kz-detail'+(ui.popId===e.id?' kz-pop':'')+'" aria-label="詳細">'+'<button type="button" class="card-close kz-close" data-act="closedetail" aria-label="閉じる" title="閉じる">×</button>'+
     '<div class="kz-detail-fig">'+svgFor(e)+'</div>'+
     '<div class="kz-detail-body">'+
     '<h3 class="kz-detail-name">'+esc(e.title)+' '+esc(e.name)+'</h3>'+
@@ -407,7 +407,7 @@ function fighterHTML(side,entry,hp,maxHp){
 }
 function arenaHTML(){
   var ar=ui.arena;if(!ar)return'';
-  return'<section class="kz-arena" aria-label="対戦">'+
+  return'<section class="kz-arena" aria-label="対戦">'+'<button type="button" class="card-close kz-close" data-act="closearena" aria-label="閉じる" title="閉じる">×</button>'+
     '<div class="kz-arena-head"><h3>対戦</h3>'+
     (ui.battling?'<button type="button" class="kz-btn kz-btn-small" data-act="skip">スキップ</button>':'')+'</div>'+
     '<div class="kz-arena-stage">'+fighterHTML('a',ar.a,ar.hpA,ar.maxA)+
@@ -432,7 +432,7 @@ function renderAll(){
       '<option value="level"'+(ui.sort==='level'?' selected':'')+'>レベル順</option>'+
       '<option value="wins"'+(ui.sort==='wins'?' selected':'')+'>勝数順</option></select></label></header>'+
     '<p class="kz-guide">キャラを誕生させると自動で図鑑に登録されます。カードをタップで詳細、「えらぶ」を2体選ぶと対戦・合体ができます。育ててLv.3・5・8で進化！「育てる」は1体につき1日3回まで、対戦でもexpが入ります。</p>'+
-    (ui.msg?'<p class="kz-msg" role="status">'+esc(ui.msg)+'</p>':'')+
+    (ui.msg?'<p class="kz-msg" role="status">'+esc(ui.msg)+'<button type="button" class="card-close kz-close" data-act="closemsg" aria-label="閉じる" title="閉じる">×</button></p>':'')+
     '<div class="kz-actionbar"><span class="kz-pick-status">'+
       (pickNames.length?('選択中：'+pickNames.map(esc).join(' ＋ ')+(pickNames.length<2?'（あと1体）':'')):'2体えらんで対戦・合体')+'</span>'+
       '<button type="button" class="kz-btn kz-btn-main" data-act="battle2"'+(ui.picks.length===2&&!ui.battling?'':' disabled')+'>2体で対戦</button>'+
@@ -440,7 +440,7 @@ function renderAll(){
       (ui.picks.length?'<button type="button" class="kz-btn kz-btn-small" data-act="clearpicks">解除</button>':'')+
     '</div>'+
     arenaHTML()+
-    (entries.length?detailHTML(selected):'')+
+    (entries.length&&!ui.detailClosed?detailHTML(selected):'')+
     (entries.length
       ?'<div class="kz-grid">'+entries.map(cardHTML).join('')+'</div>'
       :'<div class="kz-empty"><p>まだ図鑑は空っぽです。</p><p>線を描いて「誕生！」を押すと、ここにキャラが集まります。</p></div>')+
@@ -532,6 +532,9 @@ function onClick(ev){
       renderAll();return;
     }
     if(act==='clearpicks'){ui.picks=[];renderAll();return;}
+    if(act==='closearena'){clearTimers();ui.arena=null;ui.battling=false;renderAll();return;}
+    if(act==='closedetail'){ui.detailClosed=true;renderAll();return;}
+    if(act==='closemsg'){ui.msg='';renderAll();return;}
     if(act==='skip'){if(ui._skipBattle)ui._skipBattle();return;}
     if(act==='delete'){
       if(ui.deleteArmId!==id){ui.deleteArmId=id;renderAll();return;}
@@ -542,7 +545,7 @@ function onClick(ev){
     }
     return;
   }
-  if(card){ui.selectedId=card.getAttribute('data-id');ui.deleteArmId=null;renderAll();}
+  if(card){ui.selectedId=card.getAttribute('data-id');ui.deleteArmId=null;ui.detailClosed=false;renderAll();}
 }
 function onKeydown(ev){
   if((ev.key==='Enter'||ev.key===' ')&&ev.target.classList&&ev.target.classList.contains('kz-card')){

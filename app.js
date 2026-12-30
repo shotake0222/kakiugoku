@@ -243,6 +243,16 @@ if(menuBtn&&menuSheet)menuBtn.addEventListener('click',function(){
   menuBtn.classList.toggle('sel',open);
   if(open)menuSheet.scrollIntoView({behavior:'smooth',block:'nearest'});
 });
+/* カードの×ボタン：タップで消して描く画面に戻る */
+document.addEventListener('click',function(e){
+  var b=e.target.closest?e.target.closest('[data-card-close]'):null;if(!b)return;
+  var t=document.getElementById(b.getAttribute('data-card-close'));if(!t)return;
+  t.hidden=true;
+  if(t.id==='menuSheet'&&menuBtn){menuBtn.setAttribute('aria-expanded','false');menuBtn.classList.remove('sel');}
+});
+if(verdict)verdict.addEventListener('click',function(e){
+  if(e.target.closest&&e.target.closest('.card-close'))verdict.hidden=true;
+});
 function syncWidthPresets(){
   [].forEach.call(document.querySelectorAll('.width-btn'),function(b){
     b.classList.toggle('sel',+b.getAttribute('data-w')===+widthRange.value);
@@ -328,7 +338,7 @@ function showSimilar(){
   var parts=window.KakiSimilar.suggestParts(lifeStrokes());
   if(!cands.length){hideSimilar();return;}
   var top=cands[0];
-  var html='<p class="sim-title">「'+top.label+'」に似てる！'+top.label+'キャラに変換する？<br>'+
+  var html='<button type="button" class="card-close" data-sim-close="1" aria-label="閉じる" title="閉じる">×</button><p class="sim-title">「'+top.label+'」に似てる！'+top.label+'キャラに変換する？<br>'+
     '<span class="sim-score">近似2615カテゴリ判定・似てる度'+top.score+'</span></p><div class="sim-chips">';
   cands.forEach(function(c,i){
     html+='<button type="button" class="'+(i===0?'sim-main':'')+'" data-sim-cat="'+c.id+'">'+c.label+'に変換 <span class="sim-score">'+c.score+'</span></button>';
@@ -340,6 +350,7 @@ function showSimilar(){
   similarBox.innerHTML=html;similarBox.hidden=false;
   [].forEach.call(similarBox.querySelectorAll('button'),function(b){
     b.addEventListener('click',function(){
+      if(b.getAttribute('data-sim-close')){hideSimilar();return;}
       if(b.getAttribute('data-sim-keep')){hideSimilar();toast('このままのキャラでいきます');return;}
       var sim=b.getAttribute('data-sim-cat')
         ?{type:'category',id:b.getAttribute('data-sim-cat')}
@@ -355,7 +366,7 @@ function showSimilar(){
   });
 }
 function verdictHTML(l,again){
-  return '<b>'+(again?'生まれ変わりました！':'生まれました！')+'「'+l.title+' '+l.name+'」</b> '+l.species+'が'+l.verb+'。<details class="verdict-more"><summary>生成理由・シード</summary>'+l.reasons.join('／')+'<br>キャラの種（シード）#'+l.seed.toString(16)+'</details>';
+  return '<button type="button" class="card-close" aria-label="閉じる" title="閉じる">×</button><b>'+(again?'生まれ変わりました！':'生まれました！')+'「'+l.title+' '+l.name+'」</b> '+l.species+'が'+l.verb+'。<details class="verdict-more"><summary>生成理由・シード</summary>'+l.reasons.join('／')+'<br>キャラの種（シード）#'+l.seed.toString(16)+'</details>';
 }
 function setBornState(on){document.body.classList.toggle('born-state',!!on);var nb=document.getElementById('nextBar');if(nb)nb.hidden=!on;
   if(on&&!document.body.classList.contains('display-mode')&&!document.body.classList.contains('business-mode')){var st=document.getElementById('stage');if(st)st.scrollIntoView({behavior:'smooth',block:'start'});}}
@@ -382,7 +393,7 @@ changeBtn.addEventListener('click',function(){
   if(!born)return;var life=showLife(undefined,bornSimilar||undefined);
   queueWatch({t:'born',seed:life.seed,color:color,strokes:strokes.map(slimStroke),similar:bornSimilar});
   emitKaki('kaki:born',{life:{seed:life.seed,name:life.name,title:life.title,species:life.species,similar:bornSimilar},strokes:lifeStrokes().map(slimStroke),color:color,again:true,similar:bornSimilar});
-  verdict.innerHTML=verdictHTML(life,true);
+  verdict.hidden=false;verdict.innerHTML=verdictHTML(life,true);
   toast('「'+life.name+'」に生まれ変わりました');
 });
 
@@ -1115,7 +1126,7 @@ if(wbSimilarBtn)wbSimilarBtn.addEventListener('click',function(){
   if(!cands.length){toast('候補が出ませんでした');return;}
   var f=window.KakiSimilar.features(list);
   var box={x:f.minX,y:f.minY,w:f.w,h:f.h};
-  var html='<p class="sim-title">「'+cands[0].label+'」に似ています。綺麗な図形に変換しますか？</p><div class="sim-chips">';
+  var html='<button type="button" class="card-close" data-wb-close="1" aria-label="閉じる" title="閉じる">×</button><p class="sim-title">「'+cands[0].label+'」に似ています。綺麗な図形に変換しますか？</p><div class="sim-chips">';
   cands.forEach(function(c,i){
     html+='<button type="button" class="'+(i===0?'sim-main':'')+'" data-wb-sim="'+c.id+'">'+c.label+'に変換 <span class="sim-score">'+c.score+'</span></button>';
   });
@@ -1123,7 +1134,7 @@ if(wbSimilarBtn)wbSimilarBtn.addEventListener('click',function(){
   similarBox.innerHTML=html;similarBox.hidden=false;
   [].forEach.call(similarBox.querySelectorAll('button'),function(b){
     b.addEventListener('click',function(){
-      if(b.getAttribute('data-wb-keep')){hideSimilar();return;}
+      if(b.getAttribute('data-wb-close')||b.getAttribute('data-wb-keep')){hideSimilar();return;}
       var id=b.getAttribute('data-wb-sim');
       var clean=window.KakiSimilar.outlineStrokes(id,box,color,+widthRange.value);
       if(!clean.length){toast('変換できませんでした');return;}
