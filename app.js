@@ -127,7 +127,7 @@ if(symBtn)symBtn.addEventListener('click',function(){setSymmetry(!symmetryOn,tru
 var correctSelDisplay=document.getElementById('correctSelectDisplay');
 if(correctSelDisplay)correctSelDisplay.addEventListener('change',function(){setCorrectLevel(this.value,true);});
 setCorrectLevel(correctLevel,false);setSymmetry(symmetryOn,false);
-clearBtn.addEventListener('click',function(){queueWatch({t:'clear',mode:mode});if(mode==='board'){wbStrokes=[];current=null;redraw();hud.textContent='全消ししました。';toast('全消ししました');return;}strokes=[];current=null;born=null;if(stopAnim)stopAnim();creatureEl.style.transform='';creatureEl.className='creature';creatureEl.innerHTML='';verdict.hidden=true;changeBtn.hidden=true;shareBtn.hidden=true;if(videoBtn)videoBtn.hidden=true;if(hiresBtn)hiresBtn.hidden=true;mainBtn.textContent='誕生！';hideSimilar();redraw();hud.textContent='消しました。もう一度描いてみよう。';});
+clearBtn.addEventListener('click',function(){queueWatch({t:'clear',mode:mode});if(mode==='board'){wbStrokes=[];current=null;redraw();hud.textContent='全消ししました。';toast('全消ししました');return;}strokes=[];current=null;born=null;if(stopAnim)stopAnim();creatureEl.style.transform='';creatureEl.className='creature';creatureEl.innerHTML='';verdict.hidden=true;changeBtn.hidden=true;shareBtn.hidden=true;if(videoBtn)videoBtn.hidden=true;if(hiresBtn)hiresBtn.hidden=true;mainBtn.textContent='誕生！';hideSimilar();setBornState(false);redraw();hud.textContent='消しました。もう一度描いてみよう。';});
 
 /* ---- 形状解析とキャラの判定（マトリクス） ---- */
 function analyze(){
@@ -177,7 +177,7 @@ function showSimilar(){
   if(!cands.length){hideSimilar();return;}
   var top=cands[0];
   var html='<p class="sim-title">「'+top.label+'」に似てる！'+top.label+'キャラに変換する？<br>'+
-    '<span class="sim-score">近似2615カテゴリから判定（'+top.genre+'・似てる度'+top.score+'）変換しても、あなたの線の特徴で世界に1つの個体になります</span></p><div class="sim-chips">';
+    '<span class="sim-score">近似2615カテゴリ判定・似てる度'+top.score+'</span></p><div class="sim-chips">';
   cands.forEach(function(c,i){
     html+='<button type="button" class="'+(i===0?'sim-main':'')+'" data-sim-cat="'+c.id+'">'+c.label+'に変換 <span class="sim-score">'+c.score+'</span></button>';
   });
@@ -203,8 +203,14 @@ function showSimilar(){
   });
 }
 function verdictHTML(l,again){
-  return '<b>'+(again?'生まれ変わりました！':'生まれました！')+'「'+l.title+' '+l.name+'」</b> '+l.species+'が'+l.verb+'。<br>生成理由：'+l.reasons.join('／')+'<br>キャラの種（シード）#'+l.seed.toString(16)+' ― 同じ線でも「別のキャラに変える」で無限に生まれ直します。';
+  return '<b>'+(again?'生まれ変わりました！':'生まれました！')+'「'+l.title+' '+l.name+'」</b> '+l.species+'が'+l.verb+'。<details class="verdict-more"><summary>生成理由・シード</summary>'+l.reasons.join('／')+'<br>キャラの種（シード）#'+l.seed.toString(16)+'</details>';
 }
+function setBornState(on){document.body.classList.toggle('born-state',!!on);var nb=document.getElementById('nextBar');if(nb)nb.hidden=!on;
+  if(on&&!document.body.classList.contains('display-mode')&&!document.body.classList.contains('business-mode')){var st=document.getElementById('stage');if(st)st.scrollIntoView({behavior:'smooth',block:'start'});}}
+(function(){var nd=document.getElementById('nextDraw'),nc=document.getElementById('nextChange'),ns=document.getElementById('nextShare');
+  if(nd)nd.addEventListener('click',function(){clearBtn.click();var st=document.getElementById('stage');if(st)st.scrollIntoView({behavior:'smooth',block:'start'});});
+  if(nc)nc.addEventListener('click',function(){changeBtn.click();});
+  if(ns)ns.addEventListener('click',function(){shareBtn.click();});})();
 mainBtn.addEventListener('click',function(){noteActivity('main');
   if(mode==='board'){saveBoard('download');return;}
   var f=analyze();
@@ -218,6 +224,7 @@ mainBtn.addEventListener('click',function(){noteActivity('main');
   verdict.innerHTML=verdictHTML(life,false);
   changeBtn.hidden=false;shareBtn.hidden=false;if(videoBtn)videoBtn.hidden=false;if(hiresBtn)hiresBtn.hidden=false;mainBtn.textContent='もう一度、誕生！';
   hud.textContent='キャラが生まれました。別のキャラにも変えられます。';
+  setBornState(true);
   showSimilar();
 });
 changeBtn.addEventListener('click',function(){
@@ -364,20 +371,28 @@ async function startCamera(opts){
     if(currentDeviceId){try{localStorage.setItem('kakiCamDeviceId',currentDeviceId);}catch(e){}}
     video.srcObject=camStream;video.classList.add('on');video.classList.toggle('mirror',isMirrored());
     applyVideoVisibility();
-    demoBg.style.display='none';var wb=document.getElementById('wbBg');if(wb)wb.hidden=true;camBtn.textContent='カメラ停止';flipBtn.hidden=false;
-    hud.textContent='指先追跡を準備中…';
+    demoBg.style.display='none';var wb=document.getElementById('wbBg');if(wb)wb.hidden=true;camBtn.textContent='カメラ停止';flipBtn.hidden=false;var sc=document.getElementById('spaceCta');if(sc)sc.hidden=true;
+    hud.textContent='指先追跡を準備中… カメラに人差し指をかざしてください';
     await startHands();
   }catch(e){
-    hud.textContent='カメラを起動できませんでした。許可を確認するか、Chrome/Safariで開き直してください。デモ背景ではそのまま描けます。';
+    var denied=e&&(e.name==='NotAllowedError'||e.name==='SecurityError');
+    var msg=denied?'カメラ許可が下りていません。ブラウザのアドレスバーのカメラ／サイト設定で許可して、もう一度押してください。アプリ内ブラウザでは許可できない場合があるため、Chrome／Safariで開き直してください。':'カメラを起動できませんでした。Chrome／Safariで開き直すか、別のカメラを選んでください。';
+    hud.textContent=msg;
+    var sc2=document.getElementById('spaceCta'),note=document.getElementById('spaceCtaNote');
+    if(sc2)sc2.hidden=false; if(note)note.textContent=msg;
     toast('カメラ起動に失敗しました');
   }
 }
 function stopCamera(){
   if(camStream)camStream.getTracks().forEach(function(t){t.stop()});
-  camStream=null;video.classList.remove('on');if(mode==='board'){var wb=document.getElementById('wbBg');if(wb)wb.hidden=false;demoBg.style.display='none';}else demoBg.style.display='';camBtn.textContent='カメラ起動';flipBtn.hidden=true;ring.hidden=true;
-  hud.textContent='デモ背景です。タッチ／マウスで描けます。';
+  camStream=null;video.classList.remove('on');if(mode==='board'){var wb=document.getElementById('wbBg');if(wb)wb.hidden=false;demoBg.style.display='none';}else demoBg.style.display='';camBtn.textContent='📷 カメラで空間に指描き';flipBtn.hidden=true;ring.hidden=true;var sc=document.getElementById('spaceCta');if(sc&&mode==='life')sc.hidden=false;
+  hud.textContent='📷 カメラを起動して、空間に指をかざして描こう';
 }
 camBtn.addEventListener('click',function(){if(demoOn)stopDemo(true);camStream?stopCamera():startCamera();});
+var spaceCamBtn=document.getElementById('spaceCamBtn');
+if(spaceCamBtn)spaceCamBtn.addEventListener('click',function(){if(demoOn)stopDemo(true);if(!camStream)startCamera();});
+var touchDrawBtn=document.getElementById('touchDrawBtn');
+if(touchDrawBtn)touchDrawBtn.addEventListener('click',function(){if(demoOn)stopDemo(true);var sc=document.getElementById('spaceCta');if(sc)sc.hidden=true;hud.textContent='画面をなぞって描けます。空間に描くときは下のカメラボタンから。';});
 flipBtn.addEventListener('click',function(){facing=facing==='environment'?'user':'environment';startCamera({facing:facing});});
 function applyVideoVisibility(){
   video.style.opacity=videoVisible?'':'0';
@@ -400,7 +415,7 @@ async function startHands(){
       hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.45,minTrackingConfidence:.4});
       hands.onResults(onHands);
     }
-    hud.textContent='人差し指を立てて動かすと描けます。指を曲げると線が切れます。';
+    hud.textContent='☝️ 人差し指を伸ばして空間をなぞると描けます。指を曲げると止まります。';
     (function loop(){
       if(!camStream)return;
       var step=async function(){
@@ -686,7 +701,7 @@ function stopDemo(clear){
   demoBar.classList.remove('playing');
   demoText.textContent='カメラなしでも試せます（擬似体験）';
   demoBtn.textContent='デモ再生';
-  if(clear){demoClear();mainBtn.textContent='誕生！';
+  if(clear){demoClear();setBornState(false);mainBtn.textContent='誕生！';
     hud.textContent='どうぞ描いてみてください。タッチ／マウスで描けます。カメラ起動で指先描画もできます。';}
 }
 demoBtn.addEventListener('click',function(){demoOn?stopDemo(true):startDemo();});

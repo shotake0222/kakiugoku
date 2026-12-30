@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://kakiugoku.pages.dev/og.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/style.css?v=20261230g">
+<link rel="stylesheet" href="/style.css?v=20261230c">
 <link rel="stylesheet" href="/zukan.css?v=20261230a">
 <link rel="stylesheet" href="/pro.css?v=20261230a">
 <link rel="stylesheet" href="/billing.css?v=20261230a">
@@ -51,7 +51,7 @@
   </div>
   <div class="view-banner" id="viewBanner" hidden></div>
   <div class="demo-bar" id="demoBar">
-    <span id="demoText">カメラなし擬似体験を再生中 ― 画面をタップすると自分で描けます</span>
+    <span id="demoText">まずはカメラで空間に指描き。デモはそのまま見られます</span>
     <button id="demoBtn" type="button">自分で描く</button>
   </div>
   <div class="stage" id="stage">
@@ -74,7 +74,14 @@
     <canvas id="draw"></canvas>
     <div class="creature" id="creature" aria-hidden="true"></div>
     <div class="finger-ring" id="fingerRing" hidden></div>
-    <div class="hud" id="hud">タッチ／マウスで描けます。カメラを起動すると指先で描けます。</div>
+    <div class="hud" id="hud">📷 カメラを起動して、空間に指をかざして描こう</div>
+    <div class="space-cta" id="spaceCta">
+      <p class="space-cta-title">空間に、指で描く。</p>
+      <p class="space-cta-guide">人差し指を伸ばす＝描く／曲げる＝止める</p>
+      <button id="spaceCamBtn" class="space-cam-btn" type="button">📷 カメラで空間に指描きを始める</button>
+      <p class="space-cta-note" id="spaceCtaNote">カメラ映像は端末内処理で送信されません</p>
+      <button id="touchDrawBtn" class="touch-draw-btn" type="button">カメラなしで画面をなぞって描く</button>
+    </div>
     <div class="verdict" id="verdict" hidden></div>
     <div class="similar-box" id="similarBox" hidden></div>
     <!-- ディスプレイモード（サイネージ）UI：?display=1 のときだけ表示 -->
@@ -121,31 +128,16 @@
     </div>
   </div>
 
-  <div class="watch-bar">
-    <div class="perm-row" role="group" aria-label="参加者の権限">
-      <span class="tool-label">参加者</span>
-      <button id="permDraw" type="button" class="perm-btn sel">✏️ みんなで書く</button>
-      <button id="permView" type="button" class="perm-btn">👀 観覧のみ</button>
-    </div>
-    <button id="watchBtn" class="watch-btn" type="button">みんなで見る／書くリンクを発行</button>
-    <div class="watch-box" id="watchBox" hidden>
-      <canvas id="watchQr" class="watch-qr" width="264" height="264" aria-label="観覧リンクのQRコード"></canvas>
-      <p class="watch-code" id="watchCode"></p>
-      <p class="watch-count" id="watchCount"></p>
-      <div class="watch-row">
-        <input id="watchUrl" type="text" readonly aria-label="観覧リンク">
-        <button id="watchCopy" type="button">コピー</button>
-        <button id="watchShare" type="button">共有</button>
-      </div>
-      <p class="hint">周りの人はQRを読むかリンクを開くだけで参加できます。「みんなで書く」なら全員が描き込めて全員に同期し、「観覧のみ」なら見るだけです。権限は発行後も上のボタンで切り替えられます。カメラ映像は送らず、線の座標だけを送ります。ルームは一時利用（約2時間で消えます）。</p>
-    </div>
-    <p class="hint" id="watchMsg" hidden></p>
-  </div>
-
   <div class="action-bar">
     <button id="mainBtn" class="main-btn" type="button">誕生！</button>
+    <div class="next-bar" id="nextBar" hidden>
+      <button id="nextDraw" type="button">✏️ もう一度描く</button>
+      <button id="nextChange" type="button">🔀 別のキャラ</button>
+      <button id="nextShare" type="button">📸 証拠写真</button>
+      <a href="#zukan-card">📖 図鑑</a>
+    </div>
     <div class="sub-btns">
-      <button id="camBtn" type="button">カメラ起動</button>
+      <button id="camBtn" type="button">📷 カメラで空間に指描き</button>
       <button id="flipBtn" type="button" hidden>カメラ切替</button>
       <button id="undoBtn" type="button">ひとつ戻す</button>
       <button id="clearBtn" type="button">消す</button>
@@ -204,8 +196,29 @@
       </div>
       <button id="printClose" type="button" class="print-close">閉じる</button>
     </div>
-    <p class="hint" id="hint">描き方：画面をなぞるだけ。カメラ起動後は、人差し指を立てて動かすと線が描けます（指を曲げると描画が止まります）。</p>
+    <p class="hint" id="hint">描き方：カメラに向かって人差し指を伸ばして空間をなぞると線が描けます。指を曲げると止まります。画面をなぞる描き方は補助です。</p>
   </div>
+  <div class="watch-bar">
+    <div class="perm-row" role="group" aria-label="参加者の権限">
+      <span class="tool-label">参加者</span>
+      <button id="permDraw" type="button" class="perm-btn sel">✏️ みんなで書く</button>
+      <button id="permView" type="button" class="perm-btn">👀 観覧のみ</button>
+    </div>
+    <button id="watchBtn" class="watch-btn" type="button">みんなで見る／書くリンクを発行</button>
+    <div class="watch-box" id="watchBox" hidden>
+      <canvas id="watchQr" class="watch-qr" width="264" height="264" aria-label="観覧リンクのQRコード"></canvas>
+      <p class="watch-code" id="watchCode"></p>
+      <p class="watch-count" id="watchCount"></p>
+      <div class="watch-row">
+        <input id="watchUrl" type="text" readonly aria-label="観覧リンク">
+        <button id="watchCopy" type="button">コピー</button>
+        <button id="watchShare" type="button">共有</button>
+      </div>
+      <p class="hint">周りの人はQRを読むかリンクを開くだけで参加できます。「みんなで書く」なら全員が描き込めて全員に同期し、「観覧のみ」なら見るだけです。権限は発行後も上のボタンで切り替えられます。カメラ映像は送らず、線の座標だけを送ります。ルームは一時利用（約2時間で消えます）。</p>
+    </div>
+    <p class="hint" id="watchMsg" hidden></p>
+  </div>
+
 </section>
 
 <section class="card" id="zukan-card">
