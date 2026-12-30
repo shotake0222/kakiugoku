@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>カキウゴク 法人向け｜店舗・イベント集客／サイネージ／会議・現場ホワイトボード</title>
+<meta name="description" content="カキウゴク法人向け。店舗・イベントの集客体験、街中・店舗ディスプレイのサイネージ、会議・現場のホワイトボード、印刷・シート出力まで。アプリ不要、ブラウザで開くだけ。料金案と導入相談はこちら。">
+<link rel="canonical" href="https://kakiugoku.pages.dev/business/">
+<meta property="og:title" content="カキウゴク 法人向け">
+<meta property="og:description" content="店舗・イベント集客／サイネージ／会議・現場ホワイトボード／印刷・シート出力。ブラウザで開くだけの法人向けプラン。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kakiugoku.pages.dev/business/">
+<meta property="og:image" content="https://kakiugoku.pages.dev/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="カキウゴク 法人向け">
+<meta name="twitter:description" content="店舗・イベント集客／サイネージ／会議・現場ホワイトボード。">
+<meta name="twitter:image" content="https://kakiugoku.pages.dev/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<!-- 編集：法人専用LP。個人向けLP（/lp/）とは分離し、落ち着いた法人デザインで統一。
+     価格はすべて「案」（設計書 docs/monetization.md）。確定したら金額を差し替え。
+     編集ポイント：イベント29,800円／店舗9,800円／サイネージ月額19,800円・初期設定29,800円・イベント短期49,800円／
+     ホワイトボード チーム980円・現場2,980円・全社9,800円 -->
+<style>
+:root{--navy:#16324a;--navy2:#1f4a68;--gray:#5b6b7a;--line:#d7dee5;--bg:#f4f6f8;--card:#fff;--accent:#1f6f8b}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;background:var(--bg);color:#22303c;line-height:1.8}
+a{color:var(--navy2)}
+header{background:var(--navy);color:#fff}
+.head-in{max-width:1020px;margin:0 auto;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{color:#fff;text-decoration:none;font-weight:800;font-size:19px;letter-spacing:.02em}
+.logo small{display:block;font-size:11px;font-weight:600;color:#b9cbda;letter-spacing:.14em}
+header nav{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
+header nav a{color:#dce8f2;text-decoration:none;font-weight:600}
+main{max-width:1020px;margin:0 auto;padding:0 20px 56px}
+.hero{padding:38px 0 28px;border-bottom:1px solid var(--line)}
+.hero .kicker{font-size:12px;font-weight:800;letter-spacing:.18em;color:var(--accent);margin:0 0 10px}
+.hero h1{font-size:clamp(26px,5vw,40px);line-height:1.4;margin:0 0 16px;color:var(--navy)}
+.hero p{max-width:760px;color:#3c4c5a;margin:0 0 22px}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-block;padding:13px 26px;border-radius:6px;text-decoration:none;font-weight:800;font-size:15px}
+.btn-main{background:var(--navy);color:#fff}
+.btn-sub{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+.hero-note{font-size:13px;color:var(--gray);margin-top:14px}
+section{padding:30px 0 4px}
+h2{font-size:24px;color:var(--navy);margin:0 0 8px;padding-bottom:10px;border-bottom:2px solid var(--navy)}
+.sub{color:var(--gray);margin:10px 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:22px}
+.card h3{margin:0 0 8px;font-size:17px;color:var(--navy)}
+.card p{margin:0;font-size:14px;color:#3c4c5a}
+.card ul{margin:10px 0 0;padding-left:18px;font-size:14px;color:#3c4c5a}
+.plan-name{font-size:13px;font-weight:800;letter-spacing:.08em;color:var(--accent)}
+.amount{font-size:30px;font-weight:900;color:var(--navy);margin:6px 0}
+.amount small{font-size:13px;font-weight:700;color:var(--gray)}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:12px 14px;text-align:left;vertical-align:top}
+th{background:#eaf0f5;color:var(--navy);white-space:nowrap}
+.note{font-size:13px;color:var(--gray);margin-top:12px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;counter-reset:step}
+.step{background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px}
+.step::before{counter-increment:step;content:"STEP " counter(step);font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--accent)}
+.step h3{margin:6px 0 6px;font-size:16px;color:var(--navy)}
+.step p{margin:0;font-size:14px;color:#3c4c5a}
+details{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin-bottom:10px}
+summary{font-weight:800;color:var(--navy);cursor:pointer}
+details p{margin:10px 0 4px;font-size:14px;color:#3c4c5a}
+form{background:#fff;border:1px solid var(--line);border-radius:8px;padding:26px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+form h3{grid-column:1/-1;margin:0;color:var(--navy);font-size:19px}
+form label{display:block;font-size:13px;font-weight:800;color:var(--navy)}
+form label.wide{grid-column:1/-1}
+.req{color:#b3261e;font-size:11px;margin-left:6px}
+input,select,textarea{width:100%;margin-top:6px;padding:11px 12px;border:1px solid #b9c6d2;border-radius:6px;font:inherit;font-size:15px;background:#fff}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+button[type=submit]{grid-column:1/-1;padding:15px;border:0;border-radius:6px;background:var(--navy);color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+.form-note{grid-column:1/-1;margin:0;font-size:13px;color:var(--gray)}
+footer{background:var(--navy);color:#c7d6e2;padding:28px 20px;font-size:13px}
+.foot-in{max-width:1020px;margin:0 auto;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:#e6eef5}
+@media(max-width:640px){form{grid-template-columns:1fr;padding:18px}.hero{padding:28px 0 22px}th,td{padding:8px;font-size:13px}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card{padding:14px}.amount{font-size:22px}section{padding:24px 0 2px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="head-in">
+    <a class="logo" href="/business/">カキウゴク<small>FOR BUSINESS</small></a>
+    <nav>
+      <a href="#usecases">活用場面</a>
+      <a href="#signage">サイネージプラン</a>
+      <a href="#pricing">料金</a>
+      <a href="#faq">よくある質問</a>
+      <a href="#contact">導入相談</a>
+      <a href="/lp/">個人向け</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <p class="kicker">法人向けプラン</p>
+    <h1>描く体験を、集客と業務の現場へ。</h1>
+    <p>集客体験・サイネージ・ホワイトボード・印刷出力を、ブラウザで開くだけで。法人画面は業務機能だけに絞っています。</p>
+    <div class="cta-row">
+      <a class="btn btn-main" href="#contact">導入を相談する</a>
+      <a class="btn btn-sub" href="/?business=1">法人モード画面を開く</a>
+    </div>
+    <p class="hero-note">カメラ映像は端末内で処理され、サーバーへ送信されません。参加者との共有は線の座標のみを送ります。</p>
+  </div>
+
+  <section id="usecases">
+    <h2>活用場面</h2>
+    <p class="sub">用途ごとに、必要な画面と機能だけを使えます。</p>
+    <div class="grid">
+      <div class="card">
+        <h3>店舗・イベント集客</h3>
+        <p>描いた線が動き出す体験で、滞在と来場者発信を促します。</p>
+        <ul><li>店舗ロゴ入りフレーム</li><li>来場者向けQR導線</li><li>利用レポート</li></ul>
+      </div>
+      <div class="card">
+        <h3>サイネージ（街中・店舗ディスプレイ）</h3>
+        <p>画面の前で指をかざすと、その画面に描けます。スタッフ操作は不要。</p>
+        <ul><li>アトラクト表示・自動リセット</li><li>QRでスマホ参加</li><li>映像を映さない初期設定</li></ul>
+      </div>
+      <div class="card">
+        <h3>会議・現場ホワイトボード</h3>
+        <p>資料・実物写真に書き込み、PNG保存・共有。QRで全員参加。</p>
+        <ul><li>ペン・マーカー・消しゴム・方眼</li><li>写真・資料を背景に設定</li><li>みんなで書く／観覧のみ切替</li></ul>
+      </div>
+      <div class="card">
+        <h3>印刷・シート出力</h3>
+        <p>A4シートから壁・外壁の大判プリントまで。装飾・配布・お土産に。</p>
+        <ul><li>デザインシート／キッティングシート</li><li>大判ポスターPNG（長辺3600px）</li><li>A4タイル印刷（ガイド線・番号付き）</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 編集：サイネージ独立プラン（価格は案） -->
+  <section id="signage">
+    <h2>サイネージプラン</h2>
+    <p class="sub">街中のディスプレイが、お絵かき画面になる。サイネージ用途は独立プランとして提供します。</p>
+    <div class="grid">
+      <div class="card">
+        <div class="plan-name">サイネージプラン（月額）</div>
+        <!-- 編集：サイネージ月額の価格（案） -->
+        <div class="amount">19,800<small>円／月・1台</small></div>
+        <p>常設向け。アトラクト・自動リセット・QR参加・ロゴ・レポート込み。</p>
+      </div>
+      <div class="card">
+        <div class="plan-name">初期設定</div>
+        <!-- 編集：サイネージ初期設定の価格（案） -->
+        <div class="amount">29,800<small>円／1台</small></div>
+        <p>カメラ・キオスク設定、ロゴ・文言設定込み。</p>
+      </div>
+      <div class="card">
+        <div class="plan-name">イベント短期</div>
+        <!-- 編集：サイネージイベント短期の価格（案） -->
+        <div class="amount">49,800<small>円／1日・1台</small></div>
+        <p>催事・展示会向け。初期設定込み。</p>
+      </div>
+      <div class="card">
+        <div class="plan-name">複数台・商業施設</div>
+        <div class="amount">要相談</div>
+        <p>複数台設置、商業施設全体の回遊施策は台数・期間に応じてお見積りします。</p>
+      </div>
+    </div>
+    <p class="note">提供内容：ディスプレイモード／アトラクト／自動リセット／QR参加／ロゴ表示／利用レポート。カメラはインカメラ・外付けUSB等から選択可。価格は税別の案です。<a href="/?display=1&amp;business=1">ディスプレイモードを開く</a></p>
+  </section>
+
+  <section id="pricing">
+    <h2>料金</h2>
+    <p class="sub">用途別プランです。価格はすべて案で、正式見積り時に確定します。</p>
+    <table>
+      <tr><th>プラン</th><th>料金（案）</th><th>内容</th></tr>
+      <!-- 編集：法人料金表（価格は案） -->
+      <tr><td>イベントプラン</td><td>29,800円／1日・1会場</td><td>商業施設イベント・子ども向け催事。ロゴ入りフレーム、QR導線、利用レポート。</td></tr>
+      <tr><td>店舗プラン</td><td>9,800円／月・1店舗</td><td>常設の集客・滞在体験。タブレットに開くだけのキオスク利用。</td></tr>
+      <tr><td>サイネージプラン</td><td>19,800円／月・1台<br>初期設定 29,800円<br>イベント短期 49,800円／1日・1台</td><td>街中・店舗ディスプレイ専用。アトラクト、自動リセット、QR参加、ロゴ表示、利用レポート。複数台・商業施設は要相談。</td></tr>
+      <tr><td>ホワイトボード チーム</td><td>980円／月・1チーム</td><td>会議メモと資料への書き込み。クラウド保存・共有リンク・複数ページ（予定）。</td></tr>
+      <tr><td>ホワイトボード 現場</td><td>2,980円／月・1現場</td><td>実物写真への丸付け・作業指示、点検テンプレート、報告書用PNG書き出し。</td></tr>
+      <tr><td>ホワイトボード 全社</td><td>9,800円／月</td><td>全社利用・複数拠点・管理者機能。店舗プランとのセット相談可。</td></tr>
+      <tr><td>複数店舗・商業施設</td><td>要相談</td><td>店舗数・台数・期間に応じてお見積りします。</td></tr>
+    </table>
+    <p class="note">お支払いは請求書払い（カード／銀行振込）に対応します。印刷・シート出力は各プランに含まれます。</p>
+  </section>
+
+  <section>
+    <h2>導入の流れ</h2>
+    <p class="sub">決まっていない段階のご相談でも構いません。</p>
+    <div class="steps">
+      <div class="step"><h3>ご相談</h3><p>下記フォームから、会場・時期・規模をお知らせください。</p></div>
+      <div class="step"><h3>お見積り・設定</h3><p>プランと設定内容（ロゴ・カメラ・キオスク）を確定します。</p></div>
+      <div class="step"><h3>当日・常設運用</h3><p>ブラウザで開くだけ。スタッフ操作は原則不要です。</p></div>
+      <div class="step"><h3>レポート</h3><p>描画数・参加数などの利用状況をご報告します。</p></div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <h2>よくある質問</h2>
+    <p class="sub"></p>
+    <details><summary>専用機材は必要ですか？</summary><p>タブレット・PCとブラウザで開始できます。サイネージは既存ディスプレイ＋PC＋カメラ構成です。</p></details>
+    <details><summary>カメラ映像は外部に送信されますか？</summary><p>送信されません。端末内処理で、サイネージは映像なし（線だけ）が初期設定です。</p></details>
+    <details><summary>法人画面では何ができますか？</summary><p><a href="/?business=1">法人モード画面</a>は業務機能だけを表示します。</p></details>
+    <details><summary>支払い方法は？</summary><p>請求書払いに対応します。カード／銀行振込のいずれも可能です。</p></details>
+  </section>
+
+  <section>
+    <!-- 編集：法人問い合わせフォーム（Formspree） -->
+    <form id="contact" action="https://formspree.io/f/xgaydgwb" method="POST">
+      <h3>導入相談・お見積り</h3>
+      <label>会社名・団体名<input type="text" name="company" autocomplete="organization" placeholder="例：○○商店街振興組合"></label>
+      <label>担当者名<span class="req">必須</span><input type="text" name="name" autocomplete="name" required placeholder="お名前"></label>
+      <label>メールアドレス<span class="req">必須</span><input type="email" name="email" autocomplete="email" required placeholder="you@example.com"></label>
+      <label>相談内容<span class="req">必須</span>
+        <select name="category" required>
+          <option value="">選択してください</option>
+          <option value="イベント利用">イベント利用</option>
+          <option value="店舗利用">店舗利用</option>
+          <option value="サイネージプラン（月額）">サイネージプラン（月額）</option>
+          <option value="サイネージ イベント短期">サイネージ イベント短期</option>
+          <option value="複数台・複数店舗・商業施設">複数台・複数店舗・商業施設</option>
+          <option value="会議・現場ホワイトボード">会議・現場ホワイトボード</option>
+          <option value="印刷・シート出力（装飾・配布）">印刷・シート出力（装飾・配布）</option>
+          <option value="その他">その他</option>
+        </select>
+      </label>
+      <label class="wide">メッセージ<textarea name="message" placeholder="会場・時期・規模・台数など、決まっていない段階でも大丈夫です"></textarea></label>
+      <input type="hidden" name="_subject" value="カキウゴク 法人向け導入相談">
+      <button type="submit">相談を送る</button>
+      <p class="form-note">内容を確認して、メールでお返事します。お見積り・請求書払い対応。直接のご連絡は <a href="mailto:info@straid.jp">info@straid.jp</a> でも受け付けます。</p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <div class="foot-in">
+    <span>カキウゴク（KAKIUGOKU）法人向け／運営：Straid（屋号）／<a href="mailto:info@straid.jp">info@straid.jp</a></span>
+    <span><a href="/">個人向けトップ</a>　<a href="/lp/">個人向けLP</a>　<a href="/privacy/">プライバシーポリシー</a>　<a href="/terms/">利用規約</a></span>
+  </div>
+</footer>
+<script>
+(function(){
+  var form=document.getElementById('contact');
+  if(!form)return;
+  form.addEventListener('submit',function(){
+    var btn=form.querySelector('button[type=submit]');
+    btn.disabled=true;btn.textContent='送信中…';
+  });
+})();
+</script>
+</body>
+</html>
