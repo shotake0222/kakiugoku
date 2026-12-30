@@ -26,6 +26,12 @@ var fingerCb=null,fingerPointCb=null,activityCb=null,mirrorOverride=null,videoVi
 var fingerGain=1.25;
 try{var savedGain=parseFloat(localStorage.getItem('kakiGain'));
   if([1,1.25,1.45].indexOf(savedGain)>=0)fingerGain=savedGain;}catch(e){}
+/* 指フォーカス本数: 通常（スマホ）既定1本、ディスプレイ（サイネージ）既定4本。
+   保存キーも分けて、サイネージ側の設定がスマホ側に漏れないようにする */
+var IS_DISPLAY=new URLSearchParams(location.search).get('display')==='1';
+var fingerCount=IS_DISPLAY?4:1;
+try{var savedFingers=parseInt(localStorage.getItem(IS_DISPLAY?'kakiFingersDisplay':'kakiFingers'),10);
+  if([1,2,4].indexOf(savedFingers)>=0)fingerCount=savedFingers;}catch(e){}
 function noteActivity(kind){if(activityCb)activityCb(kind);}
 function isMirrored(){return mirrorOverride!==null?mirrorOverride:facing==='user';}
 
@@ -210,6 +216,33 @@ function setFingerGain(v,announce){
 var gainSelDisplay=document.getElementById('gainSelectDisplay');
 if(gainSelDisplay)gainSelDisplay.addEventListener('change',function(){setFingerGain(parseFloat(this.value),true);});
 setFingerGain(fingerGain,false);
+/* 指フォーカス本数UI: メニューのボタン＋ディスプレイ設定のセレクト */
+function setFingerCount(v,announce){
+  v=parseInt(v,10);if([1,2,4].indexOf(v)<0)v=IS_DISPLAY?4:1; /* FT定数初期化前にも呼ばれるため直接判定 */
+  var changed=v!==fingerCount;
+  fingerCount=v;
+  try{localStorage.setItem(IS_DISPLAY?'kakiFingersDisplay':'kakiFingers',String(v));}catch(e){}
+  [].forEach.call(document.querySelectorAll('.finger-btn[data-fingers]'),function(b){
+    var on=parseInt(b.getAttribute('data-fingers'),10)===v;
+    b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on?'true':'false');});
+  var fsel=document.getElementById('fingerSelectDisplay');if(fsel)fsel.value=String(v);
+  if(changed&&typeof ftState!=='undefined'&&ftState&&ftState.fingers){
+    /* 本数外になった指の描画中ストロークは確定して閉じ、カーソルを消す */
+    ftState.fingers.forEach(function(fs,idx){
+      if(!ftFingerEnabled(idx,v)){finishFingerStroke(fs);fs.seg=ftSegMake();fs.ringEl.hidden=true;}
+    });
+    redraw();
+  }
+  if(announce)toast(v===1?'指フォーカス：1本（人差し指だけ）'
+    :v===2?'指フォーカス：2本（人差し指＋中指）'
+    :'指フォーカス：4本（複数指で一気に描けます）');
+}
+[].forEach.call(document.querySelectorAll('.finger-btn[data-fingers]'),function(b){
+  b.addEventListener('click',function(){setFingerCount(parseInt(b.getAttribute('data-fingers'),10),true);});
+});
+var fingerSelDisplay=document.getElementById('fingerSelectDisplay');
+if(fingerSelDisplay)fingerSelDisplay.addEventListener('change',function(){setFingerCount(parseInt(this.value,10),true);});
+setFingerCount(fingerCount,false);
 clearBtn.addEventListener('click',function(){queueWatch({t:'clear',mode:mode});resetFingerStates(true);if(mode==='board'){wbStrokes=[];current=null;redraw();hud.textContent='全消ししました。';toast('全消ししました');return;}strokes=[];current=null;born=null;if(stopAnim)stopAnim();creatureEl.style.transform='';creatureEl.className='creature';creatureEl.innerHTML='';verdict.hidden=true;changeBtn.hidden=true;shareBtn.hidden=true;if(videoBtn)videoBtn.hidden=true;if(hiresBtn)hiresBtn.hidden=true;hideSimilar();setBornState(false);redraw();hud.textContent='消しました。もう一度描いてみよう。';});
 
 /* ---- 描く画面UI：誕生ボタンの状態一元化・メニューシート・パレット ---- */
@@ -678,6 +711,16 @@ var FT_FINGERS=[{key:'index',label:'人差し指',base:5,tip:8},
   {key:'middle',label:'中指',base:9,tip:12},
   {key:'ring',label:'薬指',base:13,tip:16},
   {key:'pinky',label:'小指',base:17,tip:20}];
+/* 指フォーカス本数（2026-12-30実機指摘「スマホでは複数フォーカスがあることで
+   当たってほしい指にフォーカスがいかない。切り替えや本数など選べれば」）:
+   1本=人差し指のみ（スマホ既定）／2本=人差し指＋中指／4本=全指（サイネージ向け）。
+   本数外の指は判定・描画・カーソルとも無視する。 */
+var FT_FINGER_COUNTS=[1,2,4];
+function ftFingerCount(v,fallback){
+  v=parseInt(v,10);
+  return FT_FINGER_COUNTS.indexOf(v)>=0?v:(FT_FINGER_COUNTS.indexOf(fallback)>=0?fallback:1);
+}
+function ftFingerEnabled(idx,count){return idx<ftFingerCount(count,1);}
 /* 検出ロス中の予測継続: 速度を減衰させながら最大FT_PREDICT_MSだけ
    線を伸ばす（端へ向かう途中で検出が切れても端に届く）。累計移動量に
    上限があり、手を下ろした時に線が暴走しない。 */
@@ -955,13 +998,14 @@ function onHands(res){
     /* 検出ロス: 600ms猶予＋速度減衰の予測継続（最大450ms・累計0.10まで）。
        端へ向かう途中で手がはみ出して検出が切れても、線が端に届く。
        復帰時に大きく移動していたら ftSegStep 側で接続せず新規に切る */
-    var anyStroke=ftState.fingers.some(function(fs){return !!fs.stroke;});
+    var anyStroke=ftState.fingers.some(function(fs,idx){return ftFingerEnabled(idx,fingerCount)&&!!fs.stroke;});
     if(anyStroke&&!ftState.lostSince){ftState.lostSince=now;ftState.lastPredAt=now;
       ftState.fingers.forEach(function(fs){fs.predMoved=0;});}
     if(anyStroke&&now-ftState.lostSince<FT_LOST_GRACE_MS){
       var elapsed=now-ftState.lostSince,dtMs=now-ftState.lastPredAt;ftState.lastPredAt=now;
       var appended=false;
-      ftState.fingers.forEach(function(fs){
+      ftState.fingers.forEach(function(fs,idx){
+        if(!ftFingerEnabled(idx,fingerCount)){fs.ringEl.hidden=true;return;}
         fs.ringEl.style.opacity='.35';
         var pt=ftPredictStep(fs,elapsed,dtMs);
         if(pt){fs.stroke.pts.push(pt);fs.lastPt=pt;appended=true;
@@ -977,13 +1021,13 @@ function onHands(res){
     return;
   }
   if(hud.textContent.indexOf('手のひらをカメラに向けて')>=0)
-    hud.textContent='☝️ なぞると描けます。端まで描けるので中央で動かしてOK。複数指でも一気に描けます。';
+    hud.textContent='☝️ なぞると描けます。端まで描けるので中央で動かしてOK。'+(fingerCount>1?'複数指でも一気に描けます。':'人差し指だけにフォーカスしています（メニューで複数指に切替可）。');
   var wasLost=ftState.lostSince>0;
   ftState.lostSince=0;
   /* 骨格平滑化→指先吸着補正（全指）。補正済み指先を判定・描画・カーソルで共通使用 */
   lm=ftLmSmooth(ftState.lmSm,lm,now);
   var fix=ftTipFix(ftState.tip,lm,now);lm=fix.lm;
-  for(var fi=1;fi<ftState.fingers.length;fi++){
+  for(var fi=1;fi<Math.min(fingerCount,ftState.fingers.length);fi++){
     var fsx=ftState.fingers[fi];
     lm=ftTipFix(fsx.tip,lm,now,fsx.base).lm;
   }
@@ -991,6 +1035,7 @@ function onHands(res){
       sa=stage.clientWidth/Math.max(1,stage.clientHeight);
   updateDistHint(lm,va);
   ftState.fingers.forEach(function(fs,idx){
+    if(!ftFingerEnabled(idx,fingerCount)){fs.ringEl.hidden=true;return;}
     var tip=lm[fs.tipIdx];
     var rawX=isMirrored()?1-tip.x:tip.x,rawY=tip.y;
     /* cover補正＋ゲイン: 中央80%の動きで端まで届く。端ではクランプして張り付く */
@@ -1485,6 +1530,7 @@ window.KakiApp={
   onActivity:function(cb){activityCb=cb;},
   setCorrectLevel:setCorrectLevel,getCorrectLevel:function(){return correctLevel;},
   setFingerGain:setFingerGain,getFingerGain:function(){return fingerGain;},
+  setFingerCount:setFingerCount,getFingerCount:function(){return fingerCount;},
   getPrintState:function(){return{mode:mode,born:born,strokes:strokes,wbStrokes:wbStrokes,color:color};}
 };
 updateMainBtn();
