@@ -127,7 +127,7 @@ if(symBtn)symBtn.addEventListener('click',function(){setSymmetry(!symmetryOn,tru
 var correctSelDisplay=document.getElementById('correctSelectDisplay');
 if(correctSelDisplay)correctSelDisplay.addEventListener('change',function(){setCorrectLevel(this.value,true);});
 setCorrectLevel(correctLevel,false);setSymmetry(symmetryOn,false);
-clearBtn.addEventListener('click',function(){queueWatch({t:'clear',mode:mode});if(mode==='board'){wbStrokes=[];current=null;redraw();hud.textContent='全消ししました。';toast('全消ししました');return;}strokes=[];current=null;born=null;if(stopAnim)stopAnim();creatureEl.style.transform='';creatureEl.className='creature';creatureEl.innerHTML='';verdict.hidden=true;changeBtn.hidden=true;shareBtn.hidden=true;if(videoBtn)videoBtn.hidden=true;if(hiresBtn)hiresBtn.hidden=true;mainBtn.textContent='誕生！';redraw();hud.textContent='消しました。もう一度描いてみよう。';});
+clearBtn.addEventListener('click',function(){queueWatch({t:'clear',mode:mode});if(mode==='board'){wbStrokes=[];current=null;redraw();hud.textContent='全消ししました。';toast('全消ししました');return;}strokes=[];current=null;born=null;if(stopAnim)stopAnim();creatureEl.style.transform='';creatureEl.className='creature';creatureEl.innerHTML='';verdict.hidden=true;changeBtn.hidden=true;shareBtn.hidden=true;if(videoBtn)videoBtn.hidden=true;if(hiresBtn)hiresBtn.hidden=true;mainBtn.textContent='誕生！';hideSimilar();redraw();hud.textContent='消しました。もう一度描いてみよう。';});
 
 /* ---- 形状解析とキャラの判定（マトリクス） ---- */
 function analyze(){
@@ -149,13 +149,58 @@ function analyze(){
   var closedRatio=strokes.length?closedCount/strokes.length:0;
   return{aspect:aspect,w:w,h:h,length:length,nStrokes:strokes.length,closedRatio:closedRatio,topRatio:topRatio,bottomRatio:bottomRatio,roundness:roundness,area:w*h};
 }
-function showLife(seed){
-  born=window.KakiLife.generate(strokes,analyze(),color,seed);
+var bornSimilar=null;
+function showLife(seed,similar){
+  if(similar&&window.KakiSimilar){
+    born=similar.type==='part'
+      ?window.KakiSimilar.convertPart(similar.id,similar.strokeIndex,strokes,color,seed)
+      :window.KakiSimilar.convert(similar.id,strokes,color,seed);
+    if(!born)born=window.KakiLife.generate(strokes,analyze(),color,seed);
+    bornSimilar=born.similar||similar;
+  }else{
+    born=window.KakiLife.generate(strokes,analyze(),color,seed);
+    bornSimilar=null;
+  }
   creatureEl.innerHTML=born.svg;
   creatureEl.className='creature born';
   if(stopAnim)stopAnim();
   stopAnim=window.KakiLife.animate(creatureEl,born);
   return born;
+}
+/* ---- 近似キャラ変換：候補は必ず出す（251カテゴリ） ---- */
+var similarBox=document.getElementById('similarBox');
+function hideSimilar(){if(similarBox){similarBox.hidden=true;similarBox.innerHTML='';}}
+function showSimilar(){
+  if(!similarBox||!window.KakiSimilar||mode!=='life'||demoOn)return;
+  var cands=window.KakiSimilar.suggest(strokes);
+  var parts=window.KakiSimilar.suggestParts(strokes);
+  if(!cands.length){hideSimilar();return;}
+  var top=cands[0];
+  var html='<p class="sim-title">「'+top.label+'」に似てる！'+top.label+'キャラに変換する？<br>'+
+    '<span class="sim-score">近似251カテゴリから判定（'+top.genre+'・似てる度'+top.score+'）変換しても、あなたの線の特徴で世界に1つの個体になります</span></p><div class="sim-chips">';
+  cands.forEach(function(c,i){
+    html+='<button type="button" class="'+(i===0?'sim-main':'')+'" data-sim-cat="'+c.id+'">'+c.label+'に変換 <span class="sim-score">'+c.score+'</span></button>';
+  });
+  parts.forEach(function(pt){
+    html+='<button type="button" class="sim-part" data-sim-part="'+pt.part+'" data-sim-idx="'+pt.strokeIndex+'">部品だけ'+pt.label+'に</button>';
+  });
+  html+='<button type="button" data-sim-keep="1">このまま</button></div>';
+  similarBox.innerHTML=html;similarBox.hidden=false;
+  [].forEach.call(similarBox.querySelectorAll('button'),function(b){
+    b.addEventListener('click',function(){
+      if(b.getAttribute('data-sim-keep')){hideSimilar();toast('このままのキャラでいきます');return;}
+      var sim=b.getAttribute('data-sim-cat')
+        ?{type:'category',id:b.getAttribute('data-sim-cat')}
+        :{type:'part',id:b.getAttribute('data-sim-part'),strokeIndex:+b.getAttribute('data-sim-idx')};
+      var life=showLife(born?born.seed:undefined,sim);
+      queueWatch({t:'born',seed:life.seed,color:color,strokes:strokes.map(slimStroke),similar:bornSimilar});
+      emitKaki('kaki:born',{life:{seed:life.seed,name:life.name,title:life.title,species:life.species,similar:bornSimilar},strokes:strokes.map(slimStroke),color:color,similar:bornSimilar});
+      verdict.hidden=false;verdict.innerHTML=verdictHTML(life,false);
+      hud.textContent='「'+life.name+'」に変換しました。図鑑にも登録されます。別のキャラに変えると同じカテゴリで個体差が出ます。';
+      toast('「'+life.name+'」に変換！');
+      hideSimilar();
+    });
+  });
 }
 function verdictHTML(l,again){
   return '<b>'+(again?'生まれ変わりました！':'生まれました！')+'「'+l.title+' '+l.name+'」</b> '+l.species+'が'+l.verb+'。<br>生成理由：'+l.reasons.join('／')+'<br>キャラの種（シード）#'+l.seed.toString(16)+' ― 同じ線でも「別のキャラに変える」で無限に生まれ直します。';
@@ -173,11 +218,12 @@ mainBtn.addEventListener('click',function(){noteActivity('main');
   verdict.innerHTML=verdictHTML(life,false);
   changeBtn.hidden=false;shareBtn.hidden=false;if(videoBtn)videoBtn.hidden=false;if(hiresBtn)hiresBtn.hidden=false;mainBtn.textContent='もう一度、誕生！';
   hud.textContent='キャラが生まれました。別のキャラにも変えられます。';
+  showSimilar();
 });
 changeBtn.addEventListener('click',function(){
-  if(!born)return;var life=showLife();
-  queueWatch({t:'born',seed:life.seed,color:color,strokes:strokes.map(slimStroke)});
-  emitKaki('kaki:born',{life:{seed:life.seed,name:life.name,title:life.title,species:life.species},strokes:strokes.map(slimStroke),color:color,again:true});
+  if(!born)return;var life=showLife(undefined,bornSimilar||undefined);
+  queueWatch({t:'born',seed:life.seed,color:color,strokes:strokes.map(slimStroke),similar:bornSimilar});
+  emitKaki('kaki:born',{life:{seed:life.seed,name:life.name,title:life.title,species:life.species,similar:bornSimilar},strokes:strokes.map(slimStroke),color:color,again:true,similar:bornSimilar});
   verdict.innerHTML=verdictHTML(life,true);
   toast('「'+life.name+'」に生まれ変わりました');
 });
@@ -397,7 +443,7 @@ function setMode(m){
   wbTools.hidden=m!=='board';
   if(m==='board'){
     if(stopAnim)stopAnim();creatureEl.className='creature';creatureEl.innerHTML='';creatureEl.style.transform='';
-    verdict.hidden=true;changeBtn.hidden=true;shareBtn.hidden=true;if(videoBtn)videoBtn.hidden=true;if(hiresBtn)hiresBtn.hidden=true;
+    verdict.hidden=true;changeBtn.hidden=true;shareBtn.hidden=true;if(videoBtn)videoBtn.hidden=true;if(hiresBtn)hiresBtn.hidden=true;hideSimilar();
     if(!camStream){wbBg.hidden=false;demoBg.style.display='none';}
     mainBtn.textContent='PNGで保存';
     hud.textContent='ホワイトボード：白キャンバスに描けます。写真・資料を背景にもできます。';
@@ -476,6 +522,38 @@ function saveBoard(how){
     toast('PNGを保存しました');
   }
 }
+/* 法人ホワイトボード：近似変換を図形整形として使う */
+var wbSimilarBtn=document.getElementById('wbSimilarBtn');
+if(wbSimilarBtn)wbSimilarBtn.addEventListener('click',function(){
+  if(!window.KakiSimilar){toast('近似変換を読み込み中です');return;}
+  var list=wbStrokes.filter(function(s){return s.tool!=='eraser';});
+  if(!list.length){toast('まず描いてから近似変換を押してください');return;}
+  var cands=window.KakiSimilar.suggest(list);
+  if(!cands.length){toast('候補が出ませんでした');return;}
+  var f=window.KakiSimilar.features(list);
+  var box={x:f.minX,y:f.minY,w:f.w,h:f.h};
+  var html='<p class="sim-title">「'+cands[0].label+'」に似ています。綺麗な図形に変換しますか？</p><div class="sim-chips">';
+  cands.forEach(function(c,i){
+    html+='<button type="button" class="'+(i===0?'sim-main':'')+'" data-wb-sim="'+c.id+'">'+c.label+'に変換 <span class="sim-score">'+c.score+'</span></button>';
+  });
+  html+='<button type="button" data-wb-keep="1">このまま</button></div>';
+  similarBox.innerHTML=html;similarBox.hidden=false;
+  [].forEach.call(similarBox.querySelectorAll('button'),function(b){
+    b.addEventListener('click',function(){
+      if(b.getAttribute('data-wb-keep')){hideSimilar();return;}
+      var id=b.getAttribute('data-wb-sim');
+      var clean=window.KakiSimilar.outlineStrokes(id,box,color,+widthRange.value);
+      if(!clean.length){toast('変換できませんでした');return;}
+      wbStrokes=clean;current=null;redraw();
+      queueWatch({t:'clear',mode:'board'});
+      clean.forEach(function(s){queueWatch({t:'stroke',mode:'board',stroke:slimStroke(s)});});
+      hideSimilar();
+      var label=(cands.filter(function(c){return c.id===id;})[0]||{}).label||id;
+      toast('「'+label+'」の図形に変換しました');
+      hud.textContent='近似変換：'+label+'の綺麗な輪郭に整えました。PNG保存・印刷もできます。';
+    });
+  });
+});
 document.getElementById('wbSave').addEventListener('click',function(){saveBoard('download');});
 document.getElementById('wbShare').addEventListener('click',function(){saveBoard('share');});
 document.getElementById('wbCopy').addEventListener('click',function(){saveBoard('copy');});
@@ -508,7 +586,7 @@ function demoShapes(kind){
 function demoClear(){
   strokes=[];current=null;born=null;if(stopAnim)stopAnim();
   creatureEl.style.transform='';creatureEl.className='creature';creatureEl.innerHTML='';
-  verdict.hidden=true;changeBtn.hidden=true;shareBtn.hidden=true;if(videoBtn)videoBtn.hidden=true;if(hiresBtn)hiresBtn.hidden=true;redraw();
+  verdict.hidden=true;changeBtn.hidden=true;shareBtn.hidden=true;if(videoBtn)videoBtn.hidden=true;if(hiresBtn)hiresBtn.hidden=true;hideSimilar();redraw();
 }
 function startDemo(force){
   if(isViewing||mode!=='life')return;
@@ -573,7 +651,7 @@ function slimStroke(s){
 function snapshotEvent(){
   return{t:'snapshot',mode:mode,strokes:strokes.map(slimStroke),wbStrokes:wbStrokes.map(slimStroke),
     grid:wbBg.classList.contains('grid'),
-    born:born?{seed:born.seed,color:color}:null};
+    born:born?{seed:born.seed,color:color,similar:bornSimilar}:null};
 }
 function queueWatch(ev){
   if(!watchRoom||watchFailed)return;
@@ -702,7 +780,7 @@ function applyWatchEvent(ev){
     strokes=ev.strokes||[];wbStrokes=ev.wbStrokes||[];
     wbBg.classList.toggle('grid',!!ev.grid);
     if(ev.mode&&ev.mode!==mode)setMode(ev.mode);
-    if(ev.born&&strokes.length){color=ev.born.color||color;var l=showLife(ev.born.seed);
+    if(ev.born&&strokes.length){color=ev.born.color||color;var l=showLife(ev.born.seed,ev.born.similar||undefined);
       verdict.hidden=false;verdict.innerHTML=verdictHTML(l,false);}
     redraw();
   }else if(ev.t==='mode'){
@@ -724,7 +802,7 @@ function applyWatchEvent(ev){
   }else if(ev.t==='born'){
     strokes=ev.strokes||strokes;color=ev.color||color;
     if(mode!=='life')setMode('life');
-    var life=showLife(ev.seed);
+    var life=showLife(ev.seed,ev.similar||undefined);
     verdict.hidden=false;verdict.innerHTML=verdictHTML(life,false);
     hud.textContent='観覧中：キャラが生まれました！';
     redraw();

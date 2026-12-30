@@ -40,7 +40,7 @@
   <p class="hero-logo"><img src="/logo.svg" alt="カキウゴクのロゴ" width="64" height="64">カキウゴク</p>
   <h1>描いた線が、<span class="accent">動き出す。</span></h1>
   <p class="lead">台所のカウンターでも、机の上でも。カメラに向かって指で描くと、線の形からキャラを判定して、色付きイラストになって画面の中を走り・飛び・泳ぎ出します。</p>
-  <div class="chips"><span>登録不要</span><span>無料</span><span>カメラなしでも試せる</span><span>みんなで見る観覧リンク</span><span>映像は端末内処理</span><span>AI補正で円も線もきれいに</span><span>空間上のProcreate級Proスタジオ</span></div>
+  <div class="chips"><span>登録不要</span><span>無料</span><span>カメラなしでも試せる</span><span>みんなで見る観覧リンク</span><span>映像は端末内処理</span><span>AI補正で円も線もきれいに</span><span>空間上のProcreate級Proスタジオ</span><span>近似キャラ変換251種</span></div>
 </section>
 
 <section class="stage-wrap" aria-label="カキウゴク体験画面">
@@ -76,6 +76,7 @@
     <div class="finger-ring" id="fingerRing" hidden></div>
     <div class="hud" id="hud">タッチ／マウスで描けます。カメラを起動すると指先で描けます。</div>
     <div class="verdict" id="verdict" hidden></div>
+    <div class="similar-box" id="similarBox" hidden></div>
     <!-- ディスプレイモード（サイネージ）UI：?display=1 のときだけ表示 -->
     <div class="display-ui" id="displayUI" hidden>
       <div class="attract" id="attract">
@@ -174,6 +175,7 @@
         <button id="wbMarker" type="button" class="wb-tool">マーカー</button>
         <button id="wbEraser" type="button" class="wb-tool">消しゴム</button>
         <button id="wbGrid" type="button" class="wb-tool">方眼</button>
+        <button id="wbSimilarBtn" type="button" class="wb-tool">近似変換</button>
       </div>
       <div class="tool-row">
         <button id="wbWatchBtn" type="button" class="wb-watch">✏️ みんなで書く／見る（リンク・QR発行）</button>
@@ -236,6 +238,7 @@
     <div class="motif"><h3>家</h3><p>四角く閉じた形。窓に明かりが灯り、煙がのぼります。</p></div>
     <div class="motif"><h3>花</h3><p>丸くて線が多い形。揺れて花びらが開きます。</p></div>
     <div class="motif"><h3>ロケット</h3><p>縦長で先が尖る。炎を噴いて発射します。</p></div>
+    <div class="motif"><h3>近似キャラ変換</h3><p>車っぽく描けば「車に似てる！」と提案。乗り物・動物・食べ物・道具など251カテゴリから最も近いものを必ず提案し、変換後もあなたの線の特徴で世界に1つの個体になります。タイヤや翼など部品だけの変換もできます。</p></div>
     <div class="motif"><h3>∞ 無限</h3><p>生成理由とキャラの種（シード）は結果画面に表示されます。別のキャラへは何度でも。</p></div>
   </div>
 </section>
@@ -279,7 +282,8 @@
 <script src="/life.js?v=20261230e" defer></script>
 <script src="/qr.js?v=20261230d" defer></script>
 <script src="/correct.js?v=20261230a" defer></script>
-<script src="/app.js?v=20261230h" defer></script>
+<script src="/similar.js?v=20261230a" defer></script>
+<script src="/app.js?v=20261230i" defer></script>
 <script src="/display.js?v=20261230g" defer></script>
 <script src="/print.js?v=20261230e" defer></script>
 <script src="/collection.js?v=20261230a" defer></script>

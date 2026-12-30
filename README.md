@@ -43,3 +43,10 @@
 - 実装：`functions/api/checkout.js` / `stripe-webhook.js` / `entitlement.js`、共通 `functions/_lib/stripe.js`、クライアント `billing.js`、完了画面 `/checkout/success/`。
 - 必要なsecret：`STRIPE_SECRET_KEY`、`STRIPE_WEBHOOK_SECRET`（任意 `TOKEN_SECRET`、`RESEND_API_KEY`、`MAIL_FROM`）。KVは `ROOM_KV` 流用。Webhook URLは `https://kakiugoku.pages.dev/api/stripe-webhook`。
 - テスト：`node tests/stripe.test.mjs`
+
+## 近似キャラ変換（2026-12-30追加）
+- `similar.js`：描いた線の形状特徴（縦横比・円形度・角・対称性・小円・山・線方向・重心・傾き）から251カテゴリ（乗り物29・動物53・植物/自然33・食べ物33・道具43・建物20・楽器/スポーツ20・部品/記号20）の近似を判定。候補なしは作らず、どんな線でも上位3件を必ず提案。
+- 誕生時に「『車』に似てる！車キャラに変換する？」チップ（上位3＋部品提案＋このまま）。変換後はユーザーの線の縦横比・傾き・色・線そのもの（模様として重ねる指紋）とシードで必ず個体差が付く。同じカテゴリでも同一出力にならない。
+- 部品変換：タイヤ・目・翼・耳・角・しっぽ・プロペラ・葉っぱ・星の9部品。その線だけ綺麗な部品に置き換える。
+- 図鑑・対戦（svgFor再生成）・印刷・証拠写真・みんなで見る同期に対応。変換後キャラは元キャラと別個体として図鑑登録。
+- 法人ホワイトボードでは「近似変換」ボタンで綺麗な輪郭図形に整形（図解・指示図用）。

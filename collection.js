@@ -198,7 +198,8 @@ function add(input){
   var sig=strokeSignature(strokes);
   var all=loadAll();
   for(var i=0;i<all.length;i++){
-    if(all[i].seed===life.seed&&(all[i].sig===sig||strokeSignature(all[i].strokes||[])===sig)){
+    var simKey=function(x){return x&&x.similar?x.similar.type+':'+x.similar.id:'';};
+    if(all[i].seed===life.seed&&simKey(all[i])===simKey(life)&&(all[i].sig===sig||strokeSignature(all[i].strokes||[])===sig)){
       var before=all[i].level||levelFromExp(all[i].exp||0);
       all[i].exp=(all[i].exp||0)+15;syncLevel(all[i]);saveAll(all);
       var res={entry:all[i],isNew:false,leveledUp:all[i].level>before,
@@ -212,7 +213,7 @@ function add(input){
     seed:life.seed,color:input.color||life.color||'#e4572e',
     strokes:strokes,sig:sig,bornAt:new Date().toISOString(),
     exp:input.exp||0,level:1,wins:0,losses:0,
-    parents:input.parents||null,fused:!!input.fused
+    parents:input.parents||null,fused:!!input.fused,similar:life.similar||input.similar||null
   });
   all.push(entry);
   if(all.length>MAX_ENTRIES)all=all.slice(all.length-MAX_ENTRIES);
@@ -281,6 +282,12 @@ function randomWild(level){
 
 /* 姿のSVG再生成（KakiLife不在時は線画だけのフォールバック） */
 function svgFor(entry){
+  if(entry.similar&&typeof window!=='undefined'&&window.KakiSimilar){
+    var conv=entry.similar.type==='part'
+      ?window.KakiSimilar.convertPart(entry.similar.id,entry.similar.strokeIndex,entry.strokes,entry.color,entry.seed)
+      :window.KakiSimilar.convert(entry.similar.id,entry.strokes,entry.color,entry.seed);
+    if(conv)return conv.svg;
+  }
   var gen=lifeGen();
   if(gen)return gen.generate(entry.strokes,null,entry.color,entry.seed,
     {evolution:evolutionForLevel(entry.level||levelFromExp(entry.exp||0))}).svg;
