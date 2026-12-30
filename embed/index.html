@@ -33,11 +33,13 @@ header{
   padding:10px 14px;flex:0 0 auto;
 }
 .brand{font-weight:900;font-size:15px;letter-spacing:.04em;display:flex;align-items:center;gap:8px;min-width:0}
+.brand .logo-img{width:30px;height:30px;border-radius:7px;display:block;flex:none}
 .brand .mark{
   width:26px;height:26px;border-radius:8px;flex:0 0 auto;display:grid;place-items:center;
   background:var(--accent);color:var(--accent-ink);font-size:14px;font-weight:900;
 }
-html[data-theme="pop"] .brand .mark{border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+html[data-theme="pop"] .brand .logo-img{width:30px;height:30px;border-radius:7px;display:block;flex:none}
+.brand .mark{border:2px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
 .brand small{font-weight:700;color:var(--sub);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header a{color:var(--sub);font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap}
 header a:hover{color:var(--accent);text-decoration:underline}
@@ -116,7 +118,7 @@ html[data-theme="calm"] .btn-main{box-shadow:var(--shadow)}
 </head>
 <body>
 <header>
-  <div class="brand"><span class="mark">描</span>カキウゴク<small>描いた線から、キャラが生まれる</small></div>
+  <div class="brand"><img class="logo-img" src="/logo.svg" alt="" width="30" height="30">カキウゴク<small>描いた線から、キャラが生まれる</small></div>
   <a href="https://kakiugoku.pages.dev/" target="_blank" rel="noopener">カキウゴクを開く</a>
 </header>
 
