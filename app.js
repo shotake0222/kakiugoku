@@ -42,7 +42,13 @@ function drawStrokeList(x,W,H,list){
     x.globalCompositeOperation=s.tool==='eraser'?'destination-out':'source-over';
     x.globalAlpha=s.tool==='marker'?.35:1;
     x.strokeStyle=s.color;x.lineWidth=s.width*(W/stage.clientWidth)*(s.tool==='marker'?2.2:s.tool==='eraser'?2.6:1);
-    x.beginPath();s.pts.forEach(function(p,i){var px=p.x*W,py=p.y*H;i?x.lineTo(px,py):x.moveTo(px,py);});x.stroke();
+    x.beginPath();
+    if(s.pts.length>2){ /* 中点二次ベジェで曲線を滑らかに */
+      x.moveTo(s.pts[0].x*W,s.pts[0].y*H);
+      for(var i=1;i<s.pts.length-1;i++){var mx=(s.pts[i].x+s.pts[i+1].x)/2*W,my=(s.pts[i].y+s.pts[i+1].y)/2*H;x.quadraticCurveTo(s.pts[i].x*W,s.pts[i].y*H,mx,my);}
+      var lp=s.pts[s.pts.length-1];x.lineTo(lp.x*W,lp.y*H);
+    }else s.pts.forEach(function(p,i){var px=p.x*W,py=p.y*H;i?x.lineTo(px,py):x.moveTo(px,py);});
+    x.stroke();
   });
   x.globalAlpha=1;x.globalCompositeOperation='source-over';
 }
@@ -50,6 +56,16 @@ function redraw(){
   updateMainBtn();
   ctx.clearRect(0,0,canvas.width,canvas.height);
   drawStrokeList(ctx,canvas.width,canvas.height,(mode==='board'?wbStrokes:strokes).concat(current?[current]:[]));
+  /* 指描画中、直線らしければ始点→現在点の直線ガイドを表示 */
+  if(fingerStroke&&fingerStroke.pts.length>6&&typeof ftLineFit==='function'){
+    var fit=ftLineFit(fingerStroke.pts,stage.clientWidth/Math.max(1,stage.clientHeight));
+    if(fit&&fit.linearity>.88&&fit.len>.1&&fit.maxDev<.05){
+      ctx.save();ctx.strokeStyle='rgba(23,63,95,.55)';ctx.lineWidth=Math.max(2,canvas.width/300);
+      ctx.setLineDash([canvas.width/60,canvas.width/90]);ctx.beginPath();
+      ctx.moveTo(fit.p1.x*canvas.width,fit.p1.y*canvas.height);
+      ctx.lineTo(fit.p2.x*canvas.width,fit.p2.y*canvas.height);ctx.stroke();ctx.restore();
+    }
+  }
 }
 function makeStroke(pt){
   return mode==='board'
@@ -72,6 +88,14 @@ function morphStroke(s,from,to,finalPts){
 }
 function finishStroke(s){
   var list=mode==='board'?wbStrokes:strokes;
+  if(s.finger&&s.tool!=='eraser'&&s.pts.length>2&&typeof ftSmoothPts==='function'){
+    var aspF=stage.clientWidth/Math.max(1,stage.clientHeight);
+    var straight=(correctLevel==='strong')?ftStraighten(s.pts,aspF):null;
+    if(straight){s.rawPts=s.pts;s.corrected=true;s.correctLabel='まっすぐな線';s.pts=straight;
+      list.push(s);queueWatch({t:'stroke',mode:mode,stroke:slimStroke(s)});
+      return 'まっすぐな線に整えました';}
+    s.pts=ftSmoothPts(s.pts);
+  }
   if(window.KakiCorrect&&correctLevel!=='off'&&s.tool!=='eraser'&&s.pts.length>2){
     var aspect=stage.clientWidth/Math.max(1,stage.clientHeight);
     var res=window.KakiCorrect.correct(s.pts,s.tool==='marker'?'weak':correctLevel,
@@ -423,8 +447,8 @@ async function startCamera(opts){
   try{
     if(camStream)camStream.getTracks().forEach(function(t){t.stop()});
     var videoConstraints=opts.deviceId
-      ?{deviceId:{exact:opts.deviceId},width:{ideal:960},height:{ideal:720},frameRate:{ideal:30}}
-      :{facingMode:facing,width:{ideal:960},height:{ideal:720},frameRate:{ideal:30}};
+      ?{deviceId:{exact:opts.deviceId},width:{ideal:960},height:{ideal:720},aspectRatio:{ideal:4/3},frameRate:{ideal:60}}
+      :{facingMode:facing,width:{ideal:960},height:{ideal:720},aspectRatio:{ideal:4/3},frameRate:{ideal:60}};
     try{
       camStream=await navigator.mediaDevices.getUserMedia({video:videoConstraints,audio:false});
     }catch(e1){
@@ -480,7 +504,7 @@ async function startHands(){
     }
     if(!hands){
       hands=new window.Hands({locateFile:function(f){return 'https://cdn.jsdelivr.net/npm/@mediapipe/hands/'+f;}});
-      hands.setOptions({maxNumHands:1,modelComplexity:0,minDetectionConfidence:.45,minTrackingConfidence:.4});
+      hands.setOptions({maxNumHands:1,modelComplexity:1,minDetectionConfidence:.5,minTrackingConfidence:.5});
       hands.onResults(onHands);
     }
     hud.textContent='✋ 手のひらをカメラに向けて指を伸ばしてね';
@@ -500,29 +524,83 @@ async function startHands(){
 }
 
 /*FT-START*/
-/* 速度適応平滑化（One Euro Filter）：遅い動きは震え除去、速い動きは追従優先 */
+/* 指描画v2: 速度適応平滑化(One Euro)再調整＋coverクロップ座標補正＋点列平滑化＋直線判定。
+   旧: minCutoff2.5で震えが残り、object-fit:coverのクロップ未補正で映像と線がズレていた。 */
 function ftAlpha(cutoff,dt){var tau=1/(2*Math.PI*cutoff);return 1/(1+tau/dt);}
 function ftMake(){return{x:null,y:null,dx:0,dy:0,px:0,py:0,t:0};}
 function ftFilter(f,rawX,rawY,now){
   if(f.x===null||now-f.t>400){f.x=rawX;f.y=rawY;f.px=rawX;f.py=rawY;f.dx=0;f.dy=0;f.t=now;return{x:rawX,y:rawY};}
-  var dt=Math.max(1/240,(now-f.t)/1000);f.t=now;
+  var dt=Math.min(.1,Math.max(1/240,(now-f.t)/1000));f.t=now;
   var aD=ftAlpha(1.0,dt);
-  f.dx+=( (rawX-f.px)/dt - f.dx)*aD;
-  f.dy+=( (rawY-f.py)/dt - f.dy)*aD;
+  f.dx+=((rawX-f.px)/dt-f.dx)*aD;
+  f.dy+=((rawY-f.py)/dt-f.dy)*aD;
   f.px=rawX;f.py=rawY;
-  var ax=ftAlpha(2.5+6*Math.abs(f.dx),dt), ay=ftAlpha(2.5+6*Math.abs(f.dy),dt);
-  f.x+=(rawX-f.x)*ax; f.y+=(rawY-f.y)*ay;
-  /* 速度分を30ms先読みして遅れ感を消す */
-  return{x:f.x+f.dx*.03,y:f.y+f.dy*.03};
+  var sp=Math.hypot(f.dx,f.dy);
+  var ax=ftAlpha(1.3+18*Math.abs(f.dx),dt),ay=ftAlpha(1.3+18*Math.abs(f.dy),dt);
+  f.x+=(rawX-f.x)*ax;f.y+=(rawY-f.y)*ay;
+  /* 静止〜低速では先読みなし(震え増幅防止)、高速時のみ16ms先読み */
+  var lead=sp>.12?.03:0;
+  return{x:Math.min(1.05,Math.max(-.05,f.x+f.dx*lead)),y:Math.min(1.05,Math.max(-.05,f.y+f.dy*lead))};
 }
-/* 指の伸び判定（向きに依存しない：横向きの指でも直線が描ける） */
+/* object-fit:coverでクロップされた映像座標→ステージ座標へ変換 */
+function ftMapCover(x,y,va,sa){
+  if(!va||!sa||Math.abs(va-sa)<.01)return{x:x,y:y};
+  if(va>sa){var f=sa/va;return{x:(x-(1-f)/2)/f,y:y};}
+  var g=va/sa;return{x:x,y:(y-(1-g)/2)/g};
+}
 function ftDist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+/* 描画判定: ピンチ距離を手の大きさで正規化(距離に依存しない)、伸び判定を緩和 */
 function ftDrawing(lm,pinchOn){
-  var indexExt=ftDist(lm[8],lm[5])>ftDist(lm[6],lm[5])*1.12;
-  var middleFold=ftDist(lm[12],lm[9])<ftDist(lm[10],lm[9])*1.08;
-  var spread=ftDist(lm[8],lm[4]);
-  var pinch=pinchOn?spread<.09:spread<.07;
+  var indexExt=ftDist(lm[8],lm[5])>ftDist(lm[6],lm[5])*1.04;
+  var middleFold=ftDist(lm[12],lm[9])<ftDist(lm[10],lm[9])*1.18;
+  var hand=Math.max(.01,ftDist(lm[0],lm[9]));
+  var spread=ftDist(lm[8],lm[4])/hand;
+  var pinch=pinchOn?spread<.45:spread<.34;
   return{drawing:(indexExt&&middleFold)||pinch,pinch:pinch,spread:spread};
+}
+/* 点列平滑化: 間引き→Chaikin2回。端点保持。曲線のガタつき除去 */
+function ftSmoothPts(pts){
+  if(!pts||pts.length<3)return pts?pts.slice():pts;
+  var dec=[pts[0]];
+  for(var i=1;i<pts.length-1;i++){if(ftDist(pts[i],dec[dec.length-1])>.0035)dec.push(pts[i]);}
+  dec.push(pts[pts.length-1]);
+  var cur=dec;
+  for(var k=0;k<2;k++){
+    var out=[cur[0]];
+    for(var j=0;j<cur.length-1;j++){
+      var a=cur[j],b=cur[j+1];
+      out.push({x:a.x*.75+b.x*.25,y:a.y*.75+b.y*.25});
+      out.push({x:a.x*.25+b.x*.75,y:a.y*.25+b.y*.75});
+    }
+    out.push(cur[cur.length-1]);cur=out;
+  }
+  return cur;
+}
+/* 直線らしさ(PCA)と直線化: 震えた直線を始点-終点の直線へ。角度は15°刻みに寄せる */
+function ftLineFit(pts,aspect){
+  if(!pts||pts.length<4)return null;
+  aspect=aspect||1;
+  var cx=0,cy=0;pts.forEach(function(p){cx+=p.x*aspect;cy+=p.y;});cx/=pts.length;cy/=pts.length;
+  var sxx=0,syy=0,sxy=0;
+  pts.forEach(function(p){var dx=p.x*aspect-cx,dy=p.y-cy;sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy;});
+  var theta=.5*Math.atan2(2*sxy,sxx-syy);
+  var l1=(sxx+syy)/2+Math.hypot((sxx-syy)/2,sxy),l2=(sxx+syy)/2-Math.hypot((sxx-syy)/2,sxy);
+  var linearity=l1>0?1-Math.max(0,l2)/l1:0;
+  var ux=Math.cos(theta),uy=Math.sin(theta),mn=1e9,mx=-1e9,maxDev=0;
+  pts.forEach(function(p){var dx=p.x*aspect-cx,dy=p.y-cy;var t=dx*ux+dy*uy;if(t<mn)mn=t;if(t>mx)mx=t;
+    var dev=Math.abs(-dx*uy+dy*ux);if(dev>maxDev)maxDev=dev;});
+  return{linearity:linearity,theta:theta,len:mx-mn,maxDev:maxDev,
+    p1:{x:(cx+ux*mn)/aspect,y:cy+uy*mn},p2:{x:(cx+ux*mx)/aspect,y:cy+uy*mx}};
+}
+function ftStraighten(pts,aspect){
+  var fit=ftLineFit(pts,aspect);
+  if(!fit||fit.linearity<.86||fit.len<.12||fit.maxDev>.05)return null;
+  var step=Math.PI/12,snapped=Math.round(fit.theta/step)*step;
+  if(Math.abs(snapped-fit.theta)>.1)return[p1p(fit.p1),p1p(fit.p2)];
+  var cx=(fit.p1.x+fit.p2.x)/2* (aspect||1),cy=(fit.p1.y+fit.p2.y)/2;
+  var half=fit.len/2,ux=Math.cos(snapped),uy=Math.sin(snapped);
+  return[p1p({x:(cx-ux*half)/(aspect||1),y:cy-uy*half}),p1p({x:(cx+ux*half)/(aspect||1),y:cy+uy*half})];
+  function p1p(p){return{x:Math.min(1,Math.max(0,p.x)),y:Math.min(1,Math.max(0,p.y))};}
 }
 /*FT-END*/
 
@@ -548,6 +626,8 @@ function onHands(res){
   ftState.lostSince=0;
   var tip=lm[8];
   var rawX=isMirrored()?1-tip.x:tip.x,rawY=tip.y;
+  var mapped=ftMapCover(rawX,rawY,video.videoWidth/Math.max(1,video.videoHeight),stage.clientWidth/Math.max(1,stage.clientHeight));
+  rawX=mapped.x;rawY=mapped.y;
   var pt=ftFilter(ftState.f,rawX,rawY,now);
   var x=pt.x,y=pt.y;
   var judge=ftDrawing(lm,ftState.pinchOn);
@@ -555,7 +635,7 @@ function onHands(res){
   /* 描画開始/終了のヒステリシス（開始2フレーム、終了4フレーム連続で確定） */
   if(judge.drawing){ftState.onCnt++;ftState.offCnt=0;}else{ftState.offCnt++;ftState.onCnt=0;}
   if(!ftState.drawing&&ftState.onCnt>=2)ftState.drawing=true;
-  if(ftState.drawing&&ftState.offCnt>=4)ftState.drawing=false;
+  if(ftState.drawing&&ftState.offCnt>=5)ftState.drawing=false;
   var drawing=ftState.drawing;
   ring.hidden=false;ring.style.left=(x*100)+'%';ring.style.top=(y*100)+'%';
   ring.classList.toggle('drawing',drawing);
