@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>カキウゴク サイネージ管理</title>
+<link rel="icon" href="/favicon.svg">
+<style>
+:root{--ink:#173f5f;--paper:#fff8ec;--accent:#e4572e;--sun:#f2b705;--teal:#1b998b;--muted:#5b6b7a;--line:#ecd9b8}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;background:var(--paper);color:#22303c;line-height:1.7}
+.wrap{max-width:880px;margin:0 auto;padding:16px 14px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{color:var(--ink);font-size:clamp(22px,6vw,32px);margin:8px 0 2px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 8px}
+.card{background:#fff;border:2px solid var(--line);border-radius:18px;padding:18px;margin:16px 0}
+.card h2{color:var(--ink);margin:0 0 6px;font-size:20px}
+.card p{font-size:14px}
+.banner{background:#fff3d6;border:2px solid var(--sun);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:700;color:var(--ink)}
+label{display:block;font-weight:800;color:var(--ink);font-size:14px;margin:12px 0 0}
+input[type=text],input[type=password],input[type=time]{width:100%;margin-top:5px;padding:11px;border:2px solid var(--line);border-radius:10px;font-size:16px;background:#fff;font-weight:400;color:#22303c}
+input[type=color]{width:64px;height:44px;margin-top:5px;padding:2px;border:2px solid var(--line);border-radius:10px;background:#fff;vertical-align:middle}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.btn{border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:12px;padding:12px 18px;font-weight:900;font-size:15px;cursor:pointer;min-height:50px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 4px 0 #b93d1b}
+.btn.teal{background:var(--teal);border-color:var(--teal);color:#fff}
+.btn.danger{border-color:#c0392b;color:#c0392b}
+.btn:active{transform:translateY(2px)}
+.check{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--ink)}
+.check input{width:22px;height:22px}
+.display-card{border:2px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;background:var(--paper)}
+.display-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.display-head b{color:var(--ink);font-size:17px;word-break:break-all}
+.hint{font-size:13px;color:var(--muted)}
+.msg{font-weight:800;font-size:14px;min-height:1.6em}
+.msg.ok{color:var(--teal)}.msg.err{color:#c0392b}
+.totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}
+.total{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.total b{display:block;font-size:26px;color:var(--ink);line-height:1.2}
+.total span{font-size:13px;font-weight:800;color:var(--muted)}
+.chart{display:flex;align-items:flex-end;gap:8px;height:170px;border-bottom:3px solid var(--line);padding:10px 2px 0;overflow-x:auto}
+.day{flex:1 0 64px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bars{display:flex;align-items:flex-end;gap:3px;height:118px}
+.bar{width:14px;border-radius:4px 4px 0 0;min-height:2px}
+.bar.draw{background:var(--accent)}.bar.born{background:var(--teal)}.bar.qr{background:var(--sun)}
+.day span{font-size:11px;font-weight:800;color:var(--muted);margin-top:5px;white-space:nowrap}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;font-weight:800;color:var(--ink);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px}
+.table-wrap{overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+th,td{border-bottom:2px solid var(--line);padding:8px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--ink)}
+details{margin-top:14px}
+summary{font-weight:800;color:var(--ink);cursor:pointer}
+a{color:var(--ink);font-weight:800}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:800;border-radius:999px;padding:11px 20px;z-index:50;max-width:92vw;text-align:center;font-size:14px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.btn{flex:1 1 100%}.card{padding:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>カキウゴク サイネージ管理</h1>
+    <p class="sub">誘導文・テーマ色・稼働時間の一括配信と、描画／誕生／QR参加／滞在の計測</p>
+  </div>
+  <a href="/">← カキウゴクへ</a>
+</header>
+
+<section class="card" aria-label="パスコード">
+  <h2>1. パスコード</h2>
+  <p class="banner" id="firstBanner" hidden>初回設定です。ここで入力したパスコードが管理パスコードとして登録されます（4文字以上。忘れると再設定できないので控えてください）。</p>
+  <label>管理パスコード
+    <input type="password" id="passcode" autocomplete="current-password" placeholder="パスコードを入力">
+  </label>
+  <div class="row">
+    <button class="btn teal" id="loadBtn" type="button">設定を読み込む</button>
+    <button class="btn primary" id="saveBtn" type="button">保存して全ディスプレイへ一括配信</button>
+  </div>
+  <p class="hint">保存すると全ディスプレイに反映されます（各端末は最大5分以内に自動取得。すぐ反映したい場合は端末を再読み込み）。編集中の設定はこのブラウザにも下書き保存されます。</p>
+  <p class="msg" id="authMsg" role="status"></p>
+  <details>
+    <summary>パスコードを変更する</summary>
+    <label>新しいパスコード
+      <input type="password" id="newPasscode" autocomplete="new-password" placeholder="新しいパスコード（4文字以上）">
+    </label>
+    <div class="row"><button class="btn" id="changePassBtn" type="button">パスコードを変更</button></div>
+  </details>
+</section>
+
+<section class="card" aria-label="全体設定">
+  <h2>2. 全体設定（全ディスプレイ共通）</h2>
+  <p class="hint">ディスプレイ側で空欄の項目は、この全体設定が使われます。</p>
+  <label>誘導文（大きく表示）<input type="text" id="g-attractMain" maxlength="80" placeholder="👆 指をかざして描いてみよう"></label>
+  <label>サブ文<input type="text" id="g-attractSub" maxlength="120" placeholder="描いた線に命が吹き込まれて、動き出します"></label>
+  <div class="grid">
+    <label>テーマ色<br><input type="color" id="g-themeColor" value="#173f5f"></label>
+    <label>ロゴ文字<input type="text" id="g-logoText" maxlength="30" placeholder="カキウゴク"></label>
+    <label>稼働開始<input type="time" id="g-openTime"></label>
+    <label>稼働終了<input type="time" id="g-closeTime"></label>
+  </div>
+  <p class="hint">稼働時間は空欄で終日。時間外は「本日の受付は終了しました」と表示されます（深夜跨ぎも可。例 18:00〜02:00）。</p>
+  <label class="check"><input type="checkbox" id="g-enabled" checked> 全体を有効にする</label>
+</section>
+
+<section class="card" aria-label="ディスプレイ一覧">
+  <h2>3. ディスプレイ一覧</h2>
+  <p class="hint">端末ごとにIDを決め、その端末で <code>/?display=1&amp;displayId=ID</code> を開くと個別設定が適用されます。空欄の項目は全体設定を使います。</p>
+  <div id="displayList"></div>
+  <div class="row"><button class="btn" id="addBtn" type="button">＋ ディスプレイを追加</button></div>
+</section>
+
+<section class="card" aria-label="計測ダッシュボード">
+  <h2>4. 計測ダッシュボード（直近7日）</h2>
+  <p class="hint">描画回数・命の誕生・QR参加・滞在時間の合計です。個人情報は収集していません。</p>
+  <div class="row" style="margin-top:4px"><button class="btn teal" id="metricsBtn" type="button">計測を更新</button></div>
+  <div class="totals" id="totals"></div>
+  <div class="chart" id="chart" aria-label="日別棒グラフ"></div>
+  <div class="legend">
+    <span><i style="background:var(--accent)"></i>描画</span>
+    <span><i style="background:var(--teal)"></i>誕生</span>
+    <span><i style="background:var(--sun)"></i>QR参加</span>
+  </div>
+  <div class="table-wrap"><table id="metricsTable"></table></div>
+  <h3 style="color:var(--ink)">ディスプレイ別（7日合計）</h3>
+  <div class="table-wrap"><table id="displayTable"></table></div>
+  <p class="msg" id="metricsMsg" role="status"></p>
+</section>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function toast(msg){var t=$("toast");t.textContent=msg;t.hidden=false;setTimeout(function(){t.hidden=true;},3600);}
+function setMsg(id,msg,ok){var el=$(id);el.textContent=msg||"";el.className="msg "+(ok?"ok":"err");}
+
+var FIELDS=["attractMain","attractSub","themeColor","logoText","openTime","closeTime"];
+var state={global:{attractMain:"",attractSub:"",themeColor:"#173f5f",logoText:"",openTime:"",closeTime:"",enabled:true},displays:[]};
+
+/* ---- 下書きを localStorage に保持 ---- */
+function saveDraft(){
+  try{localStorage.setItem("kakiCmsDraft",JSON.stringify(collect()));}catch(e){}
+}
+function loadDraft(){
+  try{
+    var raw=localStorage.getItem("kakiCmsDraft");
+    if(!raw)return false;
+    var d=JSON.parse(raw);
+    if(d&&d.global&&Array.isArray(d.displays)){state=d;return true;}
+  }catch(e){}
+  return false;
+}
+
+/* ---- 描画 ---- */
+function fieldHtml(d,k,label,max,ph,type){
+  return '<label>'+label+'<input type="'+(type||"text")+'" data-k="'+k+'" maxlength="'+max+'" placeholder="'+esc(ph)+'" value="'+esc(d[k]||"")+'"></label>';
+}
+function renderDisplays(){
+  var box=$("displayList");
+  if(!state.displays.length){
+    box.innerHTML='<p class="hint">まだディスプレイが登録されていません。「＋ ディスプレイを追加」から登録してください（未登録の端末には全体設定が適用されます）。</p>';
+    return;
+  }
+  box.innerHTML=state.displays.map(function(d,i){
+    return '<div class="display-card" data-i="'+i+'">'
+      +'<div class="display-head"><b>'+esc(d.name||d.id)+' <span class="hint">('+esc(d.id)+')</span></b>'
+      +'<span><a href="/?display=1&displayId='+encodeURIComponent(d.id)+'" target="_blank" rel="noopener">この端末として開く</a></span></div>'
+      +'<div class="grid">'
+      +fieldHtml(d,"id","ディスプレイID（英数字・-・_）",40,"shop-1")
+      +fieldHtml(d,"name","名前",60,"店舗入口")
+      +'</div>'
+      +fieldHtml(d,"attractMain","誘導文（空欄＝全体設定）",80,"👆 指をかざして描いてみよう")
+      +fieldHtml(d,"attractSub","サブ文（空欄＝全体設定）",120,"")
+      +'<div class="grid">'
+      +fieldHtml(d,"themeColor","テーマ色（空欄＝全体設定）",7,"#e4572e")
+      +fieldHtml(d,"logoText","ロゴ文字（空欄＝全体設定）",30,"")
+      +fieldHtml(d,"openTime","稼働開始",5,"","time")
+      +fieldHtml(d,"closeTime","稼働終了",5,"","time")
+      +'</div>'
+      +'<label class="check"><input type="checkbox" data-k="enabled" '+(d.enabled===false?"":"checked")+'> このディスプレイを有効にする</label>'
+      +'<div class="row"><button class="btn danger" type="button" data-del="'+i+'">このディスプレイを削除</button></div>'
+      +'</div>';
+  }).join("");
+}
+function renderGlobal(){
+  FIELDS.forEach(function(k){var el=$("g-"+k);if(el)el.value=state.global[k]||(k==="themeColor"?"#173f5f":"");});
+  $("g-enabled").checked=state.global.enabled!==false;
+}
+function render(){renderGlobal();renderDisplays();}
+
+/* ---- DOMから収集 ---- */
+function collect(){
+  var global={enabled:$("g-enabled").checked};
+  FIELDS.forEach(function(k){global[k]=$("g-"+k).value.trim();});
+  var displays=[];
+  document.querySelectorAll(".display-card").forEach(function(card){
+    var d={};
+    card.querySelectorAll("[data-k]").forEach(function(el){
+      d[el.getAttribute("data-k")]=el.type==="checkbox"?el.checked:el.value.trim();
+    });
+    displays.push(d);
+  });
+  return {global:global,displays:displays};
+}
+function validate(cfg){
+  var seen={};
+  for(var i=0;i<cfg.displays.length;i++){
+    var d=cfg.displays[i];
+    if(!/^[A-Za-z0-9_-]{1,40}$/.test(d.id))return "ディスプレイID「"+d.id+"」は英数字・-・_ の1〜40文字にしてください。";
+    if(seen[d.id])return "ディスプレイID「"+d.id+"」が重複しています。";
+    seen[d.id]=1;
+    if(d.themeColor&&!/^#[0-9a-fA-F]{6}$/.test(d.themeColor))return "「"+d.id+"」のテーマ色は #rrggbb 形式にしてください。";
+  }
+  return "";
+}
+
+/* ---- API ---- */
+function passcode(){return $("passcode").value;}
+function apiPost(payload){
+  return fetch("/api/cms",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(payload)})
+    .then(function(r){return r.json().then(function(j){return{status:r.status,body:j};});});
+}
+function rememberPass(){
+  try{sessionStorage.setItem("kakiCmsPass",passcode());}catch(e){}
+}
+$("loadBtn").addEventListener("click",function(){
+  if(passcode().length<4){setMsg("authMsg","パスコードは4文字以上で入力してください。");return;}
+  setMsg("authMsg","読み込み中…",true);
+  apiPost({passcode:passcode(),action:"load"}).then(function(res){
+    if(res.status===401){setMsg("authMsg","パスコードが違います。");return;}
+    if(!res.body.ok){setMsg("authMsg","読み込みに失敗しました（"+esc(res.body.error||res.status)+"）。");return;}
+    state={global:res.body.global,displays:res.body.displays||[]};
+    render();saveDraft();rememberPass();
+    $("firstBanner").hidden=true;
+    setMsg("authMsg",res.body.initialized?"初回パスコードを登録し、設定を読み込みました。":"設定を読み込みました。",true);
+    toast("設定を読み込みました");
+  }).catch(function(){setMsg("authMsg","通信に失敗しました。接続を確認してください。");});
+});
+$("saveBtn").addEventListener("click",function(){
+  if(passcode().length<4){setMsg("authMsg","パスコードは4文字以上で入力してください。");return;}
+  var cfg=collect();
+  var err=validate(cfg);
+  if(err){setMsg("authMsg",err);return;}
+  setMsg("authMsg","配信中…",true);
+  apiPost({passcode:passcode(),action:"save",global:cfg.global,displays:cfg.displays}).then(function(res){
+    if(res.status===401){setMsg("authMsg","パスコードが違います。");return;}
+    if(!res.body.ok){setMsg("authMsg","保存に失敗しました（"+esc(res.body.error||res.status)+"）。");return;}
+    state=cfg;saveDraft();rememberPass();
+    $("firstBanner").hidden=true;
+    setMsg("authMsg","保存して全ディスプレイへ一括配信しました（"+res.body.saved+"台・各端末は最大5分以内に反映）。",true);
+    toast("一括配信しました");
+  }).catch(function(){setMsg("authMsg","通信に失敗しました。接続を確認してください。");});
+});
+$("changePassBtn").addEventListener("click",function(){
+  var next=$("newPasscode").value;
+  if(passcode().length<4||next.length<4){setMsg("authMsg","現在のパスコードと新しいパスコード（各4文字以上）を入力してください。");return;}
+  apiPost({passcode:passcode(),action:"changePasscode",newPasscode:next}).then(function(res){
+    if(res.status===401){setMsg("authMsg","現在のパスコードが違います。");return;}
+    if(!res.body.ok){setMsg("authMsg","変更に失敗しました（"+esc(res.body.error||res.status)+"）。");return;}
+    $("passcode").value=next;$("newPasscode").value="";rememberPass();
+    setMsg("authMsg","パスコードを変更しました。",true);toast("パスコードを変更しました");
+  }).catch(function(){setMsg("authMsg","通信に失敗しました。");});
+});
+
+/* ---- ディスプレイ追加・削除・下書き ---- */
+$("addBtn").addEventListener("click",function(){
+  state=collect();
+  var n=state.displays.length+1,id="display-"+n;
+  while(state.displays.some(function(d){return d.id===id;})){n++;id="display-"+n;}
+  state.displays.push({id:id,name:"新規ディスプレイ"+n,attractMain:"",attractSub:"",themeColor:"",logoText:"",openTime:"",closeTime:"",enabled:true});
+  renderDisplays();saveDraft();
+  var cards=document.querySelectorAll(".display-card");
+  if(cards.length)cards[cards.length-1].scrollIntoView({behavior:"smooth",block:"center"});
+});
+$("displayList").addEventListener("click",function(e){
+  var del=e.target.getAttribute&&e.target.getAttribute("data-del");
+  if(del==null)return;
+  state=collect();
+  var removed=state.displays.splice(Number(del),1)[0];
+  renderDisplays();saveDraft();
+  toast("「"+(removed.name||removed.id)+"」を削除しました（保存で反映）");
+});
+document.addEventListener("input",function(e){
+  if(e.target.closest&&e.target.closest(".card"))saveDraft();
+});
+
+/* ---- 計測ダッシュボード ---- */
+function fmtSeconds(s){
+  s=Math.round(s||0);
+  if(s<60)return s+"秒";
+  if(s<3600)return Math.floor(s/60)+"分"+(s%60?s%60+"秒":"");
+  return Math.floor(s/3600)+"時間"+Math.floor(s%3600/60)+"分";
+}
+function loadMetrics(){
+  setMsg("metricsMsg","計測を読み込み中…",true);
+  fetch("/api/metrics?days=7",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){
+    if(!j.ok)throw new Error(j.error||"error");
+    var t=j.totals;
+    $("totals").innerHTML=[
+      ["描画",t.draw],["命の誕生",t.born],["QR参加",t.qr],["セッション",t.session],["滞在合計",fmtSeconds(t.seconds)]
+    ].map(function(x){return '<div class="total"><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span></div>';}).join("");
+    var max=1;
+    j.dates.forEach(function(d){max=Math.max(max,d.total.draw,d.total.born,d.total.qr);});
+    $("chart").innerHTML=j.dates.map(function(d){
+      function bar(k){return '<div class="bar '+k+'" title="'+k+': '+d.total[k]+'" style="height:'+Math.max(2,Math.round(d.total[k]/max*118))+'px"></div>';}
+      return '<div class="day"><div class="bars">'+bar("draw")+bar("born")+bar("qr")+'</div><span>'+esc(d.date.slice(5))+'</span></div>';
+    }).join("");
+    $("metricsTable").innerHTML="<tr><th>日付</th><th>描画</th><th>誕生</th><th>QR参加</th><th>セッション</th><th>滞在合計</th></tr>"
+      +j.dates.map(function(d){
+        return "<tr><td>"+esc(d.date)+"</td><td>"+d.total.draw+"</td><td>"+d.total.born+"</td><td>"+d.total.qr+"</td><td>"+d.total.session+"</td><td>"+esc(fmtSeconds(d.total.seconds))+"</td></tr>";
+      }).join("");
+    var per={};
+    j.dates.forEach(function(d){
+      Object.keys(d.displays).forEach(function(id){
+        if(!per[id])per[id]={draw:0,born:0,qr:0,session:0,seconds:0};
+        ["draw","born","qr","session","seconds"].forEach(function(k){per[id][k]+=d.displays[id][k]||0;});
+      });
+    });
+    var ids=Object.keys(per).sort();
+    $("displayTable").innerHTML="<tr><th>ディスプレイID</th><th>描画</th><th>誕生</th><th>QR参加</th><th>セッション</th><th>滞在合計</th></tr>"
+      +(ids.length?ids.map(function(id){
+        var c=per[id];
+        return "<tr><td>"+esc(id)+"</td><td>"+c.draw+"</td><td>"+c.born+"</td><td>"+c.qr+"</td><td>"+c.session+"</td><td>"+esc(fmtSeconds(c.seconds))+"</td></tr>";
+      }).join(""):'<tr><td colspan="6">まだ計測データがありません</td></tr>');
+    setMsg("metricsMsg","",true);
+  }).catch(function(){setMsg("metricsMsg","計測の読み込みに失敗しました。");});
+}
+$("metricsBtn").addEventListener("click",loadMetrics);
+
+/* ---- 初期化 ---- */
+loadDraft();
+render();
+try{
+  var savedPass=sessionStorage.getItem("kakiCmsPass");
+  if(savedPass)$("passcode").value=savedPass;
+}catch(e){}
+fetch("/api/cms?status=1",{cache:"no-store"}).then(function(r){return r.json();}).then(function(j){
+  if(j&&j.ok&&!j.initialized)$("firstBanner").hidden=false;
+}).catch(function(){});
+loadMetrics();
+</script>
+</body>
+</html>
