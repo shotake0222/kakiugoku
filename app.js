@@ -167,7 +167,7 @@ function showLife(seed,similar){
   stopAnim=window.KakiLife.animate(creatureEl,born);
   return born;
 }
-/* ---- 近似キャラ変換：候補は必ず出す（251カテゴリ） ---- */
+/* ---- 近似キャラ変換：候補は必ず出す（2615カテゴリ） ---- */
 var similarBox=document.getElementById('similarBox');
 function hideSimilar(){if(similarBox){similarBox.hidden=true;similarBox.innerHTML='';}}
 function showSimilar(){
@@ -177,7 +177,7 @@ function showSimilar(){
   if(!cands.length){hideSimilar();return;}
   var top=cands[0];
   var html='<p class="sim-title">「'+top.label+'」に似てる！'+top.label+'キャラに変換する？<br>'+
-    '<span class="sim-score">近似251カテゴリから判定（'+top.genre+'・似てる度'+top.score+'）変換しても、あなたの線の特徴で世界に1つの個体になります</span></p><div class="sim-chips">';
+    '<span class="sim-score">近似2615カテゴリから判定（'+top.genre+'・似てる度'+top.score+'）変換しても、あなたの線の特徴で世界に1つの個体になります</span></p><div class="sim-chips">';
   cands.forEach(function(c,i){
     html+='<button type="button" class="'+(i===0?'sim-main':'')+'" data-sim-cat="'+c.id+'">'+c.label+'に変換 <span class="sim-score">'+c.score+'</span></button>';
   });
