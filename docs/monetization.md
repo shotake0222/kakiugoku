@@ -257,6 +257,6 @@
 - エンドポイント：`POST /api/checkout`（セッション作成）、`GET /api/checkout?session_id=`（完了画面でトークン発行）、`POST /api/stripe-webhook`（署名検証・冪等）、`GET/POST /api/entitlement`（トークン検証・マジックリンク復旧）。
 - 購入トークンは平文をlocalStorage、KV（ROOM_KV流用）にはSHA-256ハッシュのみ保存。個人は透かしなし動画書き出し・高解像度静止画を解放（初回1本無料体験維持）。法人は購入記録として有効化。
 - 必要なsecret（Pagesプロジェクト設定）：`STRIPE_SECRET_KEY`、`STRIPE_WEBHOOK_SECRET`。任意：`TOKEN_SECRET`（メールハッシュ用）、`RESEND_API_KEY`＋`MAIL_FROM`（復旧メール送信）。
-- Webhook登録URL：`https://kakiugoku.pages.dev/api/stripe-webhook`、イベント：checkout.session.completed / checkout.session.async_payment_succeeded / invoice.paid / invoice.payment_failed / customer.subscription.updated / customer.subscription.deleted / charge.refunded。
+- Webhook登録URL：`https://kakiugoku.com/api/stripe-webhook`、イベント：checkout.session.completed / checkout.session.async_payment_succeeded / invoice.paid / invoice.payment_failed / customer.subscription.updated / customer.subscription.deleted / charge.refunded。
 - 価格表示は個人・法人とも税込に統一（法人LPの「税別」表記は修正済み）。特商法表示は /terms/#tokushoho。
 - 残件：Stripeキー登録とWebhook登録（ブラウザ作業）、テスト決済での実機確認、Customer Portal（解約セルフサービス）接続。

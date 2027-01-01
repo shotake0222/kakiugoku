@@ -27,7 +27,7 @@
 
 ## ディスプレイモード（サイネージ）
 
-`https://kakiugoku.pages.dev/?display=1` で起動。街中・店舗ディスプレイの前に立つ人の指先をカメラで追跡し、その画面上に線を描く全画面モード。
+`https://kakiugoku.com/?display=1` で起動。街中・店舗ディスプレイの前に立つ人の指先をカメラで追跡し、その画面上に線を描く全画面モード。
 
 - カメラは設定パネル（⚙）で接続カメラ一覧から選択可能（インカメラ／外付けUSBカメラ／別カメラ、deviceId指定、選択はlocalStorage保存）。表示中は設定パネルを隠せる
 - 左右反転（鏡像）で直感通りに描画。カメラ映像は初期値で非表示（線だけ表示）、設定で表示切替可。映像は端末内処理で送信しない
@@ -41,7 +41,7 @@
 - 個人：単発300円/24h・月額480円・年額4,800円。購入で透かしなし動画書き出し・高解像度静止画を解放（初回1本無料）。
 - 法人：サイネージ月額19,800円・初期設定29,800円・イベント短期49,800円、店舗9,800円/月、イベント29,800円/日、ホワイトボード980/2,980/9,800円。法人LPからCheckout、請求書払いは相談フォームへ分岐。
 - 実装：`functions/api/checkout.js` / `stripe-webhook.js` / `entitlement.js`、共通 `functions/_lib/stripe.js`、クライアント `billing.js`、完了画面 `/checkout/success/`。
-- 必要なsecret：`STRIPE_SECRET_KEY`、`STRIPE_WEBHOOK_SECRET`（任意 `TOKEN_SECRET`、`RESEND_API_KEY`、`MAIL_FROM`）。KVは `ROOM_KV` 流用。Webhook URLは `https://kakiugoku.pages.dev/api/stripe-webhook`。
+- 必要なsecret：`STRIPE_SECRET_KEY`、`STRIPE_WEBHOOK_SECRET`（任意 `TOKEN_SECRET`、`RESEND_API_KEY`、`MAIL_FROM`）。KVは `ROOM_KV` 流用。Webhook URLは `https://kakiugoku.com/api/stripe-webhook`。
 - テスト：`node tests/stripe.test.mjs`
 
 ## 近似キャラ変換（2026-12-30追加）

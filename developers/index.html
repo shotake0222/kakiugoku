@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>カキウゴク Developers｜SDK・埋め込み・キャラ生成API</title>
 <meta name="description" content="カキウゴクをあなたのサイト・アプリに組み込むための開発者向けページ。scriptタグ1行の埋め込みSDK、postMessage仕様、シードから決定的にキャラを生成するAPI（JSON/SVG）と料金案。">
-<link rel="canonical" href="https://kakiugoku.pages.dev/developers/">
+<link rel="canonical" href="https://kakiugoku.com/developers/">
 <meta property="og:title" content="カキウゴク Developers｜SDK・埋め込み・キャラ生成API">
 <meta property="og:description" content="scriptタグ1行で「描いた線からキャラが生まれる」体験を組み込み。キャラ生成APIはシード決定的にJSON/SVGを返します。">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://kakiugoku.pages.dev/developers/">
-<meta property="og:image" content="https://kakiugoku.pages.dev/og.png">
+<meta property="og:url" content="https://kakiugoku.com/developers/">
+<meta property="og:image" content="https://kakiugoku.com/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="カキウゴク Developers">
 <meta name="twitter:description" content="埋め込みSDKとキャラ生成APIの仕様・サンプル・料金案。">
-<meta name="twitter:image" content="https://kakiugoku.pages.dev/og.png">
+<meta name="twitter:image" content="https://kakiugoku.com/og.png">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <!-- 編集：開発者向けページ。料金はすべて「案」（未確定）。確定したら金額を差し替え。
@@ -139,7 +139,7 @@ footer a{color:var(--gray)}
   <section id="embed">
     <h2>1. 埋め込みSDK</h2>
     <p>表示したい位置に、次のscriptタグを置くだけです。その位置にiframe（<code>/embed/</code>）が埋め込まれます。</p>
-    <pre><code>&lt;script src="https://kakiugoku.pages.dev/sdk.js" data-kakiugoku
+    <pre><code>&lt;script src="https://kakiugoku.com/sdk.js" data-kakiugoku
         data-theme="pop" data-height="480"&gt;&lt;/script&gt;</code></pre>
     <div class="table-wrap">
       <table>
@@ -156,7 +156,7 @@ footer a{color:var(--gray)}
     <h3>JavaScriptから生成する</h3>
     <p>コールバックや操作（消す／吹き込む／テーマ切替）が必要な場合は <code>KakiugokuSDK.create()</code> を使います。</p>
     <pre><code>&lt;div id="kaki"&gt;&lt;/div&gt;
-&lt;script src="https://kakiugoku.pages.dev/sdk.js"&gt;&lt;/script&gt;
+&lt;script src="https://kakiugoku.com/sdk.js"&gt;&lt;/script&gt;
 &lt;script&gt;
   var kaki = KakiugokuSDK.create("#kaki", {
     theme: "calm",          // "pop" | "calm"
@@ -185,7 +185,7 @@ footer a{color:var(--gray)}
   <section id="postmessage">
     <h2>2. postMessage仕様</h2>
     <p>SDKを使わず、iframeを直接置いて <code>postMessage</code> で連携することもできます。</p>
-    <pre><code>&lt;iframe src="https://kakiugoku.pages.dev/embed/?theme=calm"
+    <pre><code>&lt;iframe src="https://kakiugoku.com/embed/?theme=calm"
         width="100%" height="480" style="border:0;border-radius:16px"
         title="カキウゴク"&gt;&lt;/iframe&gt;</code></pre>
     <h3>iframe → 親（受信）</h3>
@@ -211,15 +211,15 @@ footer a{color:var(--gray)}
   console.log(d.life.name, d.life.seed);
 });
 // iframe へ送信（targetOrigin は埋め込み先オリジンを指定）
-iframe.contentWindow.postMessage({ type: "kaki:blow" }, "https://kakiugoku.pages.dev");</code></pre>
+iframe.contentWindow.postMessage({ type: "kaki:blow" }, "https://kakiugoku.com");</code></pre>
     <p>受信側では <code>event.source</code> が自分のiframeであることと <code>type</code> の確認を推奨します。埋め込み画面から送るのはキャラの名前・シード等の非機密情報のみです。</p>
   </section>
 
   <section id="api">
     <h2>3. キャラ生成API</h2>
     <p>線画なしで、シードから決定的にキャラを生成します。同じ <code>seed</code> と <code>color</code> なら、常に同じ名前・体形・SVGが返ります。</p>
-    <pre><code>GET https://kakiugoku.pages.dev/api/life?seed=123&amp;color=%23e4572e&amp;format=json
-GET https://kakiugoku.pages.dev/api/life?seed=123&amp;color=%23e4572e&amp;format=svg</code></pre>
+    <pre><code>GET https://kakiugoku.com/api/life?seed=123&amp;color=%23e4572e&amp;format=json
+GET https://kakiugoku.com/api/life?seed=123&amp;color=%23e4572e&amp;format=svg</code></pre>
     <div class="table-wrap">
       <table>
         <tr><th>パラメータ</th><th>値</th><th>説明</th></tr>
@@ -260,12 +260,12 @@ GET https://kakiugoku.pages.dev/api/life?seed=123&amp;color=%23e4572e&amp;format
     <h3>APIキーとレート制限</h3>
     <p>キーなしでも試せますが、IP単位で1日30回までです。APIキーを発行すると無料枠として月1,000回まで使えます。キーは <code>x-api-key</code> ヘッダで送ってください（URLクエリには入れないでください）。</p>
     <pre><code># キー発行
-curl -X POST https://kakiugoku.pages.dev/api/life \
+curl -X POST https://kakiugoku.com/api/life \
   -H "content-type: application/json" \
   -d '{"action":"issue"}'
 
 # キー付きで生成
-curl "https://kakiugoku.pages.dev/api/life?seed=123&amp;format=json" \
+curl "https://kakiugoku.com/api/life?seed=123&amp;format=json" \
   -H "x-api-key: kaki_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"</code></pre>
     <div class="table-wrap">
       <table>

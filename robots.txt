@@ -2,5 +2,5 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /embed/
-Sitemap: https://kakiugoku.pages.dev/sitemap.xml
+Sitemap: https://kakiugoku.com/sitemap.xml
 Disallow: /checkout/

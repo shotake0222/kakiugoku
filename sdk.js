@@ -1,7 +1,7 @@
 /* カキウゴク SDK — 他サイトへの組み込み用
  *
  * 使い方1（scriptタグを置くだけ。その位置にiframeが入る）:
- *   <script src="https://kakiugoku.pages.dev/sdk.js" data-kakiugoku
+ *   <script src="https://kakiugoku.com/sdk.js" data-kakiugoku
  *           data-theme="pop" data-height="480"></script>
  *   data-theme: "pop" | "calm"（省略時 pop）
  *   data-height: iframeの高さpx（省略時 480）
@@ -10,7 +10,7 @@
  *   data-on-born: キャラ誕生時に呼ぶグローバル関数名（任意。引数は life）
  *
  * 使い方2（JavaScriptから）:
- *   <script src="https://kakiugoku.pages.dev/sdk.js"></script>
+ *   <script src="https://kakiugoku.com/sdk.js"></script>
  *   <div id="kaki"></div>
  *   <script>
  *     var kaki = KakiugokuSDK.create("#kaki", {
@@ -29,7 +29,7 @@
 (function () {
   "use strict";
   var VERSION = "1.0.0";
-  var DEFAULT_BASE = "https://kakiugoku.pages.dev";
+  var DEFAULT_BASE = "https://kakiugoku.com";
 
   function scriptBase() {
     var s = document.currentScript;

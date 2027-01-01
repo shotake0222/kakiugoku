@@ -38,7 +38,7 @@ function paletteHTML(colors){
 function sheetHead(title,sub){
   return '<div class="sheet-head"><div class="sheet-logo">カキウゴク</div>'
     +'<div><h1>'+esc(title)+'</h1><p>'+esc(sub)+'</p></div>'
-    +'<div class="sheet-date">生成日：'+today()+'<br>kakiugoku.pages.dev</div></div>';
+    +'<div class="sheet-date">生成日：'+today()+'<br>kakiugoku.com</div></div>';
 }
 function designSheetHTML(st){
   if(st.mode==='board'){
@@ -62,7 +62,7 @@ function designSheetHTML(st){
     +'<h2>元の線画</h2><div class="sheet-line">'+strokesSVG(st.strokes,1200,700,'#fff8ec')+'</div>'
     +'<h2>色パレット</h2>'+paletteHTML(l.colors)
     +'<h2>生成理由</h2><p class="sheet-note">'+esc(l.reasons.join('／'))+'</p>'
-    +'<p class="sheet-note">描いた線そのものが体になり、色・模様・パーツ・名前・動きまで毎回違うキャラが無限に生まれます。カキウゴク kakiugoku.pages.dev</p></section>';
+    +'<p class="sheet-note">描いた線そのものが体になり、色・模様・パーツ・名前・動きまで毎回違うキャラが無限に生まれます。カキウゴク kakiugoku.com</p></section>';
 }
 function kittingSheetHTML(st){
   var l=st.born;
@@ -139,7 +139,7 @@ function posterCanvas(st,cb){
   if(st.mode==='board'){
     x.fillStyle='#fff';x.fillRect(0,0,W,H-360);
     drawStrokes(st.wbStrokes,H-360);
-    banner('どこでもホワイトボード','カキウゴク kakiugoku.pages.dev');
+    banner('どこでもホワイトボード','カキウゴク kakiugoku.com');
     cb(c);return;
   }
   var l=st.born;
@@ -148,10 +148,10 @@ function posterCanvas(st,cb){
   img.onload=function(){
     var cw=W*.72,ch=cw*190/300;
     x.drawImage(img,(W-cw)/2,(H-360-ch)/2,cw,ch);
-    banner('「'+l.title+' '+l.name+'」',l.species+' ／ カキウゴク kakiugoku.pages.dev');
+    banner('「'+l.title+' '+l.name+'」',l.species+' ／ カキウゴク kakiugoku.com');
     cb(c);
   };
-  img.onerror=function(){banner('「'+l.title+' '+l.name+'」','カキウゴク kakiugoku.pages.dev');cb(c);};
+  img.onerror=function(){banner('「'+l.title+' '+l.name+'」','カキウゴク kakiugoku.com');cb(c);};
   img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(l.svg);
 }
 function downloadPoster(st){
