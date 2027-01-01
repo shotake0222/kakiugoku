@@ -89,9 +89,6 @@ details{border-top:2px solid var(--line);padding:10px 0}
 summary{font-weight:800;color:var(--ink);cursor:pointer}
 details p{margin:8px 0 2px;font-size:14.5px}
 .dev-note{font-size:12.5px;color:var(--muted);border-top:2px dashed var(--line);padding-top:10px}
-.aff-slot{max-width:640px;margin:20px auto;border:2px dashed var(--line);border-radius:14px;padding:12px;text-align:center;background:#fff}
-.pr{display:inline-block;background:var(--ink);color:#fff;font-size:11px;font-weight:900;border-radius:6px;padding:1px 7px;margin-right:8px;vertical-align:middle}
-.aff-note{font-size:12.5px;color:var(--muted)}
 footer{max-width:880px;margin:0 auto;padding:18px 16px 34px;text-align:center;font-size:13.5px;color:var(--muted)}
 footer nav{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-bottom:8px}
 footer nav a{font-weight:700;text-decoration:none}
@@ -171,9 +168,7 @@ body.view-only #draw{cursor:default}
 .display-settings-row a{font-weight:800}
 body.display-mode{background:#10283d;overflow:hidden}
 body.display-mode .site-head,body.display-mode .hero,body.display-mode .card,
-body.display-mode .aff-slot,body.display-mode footer,body.display-mode .watch-bar,
-body.display-mode .mode-tabs,body.display-mode .demo-bar,body.display-mode .view-banner{display:none!important}
-body.display-mode main{max-width:none;margin:0;padding:0}
+body.display-mode body.display-mode main{max-width:none;margin:0;padding:0}
 body.display-mode .stage-wrap{max-width:none;margin:0}
 body.display-mode .stage{width:100vw;height:100dvh;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
 body.display-mode .hud{font-size:clamp(15px,2vw,22px);padding:12px 18px;left:18px;right:auto;max-width:min(640px,72vw)}
@@ -269,10 +264,7 @@ body.business-mode .business-bar strong{font-size:17px;display:block}
 body.business-mode .business-bar span{font-size:12px;color:#b9cbda}
 body.business-mode .business-bar nav{display:flex;gap:14px;flex-wrap:wrap}
 body.business-mode .business-bar a{color:#dce8f2;font-weight:700;font-size:14px;text-decoration:none}
-body.business-mode .hero,body.business-mode .card,body.business-mode .aff-slot,body.business-mode #demoBar,
-body.business-mode #tabLife,body.business-mode #changeBtn,body.business-mode #shareBtn,
-body.business-mode .creature,body.business-mode #verdict,body.business-mode .demo-bg{display:none!important}
-body.business-mode .stage{border:2px solid #16324a;border-radius:10px;box-shadow:none;background:#fff}
+body.business-mode .hero,body.business-mode .card,body.business-mode body.business-mode .stage{border:2px solid #16324a;border-radius:10px;box-shadow:none;background:#fff}
 body.business-mode .hud{background:rgba(22,50,74,.92);border-radius:6px}
 body.business-mode .mode-tab{border-radius:6px;min-height:52px;font-size:15px}
 body.business-mode .main-btn{background:#16324a;box-shadow:none;border-radius:8px;min-height:64px}
