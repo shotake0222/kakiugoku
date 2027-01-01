@@ -167,8 +167,8 @@ body.view-only #draw{cursor:default}
 .display-settings-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
 .display-settings-row a{font-weight:800}
 body.display-mode{background:#10283d;overflow:hidden}
-body.display-mode .site-head,body.display-mode .hero,body.display-mode .card,
-body.display-mode body.display-mode main{max-width:none;margin:0;padding:0}
+body.display-mode .site-head,body.display-mode .hero,body.display-mode .card,body.display-mode footer{display:none!important}
+body.display-mode main{max-width:none;margin:0;padding:0}
 body.display-mode .stage-wrap{max-width:none;margin:0}
 body.display-mode .stage{width:100vw;height:100dvh;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
 body.display-mode .hud{font-size:clamp(15px,2vw,22px);padding:12px 18px;left:18px;right:auto;max-width:min(640px,72vw)}
@@ -264,7 +264,8 @@ body.business-mode .business-bar strong{font-size:17px;display:block}
 body.business-mode .business-bar span{font-size:12px;color:#b9cbda}
 body.business-mode .business-bar nav{display:flex;gap:14px;flex-wrap:wrap}
 body.business-mode .business-bar a{color:#dce8f2;font-weight:700;font-size:14px;text-decoration:none}
-body.business-mode .hero,body.business-mode .card,body.business-mode body.business-mode .stage{border:2px solid #16324a;border-radius:10px;box-shadow:none;background:#fff}
+body.business-mode .hero,body.business-mode .card{display:none!important}
+body.business-mode .stage{border:2px solid #16324a;border-radius:10px;box-shadow:none;background:#fff}
 body.business-mode .hud{background:rgba(22,50,74,.92);border-radius:6px}
 body.business-mode .mode-tab{border-radius:6px;min-height:52px;font-size:15px}
 body.business-mode .main-btn{background:#16324a;box-shadow:none;border-radius:8px;min-height:64px}
