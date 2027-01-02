@@ -7,6 +7,7 @@ import { INK } from './toy.js';
 const A4 = [210, 297], f1 = v => (Math.round(v * 100) / 100);
 const pts = a => a.map(p => f1(p[0]) + ',' + f1(p[1])).join(' ');
 
+let serial = 0;
 /* 車以外: 表と裏を切って貼り、下を折ると立つ1枚もの。かざりも描かれる */
 function standUp(toy, { shop = '', coupon = '' } = {}) {
   const loops = toy.parts.map(p => p.loop), hs = toy.headSpot(), w = hs.w, D = [], has = k => toy.deco.includes(k), put = (q, x, y, fill, back) => D.push({ q: q.map(([a, b]) => [x + a * w, y + b * w]), fill, back });
@@ -26,7 +27,7 @@ function standUp(toy, { shop = '', coupon = '' } = {}) {
     <path d="M${f1(gx)} ${f1(H + 9.3)}l3 13h${f1(gw - 6)}l3 -13z" fill="#fff" stroke="${INK}" stroke-width=".35"/><path d="M${f1(gx)} ${f1(H + 9.3)}h${f1(gw)}" stroke="#fff" stroke-width=".9"/><path d="M${f1(gx)} ${f1(H + 9.3)}h${f1(gw)}" stroke="${INK}" stroke-width=".4" stroke-dasharray="1.8 1.3"/><rect x="${f1(gx)}" y="${f1(H - 1)}" width="${f1(gw)}" height="6" rx="2" fill="#9bd07a"/>
     ${deco(d => d.back)}<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="${INK}" stroke-width="${lw + 1.5}">${arms}</g><g stroke="${limb}" stroke-width="${lw}">${arms}</g></g><clipPath id="${id}">${body}</clipPath><image href="${tex}" x="${f1(ix)}" y="${f1(iy1 - ih)}" width="${f1(iw)}" height="${f1(ih)}" preserveAspectRatio="none" clip-path="url(#${id})"/><g fill="none" stroke="${INK}" stroke-width=".9" stroke-linejoin="round">${body}</g>${bug}${eyes}${deco(d => !d.back)}</g>
     <text x="${f1(A4[0] / 2)}" y="${f1(oy + H + 17)}" font-size="3" text-anchor="middle">${flip ? 'うしろへ折る' : 'まえへ折る'}</text>`;
-  const y1 = 30, y2 = y1 + H + 38, yb = y2 + H + 32, g = [`<text x="12" y="14" font-size="5.2" font-weight="800">${esc('「' + toy.name + '」のペーパークラフト')}</text>`, card(y1, false, 'sa'), card(y2, true, 'sb')];
+  const uid = ++serial, y1 = 30, y2 = y1 + H + 38, yb = y2 + H + 32, g = [`<text x="12" y="14" font-size="5.2" font-weight="800">${esc('「' + toy.name + '」のペーパークラフト')}</text>`, card(y1, false, 'sa' + uid), card(y2, true, 'sb' + uid)];
   ['外がわの線で切る', '2枚をうら合わせに貼る', '下を前とうしろに折って立てる'].forEach((t, i) => g.push(`<circle cx="${15.4 + i * 58}" cy="${f1(yb)}" r="3.4" fill="${INK}"/><text x="${15.4 + i * 58}" y="${f1(yb + 1.4)}" font-size="3.9" font-weight="800" fill="#fff" text-anchor="middle">${i + 1}</text><text x="${21 + i * 58}" y="${f1(yb + 1.4)}" font-size="3.9">${t}</text>`));
   if (shop || coupon) g.push(`<rect x="12" y="${f1(yb + 8)}" width="186" height="17" rx="3" fill="#fff6dc" stroke="${INK}" stroke-width=".6" stroke-dasharray="2.4 1.6"/><text x="18" y="${f1(yb + 15)}" font-size="4.6" font-weight="800">${esc(shop)}</text><text x="18" y="${f1(yb + 21.5)}" font-size="4">${esc(coupon)}</text>`);
   g.push(`<text x="198" y="14" font-size="3" text-anchor="end">カキウゴク kakiugoku.com</text>`); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 297" font-family="'Hiragino Maru Gothic ProN','BIZ UDPGothic','Noto Sans JP',sans-serif" fill="${INK}"><rect width="210" height="297" fill="#fff"/>${g.join('')}</svg>`;

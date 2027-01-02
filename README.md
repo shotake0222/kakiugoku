@@ -1,6 +1,6 @@
 # カキウゴク（KAKIUGOKU）
 
-机に指で描いた線が、立体のおもちゃになって走りだすWebサービス。アプリ不要、ビルド不要の静的サイト＋Cloudflare Pages Functions。
+机に指で描いた線が、立体のおもちゃになって動きだすWebサービス。アプリ不要、ビルド不要の静的サイト＋Cloudflare Pages Functions。
 
 - デプロイ：main への push で Cloudflare Pages（プロジェクト `kakiugoku`、shotake0222）
 - 運営：Straid（屋号）s-takebayashi@straid.jp
