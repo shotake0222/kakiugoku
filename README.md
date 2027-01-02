@@ -1,5 +1,41 @@
 # カキウゴク（KAKIUGOKU）
 
+机に指で描いた線が、立体のおもちゃになって走りだすWebサービス。アプリ不要、ビルド不要の静的サイト＋Cloudflare Pages Functions。
+
+- デプロイ：main への push で Cloudflare Pages（プロジェクト `kakiugoku`、shotake0222）
+- 運営：Straid（屋号）s-takebayashi@straid.jp
+
+## 構成
+| 場所 | 役割 |
+|---|---|
+| `/index.html` `/app.css` | 本体の画面 |
+| `/engine/main.js` | 全体の流れ、UI、試し机、お手本、お店モード |
+| `/engine/tracker.js` | 机の追跡。特徴点を追い、カメラの位置と向き（6自由度）を毎コマ解く。見失ってもキーフレームから復帰 |
+| `/engine/hand.js` | 指ペン。MediaPipe Hands＋映像の動き＋肌色の3つを合わせて指先を決める |
+| `/engine/shape.js` | 線画を読む（輪郭、窓、タイヤ、手足、種類） |
+| `/engine/toy.js` | 立体を組み立てて動かす |
+| `/engine/director.js` `/engine/sound.js` | 自動動画（MP4）と効果音。端末内で完結 |
+| `/engine/craft.js` | ペーパークラフト（A4）とSTL |
+| `/functions/api/toy.js` | おもちゃの受け渡し（KV、180日） |
+| `/vendor/` | three.js、MediaPipe Hands、mp4-muxer（自前配信） |
+| `/media/` | LPのプロモ動画と画像。同じ名前で差し替え可 |
+| `/classic/` | 従来版（図鑑・対戦・ホワイトボード・サイネージ）。`/?display=1` `/?business=1` `/?room=` は自動で移動 |
+
+## URL
+- `/?kiosk=1` お店モード、`/?kiosk=1&setup=1` お店の設定
+- `/?t=ID` 受けとったおもちゃを開く
+- `/?manual=1` 自動で進まない確認用（`KAKI.step(秒, ミリ秒)` で1コマずつ進む）
+
+## 知っておくこと
+- 認識AIは、机を上から映すと人さし指を「小指」などと取り違える。だから `hand.js` は指の種類を見ず、一番伸びた指をペンにしている。ここを「8番の指」に戻さないこと。
+- 料金を変えるときは `functions/_lib/stripe.js`、`billing.js`、`lp/`、`business/`、`terms/` を一緒に直す。
+
+事業設計は `docs/monetization.md`。
+
+---
+
+# 従来版のメモ
+
 指で描いた線からキャラを誕生させるカメラお絵かきWebサービス。
 カメラ映像の上に指先追跡（MediaPipe Hands、端末内処理）で線を描き、線そのものが体になり、色・模様・パーツ・名前・動きまで毎回違うキャラが無限に生まれて動き出す。カメラなし擬似体験（デモ再生）、ホワイトボード、QR/リンクで参加する「みんなで見る／みんなで書く」共同描画、街中・店舗ディスプレイ用のディスプレイモード（サイネージ）にも対応。
 

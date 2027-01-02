@@ -6,7 +6,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#d9d2c6;color:var(--in
 #gl{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:4px solid var(--glass);outline-offset:3px}
-svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+button svg,.card-b svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
 /* 枠は、おもちゃと同じ黒い手描きのふち */
 .ic,.big,.mid,.row.four button,.inkbtn,.kinds button,.card-b{background:var(--cream);border:3px solid var(--ink);border-radius:16px 19px 15px 20px;box-shadow:0 4px 0 var(--ink)}
 .ic:active,.big:active,.mid:active,.row.four button:active,.kinds button:active,.card-b:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}

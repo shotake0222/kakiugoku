@@ -1,769 +1,103 @@
 <!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- ============================================================
-  カキウゴク LP（1ファイル完結。CSS/JSはこのファイル内＋キャラ生成は ../life.js を流用）
-  ★編集箇所の目印：各セクション冒頭のコメント「編集：〜」を検索
-  ★料金セクションの価格は「案」です（設計書 docs/monetization.md）。確定したら数字を差し替え
-  ★デザイン：snap-card.org参考の白地・左寄せ・広い余白を骨格に、動くキャラと色で楽しさを前面に
-  ============================================================ -->
-<!-- 編集：title / meta description -->
-<title>カキウゴク｜指で描いたモノが、動き出す。カメラお絵かき</title>
-<meta name="description" content="指で描いた線がキャラになって動き出す。キャラ図鑑・育成・進化・対戦、AI補正、近似キャラ変換2615種、QRでみんなで描く、印刷・シート出力。登録不要・無料、映像は端末内処理。">
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>カキウゴク｜指で描いたクルマが、机の上を走りだす</title>
+<meta name="description" content="スマホで机をうつして指で描くだけ。描いた線がそのまま立体のおもちゃになって、影を落として走ります。動画も自動で完成。印刷すれば紙のおもちゃに。アプリ不要、描いて遊ぶのは無料。">
 <link rel="canonical" href="https://kakiugoku.com/lp/">
-<meta property="og:title" content="カキウゴク｜指で描いたモノが、動き出す">
-<meta property="og:description" content="指で描いた線からキャラを誕生させよう。生まれるキャラは無限。登録不要・無料。">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://kakiugoku.com/lp/">
-<meta property="og:image" content="https://kakiugoku.com/og.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="カキウゴク｜指で描いたモノが、動き出す">
-<meta name="twitter:description" content="指で描いた線からキャラを誕生させるカメラお絵かき。生まれるキャラは無限。登録不要・無料。">
-<meta name="twitter:image" content="https://kakiugoku.com/og.png">
-<link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta property="og:title" content="カキウゴク｜指で描いたクルマが、机の上を走りだす"><meta property="og:description" content="描いた線がそのまま立体のおもちゃに。アプリ不要、描いて遊ぶのは無料。"><meta property="og:type" content="website"><meta property="og:url" content="https://kakiugoku.com/lp/"><meta property="og:image" content="https://kakiugoku.com/og.png?v=2"><meta property="og:video" content="https://kakiugoku.com/media/promo-personal.mp4">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kakiugoku.com/og.png?v=2">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="stylesheet" href="/billing.css?v=20270102">
+<script src="/analytics-config.js?v=20261230a"></script><script src="/analytics.js?v=20270102"></script>
 <style>
-/* 編集：デザイン骨格は snap-card.org LP 参考（白地・大きな見出し・余白広め）。
-   その上に、動くキャラ・カラフルなアクセント・図解カードで「楽しそう」を前面に出す */
-:root{--ink:#14213d;--paper:#ffffff;--accent:#e4572e;--sun:#f2b705;--teal:#1b998b;--pink:#ef476f;--sky:#118ab2;--violet:#7b5ea7;--card:#fff;--muted:#5b6b7a;--line:#e3e8ee;--soft:#f6f8fa}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",system-ui,sans-serif;background:var(--paper);color:#1d2733;line-height:1.85;overflow-x:hidden}
-a{color:var(--ink)}
-.wrap{max-width:960px;margin:0 auto;padding:0 20px}
-.site-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0;border-bottom:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:8px;font-weight:900;font-size:22px;text-decoration:none;color:var(--ink);letter-spacing:.02em;white-space:nowrap;flex:none}
-.logo svg{width:40px;height:40px;display:block}
-.logo-img{width:40px;height:40px;display:block;border-radius:9px;flex:none}
-.hero-logo{display:flex;align-items:center;gap:12px;margin:0 0 16px;font-weight:900;font-size:28px;color:var(--ink)}
-.hero-logo img{width:68px;height:68px;border-radius:15px;display:block;box-shadow:0 8px 20px rgba(20,33,61,.18)}
-.foot-logo{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-weight:900;font-size:21px;color:var(--ink);text-decoration:none}
-.foot-logo img{width:46px;height:46px;border-radius:10px;display:block}
-@media(max-width:480px){.hero-logo{font-size:23px}.hero-logo img{width:54px;height:54px}.logo-img{width:34px;height:34px}}
-.site-head nav{display:flex;gap:18px;font-size:14px;white-space:nowrap}
-.site-head nav a{text-decoration:none;font-weight:700}
-.site-head nav a:hover{color:var(--accent)}
-
-/* --- ヒーロー：線が描かれてキャラが生まれるステージ --- */
-.hero{position:relative;text-align:left;padding:34px 0 26px}
-.hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle,#ffe3b3 3px,transparent 3.5px),radial-gradient(circle,#cdeef5 3px,transparent 3.5px),radial-gradient(circle,#ffd6e0 3px,transparent 3.5px);background-size:120px 120px,160px 160px,200px 200px;background-position:0 0,60px 80px,30px 140px;opacity:.55;pointer-events:none}
-.hero>*{position:relative}
-.hero .kicker{display:inline-block;background:var(--ink);color:#fff;font-weight:900;font-size:13px;letter-spacing:.14em;border-radius:999px;padding:5px 16px}
-.hero h1{font-size:clamp(36px,8.5vw,62px);margin:16px 0 16px;line-height:1.32;color:var(--ink);font-weight:900;max-width:760px}
-.hero h1 .accent{background:linear-gradient(92deg,var(--accent),var(--pink) 55%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero h1 .u{box-shadow:inset 0 -.32em 0 #ffe9a8}
-.hero .lead{max-width:640px;color:#3c4c5a;font-size:17px;margin:0}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 26px}
-.chips span{border:2px solid;border-radius:999px;padding:3px 14px;font-size:13px;font-weight:900;background:#fff}
-.chips span:nth-child(1){border-color:var(--accent);color:var(--accent)}
-.chips span:nth-child(2){border-color:var(--teal);color:var(--teal)}
-.chips span:nth-child(3){border-color:var(--sky);color:var(--sky)}
-.chips span:nth-child(4){border-color:var(--violet);color:var(--violet)}
-.cta{display:inline-block;background:linear-gradient(92deg,var(--accent),var(--pink));color:#fff;text-decoration:none;font-size:19px;font-weight:900;border-radius:999px;padding:16px 42px;box-shadow:0 10px 24px rgba(228,87,46,.35);transition:transform .15s,box-shadow .15s}
-.cta:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 14px 30px rgba(228,87,46,.42)}
-.cta:active{transform:scale(.98)}
-.cta-note{display:block;margin-top:12px;font-size:13px;color:var(--muted)}
-
-/* 描画→誕生アニメーションのステージ */
-.stage{position:relative;margin-top:38px;border:2px solid var(--line);border-radius:24px;background:linear-gradient(180deg,#fdfefe,#f2f9fb);min-height:300px;overflow:hidden}
-.stage .ground{position:absolute;left:0;right:0;bottom:44px;border-top:3px dashed #cfe3ec}
-.stage .stage-label{position:absolute;left:16px;top:14px;font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--sky);background:#fff;border:1.5px solid #cfe3ec;border-radius:999px;padding:3px 12px;z-index:3}
-.stage .born-name{position:absolute;right:16px;top:14px;font-size:13px;font-weight:900;color:var(--ink);background:#fff7d6;border:1.5px solid var(--sun);border-radius:999px;padding:3px 14px;z-index:3;opacity:0;transform:translateY(-6px) scale(.9);transition:opacity .4s,transform .4s}
-.stage .born-name.show{opacity:1;transform:none}
-.draw-svg{position:absolute;inset:0;width:100%;height:100%}
-.draw-path{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:900;stroke-dashoffset:900}
-.finger-dot{fill:var(--sun);stroke:var(--ink);stroke-width:3}
-.hero-creature{position:absolute;left:0;top:0;width:min(46%,300px);will-change:transform;filter:drop-shadow(0 10px 14px rgba(20,33,61,.18))}
-.hero-creature svg{width:100%;height:auto;display:block}
-.float-creature{position:absolute;width:104px;opacity:.92;pointer-events:none;animation:floaty 5s ease-in-out infinite alternate}
-.float-creature svg{width:100%;height:auto;display:block}
-.float-creature.f1{right:4%;top:8px;animation-duration:4.6s}
-.float-creature.f2{right:22%;bottom:6px;width:84px;animation-duration:5.8s;animation-delay:.7s}
-@keyframes floaty{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-16px) rotate(4deg)}}
-.sparkle{position:absolute;font-weight:900;color:var(--sun);animation:twinkle 1.6s ease-in-out infinite alternate;pointer-events:none}
-@keyframes twinkle{from{opacity:.25;transform:scale(.8) rotate(0)}to{opacity:1;transform:scale(1.25) rotate(20deg)}}
-
-/* --- セクション共通 --- */
-.card{border-top:1px solid var(--line);padding:34px 0;margin:0}
-.card h2{color:var(--ink);margin:0 0 10px;font-size:clamp(25px,5vw,36px);line-height:1.45;font-weight:900}
-.card h2 .hl{box-shadow:inset 0 -.34em 0 #ffe9a8}
-.card .sub{color:var(--muted);font-size:15px;margin:0 0 8px;max-width:720px}
-.reveal{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .6s ease}
-.reveal.in{opacity:1;transform:none}
-
-/* 3ステップ図解 */
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:30px}
-.step{border:2px solid var(--line);border-radius:20px;padding:24px;background:#fff;transition:transform .18s,border-color .18s,box-shadow .18s}
-.step:hover,.step:active{transform:translateY(-5px) rotate(-.5deg);box-shadow:0 14px 28px rgba(20,33,61,.12)}
-.step:nth-child(1):hover{border-color:var(--sky)}
-.step:nth-child(2):hover{border-color:var(--accent)}
-.step:nth-child(3):hover{border-color:var(--sun)}
-.step-num{display:inline-flex;width:38px;height:38px;border-radius:50%;color:#fff;font-weight:900;align-items:center;justify-content:center;font-size:17px}
-.step:nth-child(1) .step-num{background:var(--sky)}
-.step:nth-child(2) .step-num{background:var(--accent)}
-.step:nth-child(3) .step-num{background:var(--sun);color:var(--ink)}
-.step svg{width:96px;height:72px;display:block;margin:16px 0 6px}
-.step h3{margin:6px 0;color:var(--ink);font-size:18px}
-.step p{margin:0;font-size:14px;color:#43566a}
-
-/* キャラギャラリー（life.js実生成） */
-.gallery-head{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:8px}
-.regen-btn{background:var(--ink);color:#fff;border:0;font:inherit;font-size:15px;font-weight:900;border-radius:999px;padding:12px 28px;cursor:pointer;box-shadow:0 8px 18px rgba(20,33,61,.25);transition:transform .15s}
-.regen-btn:hover{transform:translateY(-2px) rotate(-1deg)}
-.regen-btn:active{transform:scale(.97)}
-.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:16px;margin-top:26px}
-.life-card{border:2px solid var(--line);border-radius:20px;padding:16px 14px 14px;background:#fff;cursor:pointer;text-align:left;font:inherit;transition:transform .18s,box-shadow .18s,border-color .18s;animation:pop .45s ease both}
-.life-card:hover,.life-card:active{transform:translateY(-5px) rotate(1deg);border-color:var(--sun);box-shadow:0 14px 26px rgba(20,33,61,.13)}
-.life-card .art{height:104px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 78%,#eef7fa 0 52%,transparent 53%);border-radius:14px;overflow:hidden}
-.life-card .art svg{width:100%;max-height:104px}
-.life-card .nm{display:block;margin-top:10px;font-weight:900;color:var(--ink);font-size:15px;line-height:1.45}
-.life-card .sp{display:block;font-size:12px;color:var(--muted);font-weight:700}
-.life-card .seed{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;color:var(--sky);background:#e8f5fa;border-radius:999px;padding:1px 10px}
-@keyframes pop{from{opacity:0;transform:scale(.85) translateY(14px)}to{opacity:1;transform:none}}
-.gallery-note{font-size:13.5px;color:var(--muted);margin:16px 0 0}
-.motif-strip{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
-.motif-strip span{background:var(--soft);border:1.5px dashed #c9d4df;border-radius:999px;padding:4px 14px;font-size:13px;font-weight:800;color:#43566a}
-
-/* コツ図解カード */
-.howto{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
-.howto li{border:2px solid var(--line);border-radius:20px;padding:22px;background:#fff;transition:transform .18s,box-shadow .18s}
-.howto li:hover,.howto li:active{transform:translateY(-4px);box-shadow:0 12px 24px rgba(20,33,61,.11)}
-.howto .dot{display:inline-flex;min-width:42px;height:42px;border-radius:14px;color:#fff;font-weight:900;align-items:center;justify-content:center;font-size:16px;padding:0 8px;margin-bottom:12px}
-.howto li:nth-child(1) .dot{background:linear-gradient(135deg,var(--accent),var(--pink))}
-.howto li:nth-child(2) .dot{background:var(--teal)}
-.howto li:nth-child(3) .dot{background:var(--sky)}
-.howto li:nth-child(4) .dot{background:var(--violet)}
-.howto b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
-.howto span.tx{font-size:14px;color:#43566a}
-
-/* ホワイトボード図解 */
-.board-visual{margin-top:28px;border:2px solid var(--line);border-radius:24px;background:linear-gradient(#fff,#fff),repeating-linear-gradient(0deg,transparent 0 27px,#eef3f7 27px 28px),repeating-linear-gradient(90deg,transparent 0 27px,#eef3f7 27px 28px);background-blend-mode:normal;padding:26px;position:relative;overflow:hidden}
-.board-visual svg{width:100%;height:auto;display:block}
-.board-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.board-tags span{background:#fff;border:2px solid var(--teal);color:var(--teal);border-radius:999px;padding:3px 14px;font-size:13px;font-weight:900}
-
-/* 料金 */
-.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:28px}
-.price{position:relative;display:flex;flex-direction:column;background:#fff;border:2px solid var(--line);border-radius:20px;padding:24px;transition:transform .18s,box-shadow .18s}
-.price:hover,.price:active{transform:translateY(-5px);box-shadow:0 14px 28px rgba(20,33,61,.12)}
-.price.reco{border-color:var(--accent);background:linear-gradient(180deg,#fff7f2,#fff)}
-.price .plan{font-weight:900;color:var(--ink);font-size:15px}
-.price .badge{position:absolute;top:-13px;left:20px;background:linear-gradient(92deg,var(--accent),var(--pink));color:#fff;font-size:12px;font-weight:900;border-radius:999px;padding:2px 12px}
-.price .buy-btn{margin-top:auto;align-self:flex-start}
-.price .amount{font-size:34px;font-weight:900;color:var(--ink);line-height:1.25;margin:8px 0 4px}
-.price .amount small{font-size:14px;font-weight:800;color:var(--muted)}
-.price ul{list-style:none;margin:14px 0 16px;padding:0;font-size:14px;color:#43566a;display:grid;gap:6px}
-.price ul li::before{content:"✓ ";color:var(--teal);font-weight:900}
-.price-note{font-size:13.5px;color:var(--muted);margin:18px 0 0}
-.biz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:28px}
-.biz{background:var(--ink);border-radius:20px;padding:24px;color:#fff;transition:transform .18s,box-shadow .18s}
-.biz:hover,.biz:active{transform:translateY(-5px);box-shadow:0 16px 30px rgba(20,33,61,.3)}
-.biz .plan{font-weight:900;font-size:15px}
-.biz .amount{font-size:30px;font-weight:900;line-height:1.25;margin:8px 0 4px;color:var(--sun)}
-.biz .amount small{font-size:13px;color:#d7e3ee}
-.biz p{margin:10px 0 0;font-size:14px;color:#e8eff5}
-.contact-form{margin-top:32px;background:var(--soft);border:2px solid var(--line);border-radius:20px;padding:26px;display:grid;gap:16px}
-.contact-form h3{margin:0;color:var(--ink);font-size:20px}
-.contact-form label{display:grid;gap:6px;font-weight:800;color:var(--ink);font-size:14px}
-.contact-form input,.contact-form select,.contact-form textarea{width:100%;border:1.5px solid #c9d4df;border-radius:12px;padding:12px 14px;font:inherit;font-size:16px;background:#fff;color:#1d2733}
-.contact-form input:focus,.contact-form select:focus,.contact-form textarea:focus{outline:3px solid #ffe9a8;border-color:var(--sun)}
-.contact-form textarea{min-height:120px;resize:vertical}
-.contact-form button{justify-self:start;background:linear-gradient(92deg,var(--accent),var(--pink));color:#fff;border:0;font:inherit;font-size:17px;font-weight:900;border-radius:999px;padding:15px 40px;cursor:pointer;box-shadow:0 8px 20px rgba(228,87,46,.3)}
-.contact-form button:hover{transform:translateY(-2px)}
-.form-note{font-size:13px;color:var(--muted);margin:0}
-
-/* FAQ */
-details{border:2px solid var(--line);border-radius:16px;padding:4px 18px;margin-top:12px;background:#fff;transition:border-color .18s}
-details[open]{border-color:var(--sun)}
-summary{font-weight:800;color:var(--ink);cursor:pointer;list-style:none;font-size:16px;padding:14px 0}
-summary::-webkit-details-marker{display:none}
-summary::before{content:"＋ ";color:var(--accent);font-weight:900}
-details[open] summary::before{content:"－ "}
-details p{margin:0 0 16px;font-size:15px;color:#3c4c5a}
-
-.final{padding:60px 0;text-align:left;position:relative}
-.final h2{color:var(--ink);font-size:clamp(27px,5.5vw,38px);margin:0 0 12px;line-height:1.45}
-.final p{color:#3c4c5a;margin:0 0 26px}
-.cta.big{font-size:22px;padding:19px 50px}
-.dev-note{font-size:12.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:12px;margin-top:30px}
-footer{max-width:960px;margin:0 auto;padding:26px 20px 40px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}
-footer nav{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:10px}
-footer nav a{font-weight:700;text-decoration:none}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;font-weight:800;border-radius:999px;padding:11px 22px;z-index:50;box-shadow:0 8px 20px rgba(0,0,0,.25);font-size:14px;max-width:92vw;text-align:center;transition:transform .25s,opacity .25s;opacity:0}
-.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
-@media (max-width:560px){
-  .hero{padding:34px 0 34px}.card{padding:40px 0}
-  .site-head{gap:8px}.logo{font-size:18px}.logo svg{width:32px;height:32px}
-  .site-head nav{gap:10px;font-size:12.5px}.contact-form{padding:20px}
-  .stage{min-height:252px}.float-creature.f1{width:78px}.float-creature.f2{display:none}
-  .gallery{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  .reveal{opacity:1;transform:none;transition:none}
-  .float-creature,.sparkle,.life-card{animation:none}
-  .cta,.step,.price,.biz,.howto li,.life-card,.regen-btn{transition:none}
-  .toast{transition:none}
-}
-
-/* ===== 2026-12-30 華やかUIUX強化（追記レイヤー。既存骨格の上に重ねる） ===== */
-:root{--grad:linear-gradient(92deg,#e4572e,#ef476f 30%,#7b5ea7 58%,#118ab2 82%,#1b998b)}
-body{background:linear-gradient(180deg,#fff8ec 0,#ffffff 520px)}
-.progress{position:fixed;top:0;left:0;height:5px;width:0;background:var(--grad);z-index:90;border-radius:0 4px 4px 0}
-.rainbow-bar{height:8px;background:var(--grad);background-size:200% 100%;animation:rainbowSlide 7s linear infinite}
-@keyframes rainbowSlide{to{background-position:200% 0}}
-.site-head{position:sticky;top:0;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);z-index:60;padding:12px 0}
-.hero{padding:44px 0 40px;overflow:clip}
-.hero::after{content:"";position:absolute;right:-90px;top:-40px;width:340px;height:340px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a8,#ffb3c8 55%,transparent 72%);opacity:.5;pointer-events:none;z-index:0}
-.hero>*{z-index:1}
-.hero h1 .accent{background:var(--grad);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;animation:rainbowSlide 6s linear infinite}
-.hero .kicker{background:var(--grad);box-shadow:0 6px 16px rgba(239,71,111,.35)}
-.chips span{box-shadow:0 3px 0 rgba(20,33,61,.12)}
-.cta{position:relative;overflow:hidden}
-.cta::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:shine 3.2s ease-in-out infinite}
-@keyframes shine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
-.scroll-cue{display:flex;align-items:center;gap:8px;margin-top:18px;color:var(--muted);font-size:13px;font-weight:800}
-.scroll-cue .arr{display:inline-flex;width:30px;height:30px;border:2px solid var(--sun);border-radius:50%;align-items:center;justify-content:center;color:var(--accent);animation:bob 1.6s ease-in-out infinite;background:#fff}
-@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
-.stage{border:3px solid transparent;background:linear-gradient(#fdfefe,#f2f9fb) padding-box,var(--grad) border-box;box-shadow:0 22px 44px rgba(20,33,61,.14)}
-.confetti{position:absolute;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:4;animation:fall linear forwards}
-@keyframes fall{to{transform:translateY(340px) rotate(720deg);opacity:0}}
-.mini-draw{position:absolute;inset:0;z-index:5;touch-action:none;cursor:crosshair;display:none}
-.stage.drawing .mini-draw{display:block}
-.stage.drawing .draw-svg,.stage.drawing .float-creature{opacity:.15}
-.mini-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
-.mini-btn{border:2px solid var(--ink);background:#fff;color:var(--ink);font:inherit;font-size:14.5px;font-weight:900;border-radius:999px;padding:10px 22px;cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
-.mini-btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
-.mini-btn.primary{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 4px 0 rgba(20,33,61,.55)}
-.mini-hint{font-size:13px;color:var(--muted);font-weight:700}
-.parade{overflow:hidden;padding:18px 0 6px;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.parade-track{display:flex;gap:34px;width:max-content;animation:paradeMove 30s linear infinite}
-.parade:hover .parade-track{animation-play-state:paused}
-.parade figure{margin:0;width:92px;text-align:center;flex:none}
-.parade figure svg{width:100%;height:auto;display:block}
-.parade figcaption{font-size:11px;font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@keyframes paradeMove{to{transform:translateX(-50%)}}
-.sec-kicker{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.16em;color:#fff;border-radius:999px;padding:4px 14px;margin-bottom:12px}
-.card h2 .hl{background:linear-gradient(transparent 62%,#ffe9a8 62%);box-shadow:none;padding:0 2px}
-.step,.howto li,.price{border-top:6px solid var(--line)}
-.step:nth-child(1){border-top-color:var(--sky)}.step:nth-child(2){border-top-color:var(--accent)}.step:nth-child(3){border-top-color:var(--sun)}
-.howto li:nth-child(1){border-top-color:var(--pink)}.howto li:nth-child(2){border-top-color:var(--teal)}.howto li:nth-child(3){border-top-color:var(--sky)}.howto li:nth-child(4){border-top-color:var(--violet)}
-.price.reco{transform:scale(1.03);box-shadow:0 18px 36px rgba(228,87,46,.2)}
-.biz{background:linear-gradient(150deg,#14213d,#1d3a5f)}
-.biz:nth-child(2){background:linear-gradient(150deg,#3b1d5e,#14213d)}
-.biz:nth-child(3){background:linear-gradient(150deg,#0b4f4a,#14213d)}
-.life-card{background:linear-gradient(180deg,#fff,#fffaf0)}
-.life-card:focus-visible,.mini-btn:focus-visible,.regen-btn:focus-visible,.cta:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
-details summary{display:flex;justify-content:space-between;align-items:center;gap:12px}
-details summary::before{content:"Q";display:inline-flex;flex:none;width:30px;height:30px;border-radius:50%;background:var(--grad);color:#fff;align-items:center;justify-content:center;font-size:14px}
-details[open] summary::before{content:"Q"}
-.contact-form{background:linear-gradient(180deg,#fff7ec,#f6f8fa);border-color:#ffd9a8}
-.req{display:inline-block;background:var(--pink);color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:1px 9px;margin-left:8px;vertical-align:2px}
-@media(min-width:700px){.contact-form{grid-template-columns:1fr 1fr}.contact-form h3,.contact-form .wide,.contact-form button,.contact-form .form-note{grid-column:1/-1}}
-.sticky-cta{position:fixed;left:12px;right:12px;bottom:12px;z-index:70;display:none;align-items:center;gap:12px;background:rgba(20,33,61,.94);color:#fff;border-radius:18px;padding:10px 12px 10px 18px;box-shadow:0 16px 34px rgba(20,33,61,.35);transform:translateY(120%);transition:transform .3s}
-.sticky-cta.show{transform:none}
-.sticky-cta .tx{font-size:13.5px;font-weight:900;line-height:1.45;flex:1}
-.sticky-cta a{background:var(--grad);color:#fff;text-decoration:none;font-weight:900;border-radius:999px;padding:12px 22px;white-space:nowrap}
-@media(max-width:700px){.sticky-cta{display:flex}body{padding-bottom:0}footer{padding-bottom:104px}}
-.final{background:radial-gradient(circle at 15% 20%,#ffe9a8 0,transparent 42%),radial-gradient(circle at 88% 30%,#ffd6e0 0,transparent 40%);border-radius:28px;padding-left:22px;padding-right:22px}
-@media(prefers-reduced-motion:reduce){.rainbow-bar,.hero h1 .accent,.cta::after,.scroll-cue .arr,.parade-track{animation:none}.sticky-cta{transition:none}.confetti{display:none}}
-/* 文字量削減に合わせた圧縮（390pxでスクロール量を抑える） */
-@media(max-width:700px){
- .steps{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
- .step{padding:12px 8px;border-radius:14px}.step svg{width:100%;height:auto}.step h3{font-size:14px}.step p{font-size:12px;line-height:1.55}
- .gallery{gap:10px;margin-top:16px}.life-card{padding:10px}.life-card .art{height:76px}.life-card .art svg{max-height:76px}
- .price-grid{grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
- .biz-grid{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
- .price,.biz{padding:14px 10px}.amount{font-size:24px}.price ul{font-size:12px}
- .stage{min-height:230px;margin-top:24px}
- .board-visual{padding:14px;margin-top:18px}
- .card{padding:28px 0}
-}
-html,body{overflow-x:hidden}img,svg{max-width:100%}
-</style>
-<link rel="stylesheet" href="../billing.css?v=20261230a"><script src="/analytics-config.js?v=20261230a"></script><script src="/analytics.js?v=20261230a"></script></head>
-<body>
-<div class="progress" id="progress" aria-hidden="true"></div><div class="rainbow-bar" aria-hidden="true"></div>
-<div class="wrap">
-<header class="site-head">
-  <a class="logo" href="../"><img class="logo-img" src="/logo.svg" alt="" width="40" height="40">カキウゴク</a>
-  <nav><a href="#steps">遊び方</a><a href="#zukan">図鑑・対戦</a><a href="#features">できること</a><a href="#pricing">料金</a><a href="/business/">法人の方へ</a><a href="#faq">FAQ</a></nav>
-</header>
-
+/* 編集メモ：動画は /media/promo-personal.mp4 を差し替えるだけで変わります。料金は #pricing と /functions/_lib/stripe.js の両方を直してください */
+:root{--ink:#17130f;--y:#ffbf1f;--cream:#fff6dc;--paper:#f3ecdf;--glass:#2f8796;--red:#d92d22}
+*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 17px/1.85 "Hiragino Maru Gothic ProN","BIZ UDPGothic","Noto Sans JP",system-ui,sans-serif}
+a{color:inherit;text-underline-offset:4px}img,video{max-width:100%;display:block}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:4px solid var(--glass);outline-offset:4px}
+.in{max-width:1080px;margin:0 auto;padding:0 22px}
+header .in{display:flex;justify-content:space-between;align-items:center;padding-top:16px;padding-bottom:16px;gap:18px}
+.brand{font-weight:900;font-size:25px;color:var(--y);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill;text-decoration:none}
+header nav{display:flex;gap:22px;font-size:15px;font-weight:700}header nav a{text-decoration:none;padding:8px 0}
+h1{font-size:clamp(33px,6.7vw,68px);line-height:1.24;font-weight:900;margin:14px 0 14px;letter-spacing:.005em}
+h2{font-size:clamp(26px,4.2vw,42px);line-height:1.38;font-weight:900;margin:0 0 12px}h3{font-size:21px;font-weight:900;margin:0 0 4px;line-height:1.5}p{margin:0 0 14px;max-width:38em}
+.frame{border:4px solid var(--ink);border-radius:20px 25px 19px 27px;overflow:hidden;background:var(--ink);box-shadow:0 9px 0 var(--ink)}
+.frame video,.frame img{width:100%;height:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:62px;padding:12px 30px;background:var(--y);border:4px solid var(--ink);border-radius:18px 22px 17px 23px;box-shadow:0 6px 0 var(--ink);font-family:inherit;font-weight:900;font-size:19px;line-height:1.3;color:var(--ink);text-decoration:none;cursor:pointer}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}.btn.w{background:#fff}
+.cta{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin:22px 0 30px}.cta small{font-size:15px;font-weight:700}
+.cap{font-size:13.5px;margin:18px 0 0;color:#5a5248}
+section{padding:78px 0 0}
+.two{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center}.two.r{grid-template-columns:.85fr 1.15fr}.two.r>.t{order:-1}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:26px}.how .frame{box-shadow:0 6px 0 var(--ink);margin-bottom:20px}
+.band{background:var(--y);border-top:4px solid var(--ink);border-bottom:4px solid var(--ink);margin-top:84px;padding:64px 0}
+.price{display:grid;grid-template-columns:1fr 1.3fr;gap:30px;margin-top:26px;align-items:start}
+.box{background:#fff;border:4px solid var(--ink);border-radius:20px 25px 19px 27px;padding:26px 26px 28px}.box ul{margin:12px 0 0;padding:0;list-style:none}.box li{padding:9px 0;border-top:2px solid #e6dcc8;font-weight:700;font-size:16px;line-height:1.6}
+.buy{display:grid;gap:12px;margin-top:18px}.buy button{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;width:100%;min-height:66px;padding:10px 20px;background:var(--cream);border:3px solid var(--ink);border-radius:16px 19px 15px 20px;box-shadow:0 4px 0 var(--ink);font-family:inherit;font-weight:800;font-size:17px;line-height:1.4;color:var(--ink);cursor:pointer}.buy button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}.buy button b{font-size:23px;font-weight:900}.buy button small{display:block;font-size:13.5px;font-weight:600}.buy .m{background:var(--y)}
+.small{font-size:14px;line-height:1.75}
+details{border-top:3px solid var(--ink);padding:18px 0}details:last-of-type{border-bottom:3px solid var(--ink)}summary{font-weight:900;cursor:pointer;font-size:18px}details p{margin:10px 0 0}
+footer{background:var(--ink);color:var(--cream);margin-top:90px;padding:40px 0 60px;font-size:14.5px}footer nav{display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:16px}
+@media(max-width:760px){.two,.two.r,.how,.price{grid-template-columns:1fr;gap:24px}.two.r>.t{order:0}header nav a:nth-child(-n+2){display:none}section{padding-top:60px}.btn{width:100%}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header><div class="in"><a class="brand" href="/">カキウゴク</a><nav><a href="#how">遊びかた</a><a href="#pricing">料金</a><a href="/business/">お店・イベントの方へ</a></nav></div></header>
 <main>
-<!-- 編集：ヒーローの訴求文とCTA -->
-<section class="hero">
-  <p class="hero-logo"><img src="/logo.svg" alt="カキウゴクのロゴ" width="68" height="68">カキウゴク</p>
-  <span class="kicker">カメラお絵かき</span>
-  <h1>指で描いたモノが、<span class="accent">動き出す。</span><br>生まれるキャラは<span class="u">無限</span>。</h1>
-  <p class="lead">指で描いた線そのものが体になって、キャラが生まれる。色も名前も動きも、毎回ちがう。</p>
-  <div class="chips"><span>登録不要</span><span>無料</span><span>キャラ図鑑・対戦</span><span>みんなで描く</span><span>近似キャラ変換2615種</span><span>映像は端末内処理</span><span>指追跡改善・直線も描ける</span><span>特許取得済みのカメラ重畳技術</span></div>
-  <a class="cta" href="../" data-toast="本体へ移動します。指で描いてみよう">今すぐ描いてみる</a>
-  <span class="cta-note">インストール不要。ブラウザですぐ遊べます。</span>
-
-  <!-- 編集：ヒーローのアニメーションステージ（線描画→キャラ誕生。キャラはlife.jsで実生成） -->
-  <div class="stage" id="stage" aria-label="指で描いた線からキャラが生まれるアニメーション">
-    <span class="stage-label">指で描くと…</span>
-    <span class="born-name" id="born-name"></span>
-    <div class="ground" aria-hidden="true"></div>
-    <svg class="draw-svg" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-      <path class="draw-path" id="draw-path" d="M120 222 L190 222 L238 150 L372 142 L424 206 L492 214 L496 238 L124 238 Z M176 240 a24 24 0 1 0 48 0 a24 24 0 1 0 -48 0 M392 240 a24 24 0 1 0 48 0 a24 24 0 1 0 -48 0"/>
-      <circle class="finger-dot" id="finger-dot" r="13" cx="120" cy="222"/>
-    </svg>
-    <div class="hero-creature" id="hero-creature" aria-hidden="true"></div>
-    <div class="float-creature f1" id="float-1" aria-hidden="true"></div>
-    <div class="float-creature f2" id="float-2" aria-hidden="true"></div>
-    <span class="sparkle" style="left:8%;top:16%;font-size:22px" aria-hidden="true">✦</span>
-    <span class="sparkle" style="left:46%;top:8%;font-size:17px;animation-delay:.5s" aria-hidden="true">✦</span>
-    <span class="sparkle" style="right:12%;top:34%;font-size:19px;animation-delay:1s" aria-hidden="true">✦</span>
-    <canvas class="mini-draw" id="mini-draw" aria-label="ここで実際に描けるミニ体験キャンバス"></canvas>
-  </div>
-  <!-- 編集：ヒーロー内ミニ体験（タッチ/マウスで描く→キャラ誕生） -->
-  <div class="mini-bar">
-    <button class="mini-btn" id="mini-start" type="button">ここで描いてみる</button>
-    <button class="mini-btn primary" id="mini-born" type="button" hidden>誕生！</button>
-    <button class="mini-btn" id="mini-clear" type="button" hidden>消す</button>
-    <span class="mini-hint" id="mini-hint">ここでそのまま試せます。</span>
-  </div>
-  <div class="scroll-cue"><span class="arr" aria-hidden="true">↓</span>生まれるキャラを見てみる</div>
-</section>
-<!-- 編集：キャラのパレード（life.js実生成が横切る演出） -->
-<div class="parade" aria-hidden="true"><div class="parade-track" id="parade-track"></div></div>
-
-<!-- 編集：遊び方ステップ -->
-<section class="card reveal" id="steps">
-  <span class="sec-kicker" style="background:var(--sky)">HOW TO PLAY</span>
-  <h2>遊び方は<span class="hl">3ステップ</span></h2>
-  <p class="sub">紙もペンもいりません。指がペンになります。</p>
-  <div class="steps">
-    <div class="step">
-      <span class="step-num">1</span>
-      <svg viewBox="0 0 96 72" aria-hidden="true"><rect x="10" y="18" width="58" height="40" rx="8" fill="#173f5f"/><circle cx="39" cy="38" r="13" fill="#bfe3ea"/><circle cx="39" cy="38" r="6" fill="#173f5f"/><path d="M68 30 L88 20 L88 56 L68 46 Z" fill="#e4572e"/></svg>
-      <h3>カメラを向ける</h3>
-      <p>机の上でも台所でも。カメラなしでもOK。</p>
-    </div>
-    <div class="step">
-      <span class="step-num">2</span>
-      <svg viewBox="0 0 96 72" aria-hidden="true"><path d="M12 56 C30 20 48 14 62 30 C74 44 82 40 88 34" fill="none" stroke="#e4572e" stroke-width="6" stroke-linecap="round"/><circle cx="88" cy="34" r="8" fill="#f2b705" stroke="#173f5f" stroke-width="3"/></svg>
-      <h3>指で描く</h3>
-      <p>手のひらをカメラに向けて、指を伸ばすと描けます。端まで描けるので中央で動かしてOK。指フォーカスは人差し指の1本が初期設定で、2本・4本にも切り替えられます。曲げると止まります。距離はスマホから40〜60cmが理想（近すぎるとピントが合わず手もはみ出して検出が切れ、遠すぎると指先がブレます）。</p>
-    </div>
-    <div class="step">
-      <span class="step-num">3</span>
-      <svg viewBox="0 0 96 72" aria-hidden="true"><path d="M48 8 L56 30 L79 30 L61 44 L68 66 L48 52 L28 66 L35 44 L17 30 L40 30 Z" fill="#f2b705" stroke="#173f5f" stroke-width="3" stroke-linejoin="round"/></svg>
-      <h3>キャラ誕生！</h3>
-      <p>線がキャラになって、動き出す。</p>
-    </div>
-  </div>
-</section>
-
-<!-- 編集：キャラギャラリー（life.jsで実際にランダム生成。再生成ボタン／カードタップで入れ替え） -->
-<section class="card reveal" id="gallery">
-  <span class="sec-kicker" style="background:var(--pink)">INFINITE LIVES</span>
-  <h2>生まれるキャラは<span class="hl">無限</span></h2>
-  <p class="sub">このページで実際に生成中。タップで生まれ直します。</p>
-  <div class="gallery-head">
-    <span class="chips" style="margin:0"><span>色も無限</span><span>名前も無限</span><span>動きも無限</span><span>AI補正で円も線もきれいに</span><span>印刷・シート出力</span></span>
-    <button class="regen-btn" id="regen-all" type="button">全部生まれ直す</button>
-  </div>
-  <div class="gallery" id="gallery-grid" aria-live="polite"></div>
-</section>
-
-
-<!-- 編集：キャラ図鑑・育成・進化・対戦・合体・季節イベント -->
-<section class="card reveal" id="zukan">
-  <span class="sec-kicker" style="background:var(--teal)">COLLECT &amp; BATTLE</span>
-  <h2>集めて、育てて、<span class="hl">戦わせる</span></h2>
-  <p class="sub">生まれたキャラは図鑑に残ります。世界に1匹、あなたのキャラ。</p>
-  <ul class="howto">
-    <li><span class="dot">図鑑</span><b>キャラ図鑑に集まる</b><span class="tx">名前・種別・キャラの種まで自動記録。</span></li>
-    <li><span class="dot">進化</span><b>育てて進化</b><span class="tx">幼体から最終進化体へ。姿が変わる。</span></li>
-    <li><span class="dot">対戦</span><b>対戦・合体</b><span class="tx">速さ・力・愛嬌でバトル。2体を合体も。</span></li>
-    <li><span class="dot">季節</span><b>季節イベント</b><span class="tx">正月・夏・ハロウィンで称号と背景が変化。</span></li>
-  </ul>
-  <p class="gallery-note"><a href="/#zukan-card">キャラ図鑑を開く →</a></p>
-</section>
-
-<!-- 編集：ホワイトボード訴求 -->
-<section class="card reveal" id="board">
-  <span class="sec-kicker" style="background:var(--violet)">FOR WORK</span>
-  <h2>仕事では、<span class="hl">どこでもホワイトボード</span></h2>
-  <p class="sub">資料写真に書き込み、PNG保存・共有。QRで全員参加。</p>
-  <div class="board-visual" aria-label="資料写真に書き込むホワイトボードの図解">
-    <svg viewBox="0 0 640 240" aria-hidden="true">
-      <rect x="30" y="30" width="270" height="180" rx="14" fill="#f6f8fa" stroke="#d7e3ee" stroke-width="2"/>
-      <rect x="54" y="56" width="150" height="16" rx="8" fill="#c9d4df"/>
-      <rect x="54" y="90" width="222" height="11" rx="5" fill="#dde6ee"/>
-      <rect x="54" y="114" width="190" height="11" rx="5" fill="#dde6ee"/>
-      <rect x="54" y="138" width="210" height="11" rx="5" fill="#dde6ee"/>
-      <ellipse cx="168" cy="119" rx="128" ry="34" fill="none" stroke="#e4572e" stroke-width="6" stroke-linecap="round" transform="rotate(-3 168 119)"/>
-      <path d="M300 92 C340 80 366 88 392 104" fill="none" stroke="#e4572e" stroke-width="6" stroke-linecap="round"/>
-      <path d="M392 104 l-22 -2 l10 18 z" fill="#e4572e"/>
-      <rect x="404" y="52" width="206" height="76" rx="16" fill="#fff7d6" stroke="#f2b705" stroke-width="2.5"/>
-      <path d="M428 80 h150 M428 104 h104" stroke="#14213d" stroke-width="7" stroke-linecap="round" opacity=".75"/>
-      <circle cx="486" cy="182" r="30" fill="#1b998b"/>
-      <path d="M472 182 l10 10 l20 -22" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M330 196 C390 214 430 210 452 196" fill="none" stroke="#118ab2" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 12"/>
-    </svg>
-    <div class="board-tags"><span>白キャンバス</span><span>写真・資料背景</span><span>ペン・マーカー・消しゴム</span><span>PNG保存・共有</span></div>
-  </div>
-</section>
-
-
-<!-- 編集：AI補正・近似変換・みんなで描く・印刷/ディスプレイ -->
-<section class="card reveal" id="features">
-  <span class="sec-kicker" style="background:var(--violet)">FEATURES</span>
-  <h2>描く・<span class="hl">変換</span>・みんなで・印刷</h2>
-  <p class="sub">描いた線が、そのまま遊びにも仕事にも使えます。</p>
-  <ul class="howto">
-    <li><span class="dot">AI</span><b>AI補正</b><span class="tx">円は正円に、線はまっすぐに。デザインを守る補正。</span></li>
-    <li><span class="dot">近似</span><b>近似キャラ変換2615種</b><span class="tx">車っぽく描けば「車に似てる！」と提案。乗り物・動物・食べ物・道具など2615カテゴリから必ず候補を出し、変換後もあなたの線の特徴で世界に1つの個体に。タイヤや翼など部品だけの変換も。</span></li>
-    <li><span class="dot">QR</span><b>みんなで見る／書く</b><span class="tx">QRコードで参加。全員の画面に同じ線が映る。</span></li>
-    <li><span class="dot">印刷</span><b>印刷・シート出力</b><span class="tx">デザインシート、キッティングシート、大判ポスター、A4タイル印刷まで。</span></li>
-    <li><span class="dot">画面</span><b>ディスプレイモード</b><span class="tx">店舗・街中の画面がそのままお絵かき画面に。QRでスマホ参加も。</span></li>
-  </ul>
-</section>
-
-<!-- 編集：料金セクション（価格はすべて「案」。確定したら金額を差し替え。設計書 docs/monetization.md）
-     編集ポイント：単発パス300円／月額480円／年額4,800円／モチーフパック300〜500円／イベント29,800円／店舗月額9,800円 -->
-<section class="card reveal" id="pricing">
-  <span class="sec-kicker" style="background:var(--accent)">PRICING</span>
-  <h2>料金</h2>
-  <p class="sub">描くのはいつでも無料。動画で残す・きれいに見せるが有料です。</p>
-  <div class="price-grid">
-    <div class="price">
-      <div class="plan">無料</div>
-      <div class="amount">0<small>円</small></div>
-      <ul><li>描画・キャラ誕生無制限</li><li>静止画保存・X共有</li></ul>
-    </div>
-    <div class="price">
-      <div class="plan">単発パス</div>
-      <!-- 編集：単発パスの価格（案） -->
-      <div class="amount">300<small>円／24時間</small></div>
-      <ul><li>動画書き出し放題</li><li>透かしなし</li></ul><button type="button" class="buy-btn" data-checkout-plan="personal_pass">単発パスを購入</button>
-    </div>
-    <div class="price reco">
-      <span class="badge">おすすめ</span>
-      <div class="plan">月額プラン</div>
-      <!-- 編集：月額プランの価格（案） -->
-      <div class="amount">480<small>円／月</small></div>
-      <ul><li>透かしなし動画・高画質静止画</li><li>モチーフパック利用</li></ul><button type="button" class="buy-btn" data-checkout-plan="personal_monthly">月額プランを購入</button>
-    </div>
-    <div class="price">
-      <div class="plan">年額プラン</div>
-      <!-- 編集：年額プランの価格（案） -->
-      <div class="amount">4,800<small>円／年</small></div>
-      <ul><li>月額プランと同内容</li><li>2か月分お得</li></ul><button type="button" class="buy-btn" data-checkout-plan="personal_annual">年額プランを購入</button>
-    </div>
-  </div>
-  <!-- 編集：モチーフパックの価格（案） -->
-  <p class="price-note">モチーフパック 300〜500円買い切り。価格は税込です。決済はStripe（カード等）。最初の動画1本は透かしなし無料体験。</p>
-  <p class="price-note" data-billing-status></p>
-  <p class="price-note"><a href="../terms/#tokushoho">特定商取引法に基づく表示・返金について</a></p>
-
-  <!-- 編集：法人向けは /business/ に分離。ここは概要＋導線のみ。
-     サイネージ独立プラン（案）：月額19,800円／1台、初期設定29,800円、イベント短期49,800円／1日・1台 -->
-  <h2 style="margin-top:34px">法人の方へ</h2>
-  <p class="sub">集客・サイネージ・ホワイトボード・印刷は法人専用ページへ。</p>
-  <div class="biz-grid">
-    <div class="biz">
-      <div class="plan">店舗・イベント</div>
-      <div class="amount">9,800<small>円／月〜（案）</small></div>
-      <p>イベント 29,800円／1日</p>
-    </div>
-    <div class="biz">
-      <div class="plan">サイネージプラン</div>
-      <!-- 編集：サイネージ価格（案） -->
-      <div class="amount">19,800<small>円／月・1台（案）</small></div>
-      <p>初期設定29,800円／短期49,800円・1日</p>
-    </div>
-    <div class="biz">
-      <div class="plan">会議・現場ホワイトボード</div>
-      <div class="amount">980<small>円／月〜（案）</small></div>
-      <p>QRで全員が書き込める</p>
-    </div>
-  </div>
-  <p class="price-note"><a href="/business/">法人向けページを見る →</a>　<a href="/developers/">開発者向けAPI・SDK →</a></p>
-  <p class="sub" style="margin-top:18px">図鑑・対戦・近似変換・AI補正・みんなで描くは無料で遊べます。</p>
-</section>
-
-<!-- 編集：FAQ（短く。詳細はガイドへ） -->
-<section class="card reveal" id="faq">
-  <span class="sec-kicker" style="background:var(--sky)">FAQ</span>
-  <h2>よくある質問</h2>
-  <details><summary>映像は送信されますか？</summary><p>されません。端末内だけで処理します。</p></details>
-  <details><summary>カメラなしでも遊べますか？</summary><p>遊べます。タッチ・マウスで描けます。</p></details>
-  <details><summary>キャラは残りますか？</summary><p>図鑑に自動で集まります。育成・進化・対戦・合体ができます。</p></details>
-  <details><summary>登録は必要ですか？</summary><p>不要です。無料でそのまま遊べます。詳しくは<a href="../guide/">使い方ガイド</a>へ。</p></details>
-</section>
-
-<!-- 編集：まとめCTA -->
-<section class="card final reveal">
-  <h2>あなたの指先から、キャラが生まれる。</h2>
-  <p>次に生まれるキャラは、誰にも分かりません。</p>
-  <a class="cta big" href="../" data-toast="本体へ移動します。指で描いてみよう">今すぐ描いてみる</a>
-  <span class="cta-note">登録不要・無料</span>
-  
-</section>
-</main>
+<div class="in">
+  <h1>指で描いたクルマが、<br>机の上を走りだす。</h1>
+  <p>スマホで机をうつして、指で描くだけ。描いた線がそのまま立体のおもちゃになって、影を落として走ります。</p>
+  <div class="cta"><a class="btn" href="/">いますぐ描いてみる</a><small>アプリ不要・登録不要。描いて遊ぶのは無料です。</small></div>
+  <div class="frame"><video src="/media/promo-personal.mp4" poster="/media/promo-personal.jpg" autoplay muted loop playsinline controls preload="metadata" aria-label="カキウゴクで描いたクルマが立体になって走る動画"></video></div>
+  <p class="cap">カキウゴクの実際の画面を録画したものです（カメラなしで遊べる「試し机」）。カメラを使うと、あなたの机の上で同じことが起こります。</p>
 </div>
 
-<!-- 編集：フッター -->
-<footer>
-  <a class="foot-logo" href="../"><img src="/logo.svg" alt="" width="46" height="46">カキウゴク</a>
-  <nav>
-    <a href="../">カキウゴク本体</a>
-    <a href="../guide/">使い方ガイド</a>
-    <a href="../about/">運営者情報</a>
-    <a href="../privacy/">プライバシー</a>
-    <a href="../terms/">利用規約</a>
-  </nav>
-  <p>カメラ重畳の仕組みは特許第7416500号・第7503872号で守られています。</p>
-  <p>運営：Straid（屋号）／ <a href="mailto:s-takebayashi@straid.jp">s-takebayashi@straid.jp</a></p>
-</footer>
+<section id="how"><div class="in">
+  <h2>描く、ふくらむ、走る。</h2>
+  <div class="how">
+    <div><div class="frame"><img src="/media/step1.jpg" width="640" height="360" loading="lazy" alt="机に指でクルマの線を描いているところ"></div><h3>1. 指で描く</h3><p>机の上で指をちょっと止めると、指先が光って線が出ます。丸を2つ描くと、タイヤの模様が自動で描き足されます。</p></div>
+    <div><div class="frame"><img src="/media/step2.jpg" width="640" height="360" loading="lazy" alt="線画のクルマが立体になったところ"></div><h3>2. 「うごけ！」</h3><p>タイヤがぽんっとふくらみ、車体が起き上がります。窓もライトも、あなたの線から作られます。</p></div>
+    <div><div class="frame"><img src="/media/step3.jpg" width="640" height="360" loading="lazy" alt="描いた道の上をクルマが走っているところ"></div><h3>3. 走らせる</h3><p>机をタップした所へ走って、ブレーキランプを光らせて止まります。道を描くと、その上をぐるぐる走ります。</p></div>
+  </div>
+</div></section>
 
-<div class="sticky-cta" id="sticky-cta"><span class="tx">指で描くとキャラが生まれる<br>登録不要・無料</span><a href="../">今すぐ描く</a></div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="../life.js"></script>
-<script>
-(function(){
-"use strict";
-var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-var COLORS=["#e4572e","#1b998b","#f2b705","#118ab2","#ef476f","#7b5ea7","#06d6a0"];
-function toast(msg){
-  var t=document.getElementById("toast");t.textContent=msg;t.classList.add("show");
-  clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show");},2600);
-}
-/* CTAタップ時の視認フィードバック（遷移は通常のリンク動作） */
-document.querySelectorAll("[data-toast]").forEach(function(a){
-  a.addEventListener("click",function(){toast(a.getAttribute("data-toast"));});
-});
-var f=document.querySelector(".contact-form");
-if(f){f.addEventListener("submit",function(){
-  var b=f.querySelector("button");b.disabled=true;b.textContent="送信中…";
-  document.getElementById("form-note").textContent="送信しています。そのままお待ちください。";
-});}
+<section><div class="in two">
+  <div class="frame"><img src="/media/friends.jpg" width="640" height="360" loading="lazy" alt="クルマ、バス、魚、クマのおもちゃが同じ机にいるところ"></div>
+  <div class="t"><h2>クマも魚も飛行機も。</h2><p>タイヤがあればクルマに、足があれば動物に。魚は体をくねらせて泳ぎ、飛行機は影を連れて飛びます。ちがうと思ったら、ボタンひとつで変えられます。</p><p>いちどに6体まで、同じ机で遊べます。</p></div>
+</div></section>
 
-/* スクロール出現 */
-var io=("IntersectionObserver" in window&&!reduced)?new IntersectionObserver(function(es){
-  es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}});
-},{threshold:.12}):null;
-document.querySelectorAll(".reveal").forEach(function(el){
-  if(io)io.observe(el);else el.classList.add("in");
-});
+<section><div class="in two r">
+  <div class="frame"><img src="/media/paper.jpg" width="640" height="360" loading="lazy" alt="描いたクルマのペーパークラフト展開図"></div>
+  <div class="t"><h2>印刷すると、<br>ほんとうに机に立つ。</h2><p>描いたおもちゃを、A4のペーパークラフトにできます。切って、折って、貼るだけ。3Dプリンターがあれば、そのためのデータも出せます。</p></div>
+</div></section>
 
-/* --- サンプル線画（キャラのタネ）。形を変えると生まれるキャラも変わる --- */
-function pts(list){return{pts:list.map(function(p){return{x:p[0],y:p[1]};})};}
-function ellipse(cx,cy,rx,ry,n){var a=[];for(var i=0;i<=n;i++){var t=i/n*Math.PI*2;a.push([cx+Math.cos(t)*rx,cy+Math.sin(t)*ry]);}return pts(a);}
-function blob(seed){var a=[],n=26;for(var i=0;i<=n;i++){var t=i/n*Math.PI*2;var r=70+Math.sin(t*3+seed)*22+Math.cos(t*5+seed*2)*12;a.push([150+Math.cos(t)*r*1.25,105+Math.sin(t)*r*.8]);}return pts(a);}
-var SEED_SHAPES=[
-  [pts([[40,150],[90,150],[130,86],[226,80],[262,140],[292,146],[294,166],[44,166],[40,150]]),
-   ellipse(96,172,20,20,18),ellipse(238,172,20,20,18)],                       /* 車っぽい */
-  [ellipse(150,105,128,58,30),pts([[262,105],[300,66],[298,146],[262,105]])], /* 魚っぽい */
-  [pts([[150,14],[196,86],[196,168],[104,168],[104,86],[150,14]]),
-   ellipse(150,96,24,24,18)],                                                 /* ロケットっぽい */
-  [blob(1.3)],[blob(4.1)],[blob(2.6)],
-  [pts([[150,30],[258,118],[226,118],[226,180],[74,180],[74,118],[42,118],[150,30]]),
-   pts([[128,180],[128,132],[172,132],[172,180]])],                          /* 家っぽい */
-  [ellipse(150,74,52,52,24),pts([[150,126],[150,196]]),
-   pts([[150,168],[106,150],[104,120],[146,142]])],                          /* 花っぽい */
-  [ellipse(140,112,86,54,26),ellipse(232,74,34,34,20),
-   pts([[262,74],[300,88],[262,102]])],                                       /* 鳥っぽい */
-  [pts([[16,112],[120,84],[284,96],[120,128],[16,112]]),
-   pts([[140,100],[112,44],[152,44],[182,96]])]                              /* 飛行機っぽい */
-];
-function makeLife(i){
-  var shape=SEED_SHAPES[i%SEED_SHAPES.length];
-  var color=COLORS[Math.floor(Math.random()*COLORS.length)];
-  return window.KakiLife.generate(shape,null,color);
-}
+<section><div class="in">
+  <h2>動画は、遊んでいるうちにできている。</h2>
+  <p>描いているところは早回し、走りだしたら普通の速さ。10秒ほどの音つき動画が、遊び終わるころには完成しています。そのまま送れます。</p>
+  <p>おもちゃは、リンクやQRコードでも渡せます。受けとった人の机でも、同じおもちゃが走ります。</p>
+</div></section>
 
-/* --- キャラギャラリー --- */
-var grid=document.getElementById("gallery-grid");
-var N=8;
-function renderCard(i,life){
-  var b=document.createElement("button");
-  b.type="button";b.className="life-card";
-  b.style.animationDelay=(i*60)+"ms";
-  b.setAttribute("aria-label",life.title+" "+life.name+"。タップで生まれ直す");
-  b.innerHTML='<span class="art">'+life.svg+'</span>'+
-    '<span class="nm">'+life.title+" "+life.name+'</span>'+
-    '<span class="sp">'+life.species+'</span>'+
-    '<span class="seed">キャラの種 #'+life.seed.toString(16)+'</span>';
-  b.addEventListener("click",function(){
-    var nl=makeLife(i+Math.floor(Math.random()*SEED_SHAPES.length));
-    var nb=renderCard(i,nl);
-    grid.replaceChild(nb,b);
-    toast("「"+nl.title+" "+nl.name+"」が生まれました");
-  });
-  return b;
-}
-function renderGallery(){
-  if(!window.KakiLife)return;
-  grid.innerHTML="";
-  for(var i=0;i<N;i++)grid.appendChild(renderCard(i,makeLife(i)));
-}
-renderGallery();
-var regen=document.getElementById("regen-all");
-if(regen)regen.addEventListener("click",function(){
-  renderGallery();toast("新しいキャラたちが生まれました");
-});
+<div class="band" id="pricing"><div class="in">
+  <h2>描いて遊ぶのは、ずっと無料。</h2>
+  <div class="price">
+    <div class="box"><h3>無料</h3><ul><li>描く・動かす・道を描く（回数の制限なし）</li><li>動画づくり（すみに「カキウゴク」の名前が入ります）</li><li>リンクとQRコードで渡す</li><li>おもちゃ箱に3体まで</li></ul></div>
+    <div class="box"><h3>スタジオパス</h3><ul><li>動画に名前が入らない・高画質（1080p、端末によります）</li><li>ペーパークラフトの印刷・PDF</li><li>3Dプリント用データ（STL）</li><li>おもちゃ箱に60体まで</li></ul>
+      <div class="buy"><button type="button" data-checkout-plan="personal_pass"><span>24時間<small>自動更新はありません</small></span><b>300円</b></button><button type="button" class="m" data-checkout-plan="personal_monthly"><span>毎月<small>いつでも解約できます</small></span><b>480円</b></button><button type="button" data-checkout-plan="personal_annual"><span>1年<small>月あたり400円</small></span><b>4,800円</b></button></div>
+      <p class="small" style="margin:18px 0 0" data-billing-status></p>
+      <p class="small" style="margin:6px 0 0">税込。お支払いはStripe（カードなど）。<a href="/terms/#tokushoho">特定商取引法に基づく表示・返金について</a></p></div>
+  </div>
+</div></div>
 
-/* --- ヒーロー：線が描かれてキャラが生まれるループ --- */
-var stage=document.getElementById("stage");
-var path=document.getElementById("draw-path");
-var dot=document.getElementById("finger-dot");
-var creature=document.getElementById("hero-creature");
-var bornName=document.getElementById("born-name");
-var stopAnim=null,heroTimer=null;
-function floatLife(id,i){
-  var el=document.getElementById(id);
-  if(el&&window.KakiLife)el.innerHTML=makeLife(i).svg;
-}
-floatLife("float-1",1);floatLife("float-2",7);
-function heroCycle(){
-  if(!window.KakiLife||!stage)return;
-  var life=makeLife(0);
-  creature.innerHTML=life.svg;
-  bornName.textContent="「"+life.title+" "+life.name+"」誕生";
-  if(reduced){
-    path.style.strokeDashoffset="0";dot.style.opacity="0";
-    bornName.classList.add("show");
-    if(stopAnim)stopAnim();
-    stopAnim=window.KakiLife.animate(creature,life);
-    return;
-  }
-  /* 1) 線を描く */
-  bornName.classList.remove("show");
-  creature.style.opacity="0";
-  var len=path.getTotalLength();
-  path.style.transition="none";
-  path.style.strokeDasharray=len;
-  path.style.strokeDashoffset=len;
-  dot.style.opacity="1";
-  var t0=performance.now(),DRAW=1700;
-  function drawStep(now){
-    var p=Math.min(1,(now-t0)/DRAW);
-    path.style.strokeDashoffset=String(len*(1-p));
-    var pt=path.getPointAtLength(len*p);
-    dot.setAttribute("cx",pt.x);dot.setAttribute("cy",pt.y);
-    if(p<1){requestAnimationFrame(drawStep);return;}
-    /* 2) キャラが誕生して動き出す */
-    dot.style.opacity="0";
-    creature.style.transition="opacity .45s";
-    creature.style.opacity="1";
-    bornName.classList.add("show");
-    if(stopAnim)stopAnim();
-    stopAnim=window.KakiLife.animate(creature,life);
-    setTimeout(function(){
-      path.style.transition="opacity .6s";path.style.opacity="0";
-    },500);
-    heroTimer=setTimeout(function(){
-      path.style.opacity="1";heroCycle();
-    },5600);
-  }
-  requestAnimationFrame(drawStep);
-}
-if(stage){
-  if("IntersectionObserver" in window){
-    var started=false;
-    new IntersectionObserver(function(es){
-      es.forEach(function(e){
-        if(e.isIntersecting&&!started){started=true;heroCycle();}
-      });
-    },{threshold:.25}).observe(stage);
-  }else heroCycle();
-}
+<section id="faq"><div class="in">
+  <h2>よくある質問</h2>
+  <details><summary>カメラの映像はどこかに送られますか？</summary><p>送りません。指と机の見分け、立体づくり、動画づくりまで、すべてお使いの端末の中で行います。リンクで渡すときに送るのは、描いた線と色、おもちゃの名前だけです。</p></details>
+  <details><summary>カメラなしでも遊べますか？</summary><p>遊べます。「カメラなしでためす」を選ぶと、画面の中の机に指やマウスで描けます。</p></details>
+  <details><summary>うまく描くコツは？</summary><p>明るい場所で、机を斜め上から、40〜60cmほど離してうつしてください。木目や小物が少し見えていると、線が机にしっかり貼りつきます。真っ白で何もない机や、肌に近い色の机は苦手です。</p></details>
+  <details><summary>指の線が思わぬ所で出たり消えたりします</summary><p>左の「インク」ボタンを使ってください。押している間だけ線が出るので、思いどおりに描けます。画面を直接なぞって描くこともできます。</p></details>
+  <details><summary>対応している端末は？</summary><p>カメラのあるスマホ・タブレット・パソコンの、新しいChromeかSafariで動きます。動画づくりは端末によって使えないことがあります。無料のうちに、お使いの端末で確かめてください。</p></details>
+  <details><summary>前のカキウゴク（図鑑・対戦・ホワイトボード）は？</summary><p><a href="/classic/">従来版</a>として、これまでどおり使えます。</p></details>
+</div></section>
 
-/* ===== 華やかUIUX強化JS：進捗バー／sticky CTA／パレード／紙吹雪／ミニ体験 ===== */
-var prog=document.getElementById("progress");
-var sticky=document.getElementById("sticky-cta");
-var contact=document.getElementById("contact");
-function onScroll(){
-  var h=document.documentElement;
-  var max=h.scrollHeight-h.clientHeight;
-  if(prog)prog.style.width=(max>0?(h.scrollTop/max*100):0)+"%";
-  if(sticky){
-    var nearForm=false;
-    if(contact){var r=contact.getBoundingClientRect();nearForm=r.top<innerHeight&&r.bottom>0;}
-    sticky.classList.toggle("show",h.scrollTop>640&&!nearForm);
-  }
-}
-addEventListener("scroll",onScroll,{passive:true});onScroll();
-
-function confetti(host){
-  if(reduced||!host)return;
-  for(var i=0;i<26;i++){
-    var c=document.createElement("span");c.className="confetti";
-    c.style.left=(8+Math.random()*84)+"%";c.style.top="-18px";
-    c.style.background=COLORS[i%COLORS.length];
-    c.style.animationDuration=(1.1+Math.random()*.9)+"s";
-    c.style.transform="rotate("+(Math.random()*180)+"deg)";
-    host.appendChild(c);
-    (function(el){setTimeout(function(){el.remove();},2300);})(c);
-  }
-}
-/* パレード：実生成のキャラが横切る（2周分並べてループ） */
-var track=document.getElementById("parade-track");
-if(track&&window.KakiLife){
-  var html="";
-  for(var k=0;k<2;k++)for(var i=0;i<10;i++){
-    var lf=makeLife(i);
-    html+='<figure>'+lf.svg+'<figcaption>'+lf.title+" "+lf.name+'</figcaption></figure>';
-  }
-  track.innerHTML=html;
-}
-/* ミニ体験：ステージ上で描く→キャラ誕生 */
-var mini=document.getElementById("mini-draw");
-var miniStart=document.getElementById("mini-start");
-var miniBorn=document.getElementById("mini-born");
-var miniClear=document.getElementById("mini-clear");
-var miniHint=document.getElementById("mini-hint");
-var strokes=[],cur=null,drawing=false;
-function miniResize(){
-  if(!mini||!stage)return;
-  var r=stage.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);
-  mini.width=r.width*dpr;mini.height=r.height*dpr;
-  mini.getContext("2d").setTransform(dpr,0,0,dpr,0,0);
-}
-function miniPos(e){var r=mini.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
-function miniRedraw(){
-  var ctx=mini.getContext("2d"),r=stage.getBoundingClientRect();
-  ctx.clearRect(0,0,r.width,r.height);
-  ctx.lineWidth=5;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#14213d";
-  strokes.forEach(function(st){ctx.beginPath();st.pts.forEach(function(p,i){i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);});ctx.stroke();});
-}
-if(mini&&miniStart){
-  miniStart.addEventListener("click",function(){
-    stage.classList.add("drawing");miniResize();miniRedraw();
-    miniStart.hidden=true;miniBorn.hidden=false;miniClear.hidden=false;
-    miniHint.textContent="ステージの中で描いてみよう。描けたら「誕生！」。";
-    toast("描いてみよう");
-  });
-  mini.addEventListener("pointerdown",function(e){drawing=true;cur={pts:[miniPos(e)]};strokes.push(cur);mini.setPointerCapture(e.pointerId);miniRedraw();});
-  mini.addEventListener("pointermove",function(e){if(!drawing)return;cur.pts.push(miniPos(e));miniRedraw();});
-  ["pointerup","pointercancel"].forEach(function(ev){mini.addEventListener(ev,function(){drawing=false;});});
-  miniClear.addEventListener("click",function(){strokes=[];miniRedraw();toast("消しました");});
-  miniBorn.addEventListener("click",function(){
-    var valid=strokes.filter(function(st){return st.pts.length>2;});
-    if(!valid.length){toast("まず何か描いてみよう");return;}
-    var r=stage.getBoundingClientRect();
-    var norm=valid.map(function(st){return{pts:st.pts.map(function(p){return{x:p.x/r.width*300,y:p.y/r.height*210};})};});
-    var life=window.KakiLife.generate(norm,null,COLORS[Math.floor(Math.random()*COLORS.length)]);
-    creature.innerHTML=life.svg;creature.style.opacity="1";
-    bornName.textContent="「"+life.title+" "+life.name+"」誕生";
-    bornName.classList.add("show");
-    if(stopAnim)stopAnim();
-    stopAnim=window.KakiLife.animate(creature,life);
-    confetti(stage);
-    toast("「"+life.title+" "+life.name+"」が生まれました");
-    miniHint.textContent="生まれました。「消す」で描き直すか、本体でカメラ描画へ。";
-  });
-  addEventListener("resize",function(){if(stage.classList.contains("drawing")){miniResize();miniRedraw();}});
-}
-})();
-</script>
-<script src="../billing.js?v=20261230a" defer></script></body>
-</html>
+<section><div class="in" style="text-align:center"><h2>さいしょの1台を、描いてみよう。</h2><p style="margin:0 auto 24px">丸を2つ。その上に車のかたち。それだけで走ります。</p><a class="btn" href="/">いますぐ描いてみる</a></div></section>
+</main>
+<footer><div class="in"><nav><a href="/">カキウゴクで描く</a><a href="/business/">お店・イベントの方へ</a><a href="/guide/">使い方</a><a href="/about/">運営者情報</a><a href="/privacy/">プライバシーポリシー</a><a href="/terms/">利用規約・特商法表示</a></nav><div>カキウゴク（KAKIUGOKU）／運営：Straid（屋号）／<a href="mailto:s-takebayashi@straid.jp">s-takebayashi@straid.jp</a></div></div></footer>
+<script src="/billing.js?v=20270102"></script>
+</body></html>
