@@ -171,7 +171,7 @@ function renderDisplays(){
   box.innerHTML=state.displays.map(function(d,i){
     return '<div class="display-card" data-i="'+i+'">'
       +'<div class="display-head"><b>'+esc(d.name||d.id)+' <span class="hint">('+esc(d.id)+')</span></b>'
-      +'<span><a href="/?display=1&displayId='+encodeURIComponent(d.id)+'" target="_blank" rel="noopener">この端末として開く</a></span></div>'
+      +'<span><a href="/classic/?display=1&displayId='+encodeURIComponent(d.id)+'" target="_blank" rel="noopener">この端末として開く</a></span></div>'
       +'<div class="grid">'
       +fieldHtml(d,"id","ディスプレイID（英数字・-・_）",40,"shop-1")
       +fieldHtml(d,"name","名前",60,"店舗入口")

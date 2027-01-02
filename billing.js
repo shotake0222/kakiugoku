@@ -5,9 +5,9 @@
 "use strict";
 var TOKEN_KEY="kakiEntitlementToken", INFO_KEY="kakiEntitlementInfo", TRIAL_KEY="kakiFreeVideoUsed";
 var PLANS={
-  personal_pass:{label:"単発パス",price:"300円／24時間",desc:"動画書き出し放題＋透かしなし"},
-  personal_monthly:{label:"月額プラン",price:"480円／月",desc:"透かしなし動画・高画質静止画",reco:true},
-  personal_annual:{label:"年額プラン",price:"4,800円／年",desc:"月額と同内容・2か月分お得"}
+  personal_pass:{label:"24時間",price:"300円",desc:"今日の1台を残したいとき"},
+  personal_monthly:{label:"月額",price:"480円／月",desc:"おもちゃ箱も入れ放題",reco:true},
+  personal_annual:{label:"年額",price:"4,800円／年",desc:"月額と同じ内容で2か月分お得"}
 };
 function toast(msg){var t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(function(){t.remove();},2600);}
 function getToken(){try{return localStorage.getItem(TOKEN_KEY)||"";}catch(e){return "";}}
@@ -59,7 +59,7 @@ function renderStatus(){
   var info=getInfo(),paid=isPaidLocal();
   document.querySelectorAll("[data-billing-status]").forEach(function(el){
     el.textContent=paid?("購入済み："+(PLANS[info.plan]?PLANS[info.plan].label:info.plan)+"（"+fmtDate(info.expiresAt)+"まで有効）")
-      :(trialUsed()?"無料の動画体験は使用済みです":"最初の動画1本は透かしなしで無料書き出しできます");
+      :(trialUsed()?"描いて遊ぶのは無料です":"描いて遊ぶのは無料です");
   });
 }
 function openPaywall(){
@@ -73,8 +73,8 @@ function openPaywall(){
       +"<b>"+p.label+"</b><span class=\"paywall-price\">"+p.price+"</span><small>"+p.desc+"</small></button>";
   }).join("");
   wrap.innerHTML='<div class="paywall-box"><button type="button" class="paywall-close" aria-label="閉じる">×</button>'
-    +"<h2>動画で残す・きれいに見せる</h2>"
-    +"<p>描画はいつでも無料。透かしなし動画と高解像度静止画が解放されます。</p>"
+    +"<h2>スタジオパス</h2>"
+    +"<p>描いて遊ぶのはずっと無料です。スタジオパスでは、名前の入らない高画質の動画、ペーパークラフトの印刷、3Dプリント用データ、おもちゃ箱（60体まで）が使えます。</p>"
     +'<div class="paywall-grid">'+cards+"</div>"
     +'<p class="paywall-note">決済はStripe（カード等）。価格は税込。'
     +'<a href="/terms/#tokushoho">特定商取引法に基づく表示・返金について</a></p>'

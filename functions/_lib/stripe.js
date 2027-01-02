@@ -3,14 +3,15 @@
 // 必要なsecret: STRIPE_SECRET_KEY / STRIPE_WEBHOOK_SECRET（任意: TOKEN_SECRET, RESEND_API_KEY, MAIL_FROM）
 // KV binding: ROOM_KV（既存を流用。購入トークン・冪等記録を保存）
 export const PLANS = {
-  personal_pass:    { audience:"personal", name:"カキウゴク 単発パス（24時間）", amount:300,   mode:"payment",      days:1 },
-  personal_monthly: { audience:"personal", name:"カキウゴク 月額プラン",         amount:480,   mode:"subscription", interval:"month" },
-  personal_annual:  { audience:"personal", name:"カキウゴク 年額プラン",         amount:4800,  mode:"subscription", interval:"year" },
+  personal_pass:    { audience:"personal", name:"カキウゴク スタジオパス（24時間）", amount:300,   mode:"payment",      days:1 },
+  personal_monthly: { audience:"personal", name:"カキウゴク スタジオパス（月額）",         amount:480,   mode:"subscription", interval:"month" },
+  personal_annual:  { audience:"personal", name:"カキウゴク スタジオパス（年額）",         amount:4800,  mode:"subscription", interval:"year" },
   biz_signage_monthly:{ audience:"business", name:"カキウゴク サイネージプラン（月額・1台）", amount:19800, mode:"subscription", interval:"month" },
   biz_signage_setup:  { audience:"business", name:"カキウゴク サイネージ初期設定（1台）",     amount:29800, mode:"payment", days:365 },
   biz_signage_event:  { audience:"business", name:"カキウゴク サイネージ イベント短期（1日・1台）", amount:49800, mode:"payment", days:365 },
   biz_store_monthly:  { audience:"business", name:"カキウゴク 店舗プラン（月額・1店舗）", amount:9800, mode:"subscription", interval:"month" },
   biz_event_day:      { audience:"business", name:"カキウゴク イベントプラン（1日・1会場）", amount:29800, mode:"payment", days:365 },
+  biz_weekend:        { audience:"business", name:"カキウゴク 週末フェアパック（連続2日・1会場）", amount:49800, mode:"payment", days:60 },
   biz_wb_team:        { audience:"business", name:"カキウゴク ホワイトボード チーム（月額）", amount:980,  mode:"subscription", interval:"month" },
   biz_wb_site:        { audience:"business", name:"カキウゴク ホワイトボード 現場（月額）",   amount:2980, mode:"subscription", interval:"month" },
   biz_wb_company:     { audience:"business", name:"カキウゴク ホワイトボード 全社（月額）",   amount:9800, mode:"subscription", interval:"month" },

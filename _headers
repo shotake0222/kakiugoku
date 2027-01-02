@@ -1,6 +1,15 @@
 /*
-  Permissions-Policy: camera=(self), microphone=(), geolocation=()
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), accelerometer=(self), gyroscope=(self)
+  X-Content-Type-Options: nosniff
 /*.js
   Cache-Control: public, max-age=3600
 /*.css
   Cache-Control: public, max-age=3600
+/engine/*
+  ! Cache-Control
+  Cache-Control: no-cache
+/vendor/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+/media/*
+  Cache-Control: public, max-age=86400
