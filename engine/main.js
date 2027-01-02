@@ -166,7 +166,7 @@ canvas.addEventListener('pointerdown', e => {
 canvas.addEventListener('pointermove', e => {
   const q = ptr.get(e.pointerId); if (!q) return; const dx = e.clientX - q.x, dy = e.clientY - q.y; q.x = e.clientX; q.y = e.clientY; if (S.screen === 'title') return;
   if (ptr.size === 2 && !S.cam) { const [a, b] = [...ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (pinch) S.orbit.dist = Math.min(18, Math.max(6, S.orbit.dist * pinch / d)); pinch = d; return; }
-  if (S.cur?.by === 'touch') { for (const c of e.getCoalescedEvents?.() || [e]) { const p = toDesk(c.clientX, c.clientY); if (p) { extend(p); S.tip = { p, down: true }; } } return; }
+  if (S.cur?.by === 'touch') { const many = e.getCoalescedEvents?.(); for (const c of many?.length ? many : [e]) { const p = toDesk(c.clientX, c.clientY); if (p) { extend(p); S.tip = { p, down: true }; } } return; }
   if (S.screen === 'play' && !S.cam && ptr.size === 1 && Math.hypot(q.x - q.x0, q.y - q.y0) > 12) { q.drag = true; S.orbit.yaw -= dx * .005; S.orbit.pitch = Math.min(1.25, Math.max(.32, S.orbit.pitch + dy * .004)); }
 });
 function up(e) { const q = ptr.get(e.pointerId); ptr.delete(e.pointerId); pinch = null; if (!q) return; if (S.cur?.by === 'touch') { S.tip = null; endStroke(); return; } if (S.screen === 'play' && !S.roadMode && !q.drag && performance.now() - q.t < 450) tap(q.x, q.y); }
