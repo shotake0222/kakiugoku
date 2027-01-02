@@ -59,6 +59,7 @@ export function findWheels(strokes, force = false) {
   if (strokes.length === 1 && !force) return [];
   const low = Math.min(...w.map(o => o.c.y - o.c.r));
   w = w.filter(o => o.c.y - o.c.r < low + b.h * 0.22 && (force || o.c.y < b.y0 + b.h * 0.62 || w.length >= 2 && b.h < o.c.r * 3.4));
+  if (!force && w.length && low > b.y0 + b.h * .13) return []; // 地面に着いていない丸はタイヤではない
   if (!force && w.length === 1 && w[0].c.r * 2 > Math.max(b.w, b.h) * 0.5) return [];
   return w.sort((p, q) => p.c.x - q.c.x).slice(0, 5);
 }
@@ -138,7 +139,7 @@ export function readShape(strokes, { wheels = null } = {}) {
   const use = body.length ? body : S; let r = null;
   for (const k of [0.07, 0.16, 0.3]) { r = attempt(use, k); if (r.n > G * G * 0.02) break; }
   if (r.n < G * G * 0.012 && body.length && wh.length) { const r2 = attempt(S, 0.16); if (r2.n > r.n * 2) r = r2; }
-  const { L, comps } = label(r.inner, W, H), keep = comps.filter(c => c.n > 14);
+  const { L, comps } = label(r.inner, W, H), keep = comps.filter(c => c.n > 5);
   let mask = new Uint8Array(W * H);
   for (let i = 0; i < mask.length; i++) if (r.inner[i]) mask[i] = 1;
   mask = dilate(mask, W, H, 3); for (let i = 0; i < mask.length; i++) mask[i] = mask[i] && r.sil[i] ? 1 : 0;
@@ -151,23 +152,45 @@ export function readShape(strokes, { wheels = null } = {}) {
   // 体の外へはみ出した線 = 手足・しっぽ・アンテナ
   const limbs = [];
   for (const p of body) { let run = []; const flush = () => { if (run.length > 3 && strokeLength(run) > size * 0.035) limbs.push(run); run = []; }; p.forEach((v, i) => { if (!inBody(v)) { if (!run.length && i) run.push(p[i - 1]); run.push(v); } else { if (run.length) run.push(v); flush(); } }); flush(); }
-  const regions = keep.map(c => { const m = new Uint8Array(W * H); for (let i = 0; i < m.length; i++) if (L[i] === c.id) m[i] = 1; const t = trace(dilate(m, W, H, 1), W, H); return t && { n: c.n, x: ux(c.cx), y: uy(c.cy), x0: ux(c.x0), x1: ux(c.x1), y0: uy(c.y0), y1: uy(c.y1), loop: simplifyLoop(t, 0.35).map(([x, y]) => [ux(x), uy(y)]) }; }).filter(Boolean).sort((a, b) => b.n - a.n);
-  return { all, size, body, wheels: wh.map(w => w.c), parts, regions, limbs, grid: { W, H, sc, pad, gx, gy, ux, uy } };
+  const regions = keep.map(c => { const m = new Uint8Array(W * H); for (let i = 0; i < m.length; i++) if (L[i] === c.id) m[i] = 1; const t = trace(dilate(m, W, H, 1), W, H); return t && { id: c.id, rr: (Math.sqrt(c.n / Math.PI) + 1.6) / sc, n: c.n, x: ux(c.cx), y: uy(c.cy), x0: ux(c.x0), x1: ux(c.x1), y0: uy(c.y0), y1: uy(c.y1), loop: simplifyLoop(t, 0.35).map(([x, y]) => [ux(x), uy(y)]) }; }).filter(Boolean).sort((a, b) => b.n - a.n);
+  // 線や縁のマスを、いちばん近い区画の色で塗るための地図
+  const near = new Int32Array(W * H), q = []; for (let i = 0; i < near.length; i++) if (L[i]) { near[i] = L[i]; q.push(i); } for (let h = 0; h < q.length; h++) { const i = q[h]; for (const j of [i - 1, i + 1, i - W, i + W]) if (j >= 0 && j < near.length && !near[j] && Math.abs((j % W) - (i % W)) < 2) { near[j] = near[i]; q.push(j); } }
+  return { all, size, body, wheels: wh.map(w => w.c), parts, regions, limbs, nearMap: near, grid: { W, H, sc, pad, gx, gy, ux, uy } };
 }
 
 /* 種類をあてる */
 export function guessKind(sh) {
   if (sh.wheels.length) return 'car';
   const p = sh.parts[0]; if (!p) return 'pet';
-  const b = bounds([p.loop]), { W, H, sc } = sh.grid, asp = b.w / b.h;
+  const b = bounds([p.loop]), { W, H, sc } = sh.grid, asp = b.w / b.h, rows = []; for (let y = 0; y < H; y++) { let n = 0; for (let x = 0; x < W; x++) n += p.mask[y * W + x]; if (n) rows.push(n); }
+  const mxr = Math.max(...rows), rAt = (a, c) => { const s = rows.slice(Math.floor(rows.length * a), Math.ceil(rows.length * c)); return s.reduce((u, v) => u + v, 0) / s.length / mxr; }; // 下からの高さごとの幅
+  // 下へ1本だけ長い茎があり、上に丸いもの = 花
+  const all = sh.limbs.filter(l => Math.min(l[0][1], l[l.length - 1][1]) < b.y0 - sh.size * .12), down = []; for (const l of all) { const q = bounds([l]), x = (q.x0 + q.x1) / 2; if (!down.some(d => Math.abs(d - x) < sh.size * .13)) down.push(x); } const side = sh.limbs.filter(l => { const q = bounds([l]); return q.w > q.h * .5 && (q.x1 > b.x1 || q.x0 < b.x0); }).length;
+  if (down.length === 1 && b.y0 > sh.all.y0 + sh.all.h * .25 && asp < 1.7) return 'flower';
+  if (side >= 2 && (down.length === 2 || down.length === 0) && b.h > b.w * .95) return 'doll';
+  let cxTop = false; { let x0 = W, x1 = 0, yt = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (p.mask[y * W + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; yt = y; } const cx = (x0 + x1) >> 1; for (let y = yt; y > yt - rows.length * .06; y--) for (let d = -3; d <= 3; d++) if (p.mask[y * W + cx + d]) cxTop = true; } // てっぺんが真ん中でとがっている
+  if (sh.limbs.length === 0 && asp < .78 && cxTop && rAt(.92, 1) < .3 && rAt(.45, .7) > .42) return 'rocket';
+  if (sh.limbs.length === 0 && asp > .55 && asp < 2 && rAt(0, .08) > .85 && rAt(.05, .4) > .8 && rAt(.9, 1) < .42 && cxTop && sh.regions.length > 1) return 'house';
+  { // 左右対称で真ん中がくびれている = ちょうちょ
+    const cl = []; for (let x = 0; x < W; x++) { let n = 0; for (let y = 0; y < H; y++) n += p.mask[y * W + x]; if (n) cl.push(n); } const n = cl.length, m = Math.min(...cl.slice(Math.floor(n * .44), Math.ceil(n * .56))), l = Math.max(...cl.slice(0, n >> 1)), r2 = Math.max(...cl.slice(n >> 1)); let d = 0; for (let i = 0; i < n >> 1; i++) d += Math.abs(cl[i] - cl[n - 1 - i]); if (asp > .85 && asp < 2.1 && m < Math.min(l, r2) * .66 && Math.abs(l - r2) < l * .3 && d / (n / 2) < l * .22) return 'butterfly';
+  }
+  if (sh.limbs.length === 0 && asp < 1.25) { let turns = 0, dir = 0; const lo = []; for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) if (p.mask[y * W + x]) { lo.push(y); break; } const mn = Math.min(...lo), hh = rows.length; const mid = lo.slice(Math.floor(lo.length * .06), Math.ceil(lo.length * .94)); let ref = mid[0]; for (const v of mid) { if (Math.abs(v - ref) > hh * .06) { const q = Math.sign(v - ref); if (q !== dir) { turns++; dir = q; } ref = v; } else if (Math.sign(v - ref) === dir) ref = v; } if (turns >= 3 && Math.max(...mid) - mn < hh * .2) return 'ghost'; }
+  if (asp > 1.25 && !sh.limbs.length) { // はしでくびれて、また広がる尾びれ = さかな（体の下に足がないこと）
+    const cl = []; for (let x = 0; x < W; x++) { let n = 0; for (let y = 0; y < H; y++) n += p.mask[y * W + x]; if (n) cl.push(n); } const mx = Math.max(...cl), n = cl.length, one = c => { let m = 1e9, at = 0; for (let i = Math.floor(n * .08); i < n * .42; i++) if (c[i] < m) { m = c[i]; at = i; } return m < mx * .45 && Math.max(...c.slice(0, at)) > m * 1.35; };
+    const lo = []; for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) if (p.mask[y * W + x]) { lo.push(y); break; } const md = lo.slice(Math.floor(n * .42), Math.ceil(n * .75)), flat = Math.max(...md) - Math.min(...md) < rows.length * .28; if (flat && one(cl) !== one(cl.slice().reverse())) return 'fish';
+  }
   const legs = sh.limbs.filter(l => Math.min(l[0][1], l[l.length - 1][1]) < b.y0 + b.h * 0.25).length;
   if (legs >= 2) return 'pet';
+  { // 足が2本以上ある横長の体。はしが細くとがっていれば恐竜
+    let runs = 0; for (let y = 0, seen = 0; y < H && !seen; y++) { let n = 0; for (let x = 0; x < W; x++) n += p.mask[y * W + x]; if (n) { seen = 1; const yy = y + Math.round(rows.length * .07); let on = 0; for (let x = 0; x < W; x++) { const v = p.mask[yy * W + x]; if (v && !on) runs++; on = v; } } }
+    if (runs >= 2) { const cl = []; for (let x = 0; x < W; x++) { let n = 0; for (let y = 0; y < H; y++) n += p.mask[y * W + x]; if (n) cl.push(n); } const m = Math.max(...cl), av = a => a.reduce((u, v) => u + v, 0) / a.length, n = cl.length, e = Math.min(av(cl.slice(0, Math.ceil(n * .12))), av(cl.slice(Math.floor(n * .88)))); return asp > 1.15 && e < m * .2 && sh.limbs.length < 2 ? 'dino' : 'pet'; }
+  }
   if (asp > 1.25) { // しっぽのくびれを探す
     const col = []; for (let x = 0; x < W; x++) { let n = 0; for (let y = 0; y < H; y++) n += p.mask[y * W + x]; if (n) col.push(n); }
     const mx = Math.max(...col), n = col.length, seg = (a, c) => Math.min(...col.slice(Math.floor(n * a), Math.ceil(n * c)));
     const L = seg(0.1, 0.4), R = seg(0.6, 0.9), endL = Math.max(...col.slice(0, Math.ceil(n * 0.14))), endR = Math.max(...col.slice(Math.floor(n * 0.86)));
     if ((L < mx * 0.45 && endL > L * 1.5) || (R < mx * 0.45 && endR > R * 1.5)) return 'fish';
-    if (asp > 2.4) return 'plane';
+    if (asp > 2.05) return 'plane';
   }
   return 'pet';
 }

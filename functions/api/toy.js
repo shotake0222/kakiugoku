@@ -1,9 +1,9 @@
 // カキウゴク おもちゃの受け渡し（Pages Functions + KV binding: ROOM_KV）
-// POST /api/toy {v,k,f,c,n,p,s,z,w} -> {id}   描いた線と色だけを180日保存する。写真・映像は受け取らない。
+// POST /api/toy {v,k,f,c,n,p,q,d,m,s,z,w} -> {id}   描いた線と色だけを180日保存する。写真・映像は受け取らない。
 // GET  /api/toy?id=...                -> 上のJSON
 const TTL = 60 * 60 * 24 * 180, MAX = 24 * 1024;
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": status === 200 ? "private, max-age=60" : "no-store" } });
-const KINDS = new Set(["car", "pet", "fish", "plane"]), HEX = /^#[0-9a-f]{6}$/i;
+const KINDS = new Set(["car", "pet", "fish", "plane", "dino", "butterfly", "bird", "doll", "ghost", "flower", "house", "rocket"]), DECO = new Set(["crown", "ribbon", "hat", "glasses", "wings", "horn"]), PAT = new Set(["dots", "stripe", "rainbow", "star", "heart"]), HEX = /^#[0-9a-f]{6}$/i;
 const text = (v, n) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, "").slice(0, n);
 export function clean(b) {
   if (!b || typeof b !== "object" || !KINDS.has(b.k) || !HEX.test(b.c) || !Array.isArray(b.s) || !b.s.length || b.s.length > 80) return null;
@@ -12,6 +12,9 @@ export function clean(b) {
   if (total > 8000) return null;
   const o = { v: 1, k: b.k, f: b.f === -1 ? -1 : 1, c: b.c, n: text(b.n, 16), s, z: Math.min(7, Math.max(.5, Number(b.z) || 3)) };
   if (b.p && typeof b.p === "object") { const p = {}; for (const [k, v] of Object.entries(b.p).slice(0, 40)) if (/^\d{1,2}$/.test(k) && HEX.test(v)) p[k] = v; if (Object.keys(p).length) o.p = p; }
+  if (Array.isArray(b.q)) { const q = b.q.slice(0, 40).filter(e => Array.isArray(e) && e.length === 3 && [e[0], e[1]].every(n => Number.isInteger(n) && n >= -200 && n <= 1200) && (HEX.test(e[2]) || e[2] === "#glass")); if (q.length) o.q = q; } // ぬった場所と色
+  if (Array.isArray(b.d)) { const d = [...new Set(b.d)].filter(e => DECO.has(e)); if (d.length) o.d = d; }
+  if (PAT.has(b.m)) o.m = b.m;
   if (b.w) o.w = text(b.w, 30);
   return o;
 }

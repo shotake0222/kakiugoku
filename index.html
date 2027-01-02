@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <script>/* 以前のURL（ディスプレイ・法人モード・観覧ルーム）は従来版へ */(function(){var q=new URLSearchParams(location.search);if(q.has('display')||q.has('business')||q.has('room')||q.has('view')||q.has('seed')||q.has('displayId'))location.replace('/classic/'+location.search+location.hash);})();</script>
-<title>カキウゴク｜机に描いた線が、立体になって走りだす</title>
-<meta name="description" content="スマホのカメラで机をうつして、指で描くだけ。描いた線がそのまま立体のおもちゃになり、影を落として机の上を走りだします。登録不要・無料。映像は端末の外に出ません。">
+<title>カキウゴク｜机に描いた絵が、立体になって動きだす</title>
+<meta name="description" content="スマホのカメラで机をうつして、指で描くだけ。うさぎも、恐竜も、おひめさまも、くるまも。描いた絵がそのまま立体のおもちゃになって、机の上で動いて、おどります。登録不要・無料。映像は端末の外に出ません。">
 <link rel="canonical" href="https://kakiugoku.com/">
-<meta property="og:title" content="カキウゴク｜机に描いた線が、立体になって走りだす">
-<meta property="og:description" content="指で描いたクルマが、タイヤをふくらませて机の上を走る。アプリ不要・無料。">
+<meta property="og:title" content="カキウゴク｜机に描いた絵が、立体になって動きだす">
+<meta property="og:description" content="うさぎ、恐竜、おひめさま、ロケット。指で描いた絵がふくらんで、机の上でおどりだす。アプリ不要・無料。">
 <meta property="og:type" content="website"><meta property="og:url" content="https://kakiugoku.com/">
 <meta property="og:image" content="https://kakiugoku.com/og.png?v=2"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://kakiugoku.com/og.png?v=2">
 <meta name="theme-color" content="#ffbf1f">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/billing.css?v=20270102"><link rel="stylesheet" href="/app.css?v=20270102c">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"カキウゴク","url":"https://kakiugoku.com/","applicationCategory":"EntertainmentApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"机をうつして指で描くと、描いた線が立体のおもちゃになって走りだすカメラお絵かき。"}</script>
+<link rel="stylesheet" href="/billing.css?v=20270102"><link rel="stylesheet" href="/app.css?v=20270102d">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"カキウゴク","url":"https://kakiugoku.com/","applicationCategory":"EntertainmentApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"description":"机をうつして指で描くと、描いた絵が立体のおもちゃになって動きだすカメラお絵かき。"}</script>
 <script src="/analytics-config.js?v=20261230a"></script><script src="/analytics.js?v=20270102"></script>
 <meta name="google-site-verification" content="zG5eIRFqbqII1zuxJyGBaZlLoILbCbIsNQlqdzFOaLI">
 </head>
@@ -24,7 +24,8 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l1.2-4.6L16.6 4l3.4 3.4L8.6 18.8z"/><path d="M14 6.6l3.4 3.4"/></symbol>
-<symbol id="i-road" viewBox="0 0 24 24"><path d="M9 3L4 21M15 3l5 18M12 4v3M12 10.5v3M12 17v3.5"/></symbol>
+<symbol id="i-world" viewBox="0 0 24 24"><path d="M3 20h18M4 16a8 8 0 0116 0M8 16a4 4 0 018 0M19 4v3M17.5 5.5h3"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></symbol>
 <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="12" rx="2.5"/><path d="M15 10.5l6-3.5v10l-6-3.5z"/></symbol>
 <symbol id="i-gift" viewBox="0 0 24 24"><path d="M4 11h16v9H4zM3 7.5h18V11H3zM12 7.5V20M12 7.5C9 7.5 7 6.4 7 4.9 7 2.6 11 3 12 7.5c1-4.5 5-4.9 5-2.6 0 1.5-2 2.6-5 2.6z"/></symbol>
 <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 5L4 10l5 5M4.5 10H14a5.5 5.5 0 010 11h-3"/></symbol>
@@ -44,8 +45,8 @@
 </header>
 
 <main class="title" id="title">
-  <h1>机に描いた線が、<br>立体になって走りだす。</h1>
-  <p>スマホで机をうつして、指で描くだけ。</p>
+  <h1>机に描いた絵が、<br>立体になって動きだす。</h1>
+  <p>うさぎも、恐竜も、おひめさまも。</p>
   <div class="title-b">
     <button class="big" id="startCam"><svg><use href="#i-cam"/></svg>カメラで机に描く</button>
     <button class="mid" id="startDesk">カメラなしでためす</button>
@@ -57,6 +58,8 @@
 <div class="tag" id="tag" hidden></div>
 
 <section class="dock" id="drawDock" aria-label="描く道具">
+  <div class="samples" id="samples" aria-label="おてほん"></div>
+  <div class="gbar" id="guideBar" hidden><button id="gAuto">かわりに描いて</button><button id="gOff">下絵をけす</button></div>
   <div class="sw" id="sw1" role="radiogroup" aria-label="おもちゃの色"></div>
   <div class="row">
     <button class="ic" id="btnUndo" aria-label="ひとつ戻す"><svg><use href="#i-undo"/></svg></button>
@@ -68,9 +71,10 @@
 
 <section class="dock" id="playDock" aria-label="あそぶ道具">
   <div class="kinds" id="kinds" role="radiogroup" aria-label="おもちゃの種類"></div>
-  <div class="row four">
-    <button id="btnMore"><svg><use href="#i-pen"/></svg>もう1つ描く</button>
-    <button id="btnRoad"><svg><use href="#i-road"/></svg>道を描く</button>
+  <div class="row five">
+    <button id="btnMore"><svg><use href="#i-pen"/></svg>描く</button>
+    <button id="btnWorld"><svg><use href="#i-world"/></svg>せかい</button>
+    <button id="btnDance"><svg><use href="#i-note"/></svg>おどる</button>
     <button id="btnFilm"><svg><use href="#i-film"/></svg><span id="filmLabel">動画</span></button>
     <button id="btnTake"><svg><use href="#i-gift"/></svg>もちかえる</button>
   </div>
@@ -79,10 +83,10 @@
 <div class="sheet" id="sheet" hidden><div class="sheet-in" role="dialog" aria-modal="true"><button class="ic close" id="sheetX" aria-label="閉じる"><svg><use href="#i-x"/></svg></button><div id="sheetBody"></div></div></div>
 
 <script src="/qr.js?v=20261230a" defer></script><script src="/billing.js?v=20270102" defer></script>
-<script type="importmap">{"imports":{"/engine/tracker.js":"/engine/tracker.js?v=20270102c","/engine/hand.js":"/engine/hand.js?v=20270102c","/engine/shape.js":"/engine/shape.js?v=20270102c","/engine/toy.js":"/engine/toy.js?v=20270102c","/engine/world.js":"/engine/world.js?v=20270102c","/engine/sound.js":"/engine/sound.js?v=20270102c","/engine/director.js":"/engine/director.js?v=20270102c","/engine/craft.js":"/engine/craft.js?v=20270102c"}}</script>
+<script type="importmap">{"imports":{"/engine/tracker.js":"/engine/tracker.js?v=20270102d","/engine/hand.js":"/engine/hand.js?v=20270102d","/engine/shape.js":"/engine/shape.js?v=20270102d","/engine/toy.js":"/engine/toy.js?v=20270102d","/engine/samples.js":"/engine/samples.js?v=20270102d","/engine/world.js":"/engine/world.js?v=20270102d","/engine/sound.js":"/engine/sound.js?v=20270102d","/engine/director.js":"/engine/director.js?v=20270102d","/engine/craft.js":"/engine/craft.js?v=20270102d"}}</script>
 <!-- engine を直したら、上と下の v= を全部そろえて変える（配信側が4時間保存するため） -->
 <script>/* 3D表示が使えない端末・読みこみ失敗のとき、無反応にせず従来版へ案内する */(function(){function no(m){if(window.KAKI||document.getElementById('no3d'))return;var c=document.getElementById('startCam'),d=document.getElementById('startDesk'),t=document.querySelector('.title p');t.id='no3d';t.textContent=m;c.textContent='従来版で遊ぶ';c.onclick=function(){location.href='/classic/'};d.textContent='できることを動画で見る';d.onclick=function(){location.href='/lp/'}}
 var ok=false;try{var g=document.createElement('canvas').getContext('webgl2');ok=!!g;if(g){var x=g.getExtension('WEBGL_lose_context');if(x)x.loseContext()}}catch(e){}if(!ok)no('この端末・ブラウザは3D表示に対応していません。新しいChromeかSafariで開くと遊べます。');else addEventListener('load',function(){setTimeout(function(){no('うまく読みこめませんでした。通信を確かめて、もう一度開いてください。')},12000)})})();</script>
-<script type="module" src="/engine/main.js?v=20270102c"></script>
+<script type="module" src="/engine/main.js?v=20270102d"></script>
 <noscript>カキウゴクはJavaScriptを有効にしてお使いください。</noscript>
 </body></html>
