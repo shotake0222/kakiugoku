@@ -28,6 +28,7 @@
 
 ## 知っておくこと
 - 認識AIは、机を上から映すと人さし指を「小指」などと取り違える。だから `hand.js` は指の種類を見ず、一番伸びた指をペンにしている。ここを「8番の指」に戻さないこと。
+- 配信側がJSとCSSを4時間保存する。`engine/` や `app.css` を直したら、`index.html` の `v=` をまとめて新しい値に変える（一括置換でよい）。
 - 料金を変えるときは `functions/_lib/stripe.js`、`billing.js`、`lp/`、`business/`、`terms/` を一緒に直す。
 
 事業設計は `docs/monetization.md`。
