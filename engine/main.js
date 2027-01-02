@@ -294,7 +294,7 @@ class Demo {
   }
   hand(p) { handModel.position.copy(p); } *move(p, d) { const a = handModel.position.clone(), n = 9; for (let i = 1; i <= n; i++) { const t = i / n, e = t * t * (3 - 2 * t); handModel.position.lerpVectors(a, p, e); handModel.position.y = Math.sin(t * Math.PI) * .5; yield d / n; } handModel.position.copy(p); }
 }
-function startDemo() { S.demo = new Demo(['rabbit', 'dino', 'butterfly', 'truck', 'princess', 'ghost', 'rocket', 'fish', 'cake'], { loop: true, title: true, speed: 1.7, y: view.h > view.w ? .37 : .4 }); } function stopDemo() { if (!S.demo) return; S.demo = null; handModel.visible = false; S.tip = null; S.cur = null; reset(); timers.length = 0; S.anims = []; }
+function startDemo() { S.demo = new Demo(['rabbit', 'dino', 'butterfly', 'truck', 'princess', 'ghost', 'rocket', 'fish', 'cake'], { loop: true, title: true, speed: 1.7, y: view.h > view.w ? .37 : .4 }); } function stopDemo() { if (!S.demo) return; S.demo = null; handModel.visible = false; S.tip = null; reset(); timers.length = 0; S.anims = []; }
 
 /* ---------- はじまり ---------- */
 resize(); addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 250));
